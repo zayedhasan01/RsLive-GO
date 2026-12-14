@@ -735,18 +735,27 @@ async function toggleFullscreen(){
     return;
   }
 
-  // Always request native fullscreen first so Android/WebView hides system Status Bar & Navigation Bar
+  // Request native fullscreen on video/wrapper/root so Android WebView onShowCustomView triggers and hides Status & Navigation Bars
   var enteredNativeFs=false;
-  try{
-    if(wrapper.requestFullscreen){
-      await wrapper.requestFullscreen({navigationUI:'hide'});
-      enteredNativeFs=true;
-    }else if(wrapper.webkitRequestFullscreen){
-      await wrapper.webkitRequestFullscreen();
-      enteredNativeFs=true;
-    }
-  }catch(e){
-    enteredNativeFs=false;
+  var targets=[wrapper, v, document.documentElement];
+  for(var i=0;i<targets.length;i++){
+    var t=targets[i];
+    if(!t) continue;
+    try{
+      if(t.requestFullscreen){
+        await t.requestFullscreen({navigationUI:'hide'});
+        enteredNativeFs=true;
+        break;
+      }else if(t.webkitRequestFullscreen){
+        await t.webkitRequestFullscreen();
+        enteredNativeFs=true;
+        break;
+      }else if(t.webkitEnterFullscreen && t===v){
+        t.webkitEnterFullscreen();
+        enteredNativeFs=true;
+        break;
+      }
+    }catch(e){}
   }
 
   if(!enteredNativeFs){
@@ -764,6 +773,7 @@ function onFsChange(){
   if(!v)return;
   var fs=document.fullscreenElement||document.webkitFullscreenElement;
   if(fs){
+    if(fs===document.documentElement) wrapper.classList.add('app-pseudo-fs');
     v.style.setProperty('object-fit','fill','important');
     v.style.setProperty('width','100%','important');
     v.style.setProperty('height','100%','important');
