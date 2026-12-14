@@ -50,11 +50,11 @@ body{-webkit-user-select:none;user-select:none}
 .drm-badge.show{display:inline-block}
 .main-layout{width:100%;display:block}
 .player-col{width:100%}
-#player-wrapper{position:relative;width:calc(100% - 24px);margin:12px auto 0;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:15px;border:1px solid var(--border-subtle);touch-action:manipulation;transition:transform .22s ease}
+#player-wrapper{position:relative;width:calc(100% - 24px);margin:12px auto 0;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:15px;border:1px solid var(--border-subtle);touch-action:manipulation}
 #player{position:absolute;inset:0;width:100%!important;height:100%!important}
 #player video{width:100%!important;height:100%!important;object-fit:contain!important;background:#000}
 
-/* ===== Native Fullscreen & WebView Pseudo-Fullscreen ===== */
+/* ===== True Edge-to-Edge Fullscreen (Hides Status Bar & Navigation Bar) ===== */
 #player-wrapper:fullscreen,
 #player-wrapper:-webkit-full-screen,
 #player-wrapper.ios-pseudo-fs,
@@ -70,7 +70,7 @@ body{-webkit-user-select:none;user-select:none}
   border-radius:0!important;
   border:none!important;
   background:#000!important;
-  z-index:9999!important;
+  z-index:99999!important;
 }
 #player-wrapper:fullscreen #player,
 #player-wrapper:-webkit-full-screen #player,
@@ -85,15 +85,16 @@ body{-webkit-user-select:none;user-select:none}
 #player-wrapper.app-pseudo-fs #player video{
   width:100%!important;
   height:100%!important;
-  object-fit:contain!important;
+  object-fit:fill!important;
   background:#000!important;
 }
 
-/* ===== CSS Force Landscape Fallback (For WebView / Wrapped Apps where orientation.lock is blocked) ===== */
+/* ===== Fullscreen Landscape Rotation Fallback (Full Edge-to-Edge without Top/Bottom Bars) ===== */
 #player-wrapper.force-landscape{
   position:fixed!important;
   top:50%!important;
   left:50%!important;
+  width:100vh!important;
   width:100dvh!important;
   height:100vw!important;
   max-width:none!important;
@@ -111,7 +112,7 @@ body{-webkit-user-select:none;user-select:none}
 #player-wrapper.force-landscape #player video{
   width:100%!important;
   height:100%!important;
-  object-fit:contain!important;
+  object-fit:fill!important;
   background:#000!important;
 }
 
@@ -201,8 +202,6 @@ video::-webkit-media-controls{display:none!important}
 #controls #settingsBtn svg{width:17px!important;height:17px!important}
 #controls #pipBtn.pip-active{background:rgba(255,122,0,.16)!important;border-color:#FF7A00!important;color:#FF7A00!important}
 #controls #pipBtn.pip-active .ctrl-ico{stroke:#FF7A00!important}
-#controls #rotateBtn.rot-active{background:rgba(255,122,0,.18)!important;border-color:#FF7A00!important;color:#FF7A00!important}
-#controls #rotateBtn.rot-active .ctrl-ico{stroke:#FF7A00!important}
 #seek{-webkit-appearance:none;appearance:none;flex:1;height:4.5px;background:rgba(243,246,250,.24);border-radius:5px;outline:none;min-width:0}
 #seek::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:#FF7A00}
 
@@ -335,7 +334,7 @@ video::-webkit-media-controls{display:none!important}
 </head>
 <body>
 <div class="topbar"><div class="brand" onclick="goHome()"><div class="brand-text"><div class="pg">RS <i>LIVE</i> GO</div><div class="tag">LIVE TV • BANGLADESH</div></div></div><div class="divider"></div><div class="ch-info"><div id="chName">Rs Live Go</div><div id="chSub">● <b>Now Playing</b> • HD Live</div></div><div class="drm-badge" id="drmBadge">🔒 DRM</div><div class="live-pill"><i></i> LIVE</div></div>
-<div class="main-layout"><div class="player-col"><div id="player-wrapper"><button id="fsLockBtn" title="Lock / Unlock Screen"><svg id="fsLockIcon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path id="fsLockShackle" d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></button><div id="loader"><div class="tuner"><div class="loader-ring-wrap"><div class="loader-glow"></div><div class="loader-ring"></div><div class="loader-play-core">▶</div></div><div class="brand-name"><b>RS</b> <i>LIVE</i> <b>GO</b></div><div class="dots"><span></span><span></span><span></span></div><div class="status-line" id="status-line">INSTANT PLAY</div></div></div><div id="player"></div><div id="watermark">Rs Live Go</div><div id="qualityMenu"><div class="q-head">VIDEO QUALITY</div><div id="qList"></div></div><div id="controls"><button id="muteBtn" title="Mute / Unmute"><svg class="ctrl-ico" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line id="muteLine1" x1="23" y1="9" x2="17" y2="15" style="display:none"/><line id="muteLine2" x1="17" y1="9" x2="23" y2="15" style="display:none"/><path id="muteWave" d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button><button id="playBtn" title="Play / Pause">▶</button><input type="range" id="seek" value="0" min="0" max="100"><button id="pipBtn" title="Picture-in-Picture"><svg class="ctrl-ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="11" y="11" width="9" height="7" rx="1"/></svg></button><button id="settingsBtn" title="Quality"><svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><rect x="2" y="16" width="3.5" height="6" rx="1"/><rect x="7" y="12" width="3.5" height="10" rx="1"/><rect x="12" y="8" width="3.5" height="14" rx="1"/><rect x="17" y="4" width="3.5" height="18" rx="1"/></svg></button><button id="rotateBtn" title="Rotate Screen"><svg class="ctrl-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M16 3h5v5"/></svg></button><button id="fsBtn" title="Fullscreen">⛶</button></div></div></div><div class="suggest" id="suggestBox"><div class="suggest-head"><h3><span class="suggest-ico">🔴</span><span id="suggestTitle">More Sports</span></h3><a id="viewAllLink" href="index.html#home"><span class="arrow-ico"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>View All</a></div><div class="suggest-grid" id="suggestGrid"><div class="sug-skel"></div><div class="sug-skel"></div><div class="sug-skel"></div><div class="sug-skel"></div><div class="sug-skel"></div></div></div></div>
+<div class="main-layout"><div class="player-col"><div id="player-wrapper"><button id="fsLockBtn" title="Lock / Unlock Screen"><svg id="fsLockIcon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path id="fsLockShackle" d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></button><div id="loader"><div class="tuner"><div class="loader-ring-wrap"><div class="loader-glow"></div><div class="loader-ring"></div><div class="loader-play-core">▶</div></div><div class="brand-name"><b>RS</b> <i>LIVE</i> <b>GO</b></div><div class="dots"><span></span><span></span><span></span></div><div class="status-line" id="status-line">INSTANT PLAY</div></div></div><div id="player"></div><div id="watermark">Rs Live Go</div><div id="qualityMenu"><div class="q-head">VIDEO QUALITY</div><div id="qList"></div></div><div id="controls"><button id="muteBtn" title="Mute / Unmute"><svg class="ctrl-ico" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line id="muteLine1" x1="23" y1="9" x2="17" y2="15" style="display:none"/><line id="muteLine2" x1="17" y1="9" x2="23" y2="15" style="display:none"/><path id="muteWave" d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button><button id="playBtn" title="Play / Pause">▶</button><input type="range" id="seek" value="0" min="0" max="100"><button id="pipBtn" title="Picture-in-Picture"><svg class="ctrl-ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="11" y="11" width="9" height="7" rx="1"/></svg></button><button id="settingsBtn" title="Quality"><svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><rect x="2" y="16" width="3.5" height="6" rx="1"/><rect x="7" y="12" width="3.5" height="10" rx="1"/><rect x="12" y="8" width="3.5" height="14" rx="1"/><rect x="17" y="4" width="3.5" height="18" rx="1"/></svg></button><button id="fsBtn" title="Fullscreen">⛶</button></div></div></div><div class="suggest" id="suggestBox"><div class="suggest-head"><h3><span class="suggest-ico">🔴</span><span id="suggestTitle">More Sports</span></h3><a id="viewAllLink" href="index.html#home"><span class="arrow-ico"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>View All</a></div><div class="suggest-grid" id="suggestGrid"><div class="sug-skel"></div><div class="sug-skel"></div><div class="sug-skel"></div><div class="sug-skel"></div><div class="sug-skel"></div></div></div></div>
 <div class="ad-wrap"><div class="ad-label">ADVERTISEMENT</div><div class="ad-box"><div id="adMount"></div></div></div>
 <div class="ad-note">You are watching <b id="chName2">Rs Live Go</b> • Report issue on Telegram</div>
 <script>
@@ -494,14 +493,13 @@ const wmEl=document.getElementById('watermark');
 if(wmEl && WATER_ON){wmEl.textContent=WATER_TEXT;wmEl.classList.add('show');}
 const IS_TOUCH=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!window.MSStream;
-const IS_WEBVIEW=/wv|WebView|Version\/[\d.]+.*Chrome\/[\d.]+ Mobile/i.test(navigator.userAgent)||!!window.Android||!!window.ReactNativeWebView||!!window.flutter_inappwebview||!!(window.webkit&&window.webkit.messageHandlers);
 const PROXY_FIRST=['toffee','jago','ayna','tapmad','t-sports','tsports','bongo','chorki'];
 const isToffee=PROXY_FIRST.includes(srcParam.toLowerCase())||PROXY_FIRST.some(n=>streamSource.toLowerCase().includes(n));
 let currentName='';let currentGroup='';
 try{if(chNameParam){currentName=chNameParam;document.getElementById('chName').textContent=chNameParam;document.getElementById('chName2').textContent=chNameParam;document.title=chNameParam+' - Rs Live Go';}}catch(e){}
 try{if(groupParam)currentGroup=groupParam;}catch(e){}
 showDrmBadge();
-const loaderEl=document.getElementById('loader');const statusEl=document.getElementById('status-line');const wrapper=document.getElementById('player-wrapper');const playBtn=document.getElementById('playBtn');const fsBtn=document.getElementById('fsBtn');const rotateBtn=document.getElementById('rotateBtn');if(FS_PARAM==='0'&&fsBtn)fsBtn.style.display='none';const muteBtnEl=document.getElementById('muteBtn');const pipBtnEl=document.getElementById('pipBtn');
+const loaderEl=document.getElementById('loader');const statusEl=document.getElementById('status-line');const wrapper=document.getElementById('player-wrapper');const playBtn=document.getElementById('playBtn');const fsBtn=document.getElementById('fsBtn');if(FS_PARAM==='0'&&fsBtn)fsBtn.style.display='none';const muteBtnEl=document.getElementById('muteBtn');const pipBtnEl=document.getElementById('pipBtn');
 const fsLockBtn=document.getElementById('fsLockBtn');const fsLockShackle=document.getElementById('fsLockShackle');
 let isPlayerLocked=false;let hideLockUiTimer=null;
 
@@ -589,24 +587,32 @@ function showControls(){
   },4000);
 }
 
-/* ===== Universal Fullscreen + WebView Native & CSS Landscape Rotation System ===== */
+/* ===== Immersive Fullscreen + Edge-to-Edge Landscape Rotation (Hides Status & Navigation Bars) ===== */
 let isFullscreenBusy=false;
 let isForceLandscape=false;
 
 function getVideoEl(){return document.querySelector('#player video');}
 
-function notifyNativeAppOrientation(mode){
+function notifyNativeAppFullscreen(isFs){
+  var mode = isFs ? 'landscape' : 'portrait';
   try{
-    if(window.Android && typeof window.Android.setOrientation==='function') window.Android.setOrientation(mode);
-    if(window.Android && typeof window.Android.lockOrientation==='function') window.Android.lockOrientation(mode);
+    if(window.Android){
+      if(typeof window.Android.setFullscreen==='function') window.Android.setFullscreen(!!isFs);
+      if(typeof window.Android.hideSystemUI==='function' && isFs) window.Android.hideSystemUI();
+      if(typeof window.Android.showSystemUI==='function' && !isFs) window.Android.showSystemUI();
+      if(typeof window.Android.setOrientation==='function') window.Android.setOrientation(mode);
+      if(typeof window.Android.lockOrientation==='function') window.Android.lockOrientation(mode);
+    }
     if(window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage==='function'){
-      window.ReactNativeWebView.postMessage(JSON.stringify({type:'orientation',mode:mode}));
+      window.ReactNativeWebView.postMessage(JSON.stringify({type:'fullscreen',fullscreen:!!isFs,orientation:mode}));
     }
     if(window.flutter_inappwebview && typeof window.flutter_inappwebview.callHandler==='function'){
+      window.flutter_inappwebview.callHandler('setFullscreen',!!isFs,mode);
       window.flutter_inappwebview.callHandler('setOrientation',mode);
     }
-    if(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.setOrientation){
-      window.webkit.messageHandlers.setOrientation.postMessage(mode);
+    if(window.webkit && window.webkit.messageHandlers){
+      if(window.webkit.messageHandlers.setFullscreen) window.webkit.messageHandlers.setFullscreen.postMessage(!!isFs);
+      if(window.webkit.messageHandlers.setOrientation) window.webkit.messageHandlers.setOrientation.postMessage(mode);
     }
   }catch(e){}
 }
@@ -616,74 +622,6 @@ function isDeviceLandscape(){
     return window.screen.orientation.type.indexOf('landscape')===0;
   }
   return window.innerWidth > window.innerHeight;
-}
-
-function updateRotateUI(){
-  var active = isForceLandscape || isDeviceLandscape();
-  if(rotateBtn) rotateBtn.classList.toggle('rot-active', active);
-}
-
-function applyForceLandscape(enable){
-  isForceLandscape = !!enable;
-  var v = getVideoEl();
-  if(isForceLandscape){
-    wrapper.classList.remove('ios-pseudo-fs','app-pseudo-fs');
-    wrapper.classList.add('force-landscape');
-    document.documentElement.style.overflow='hidden';
-    document.body.style.overflow='hidden';
-    if(v){
-      v.style.setProperty('object-fit','contain','important');
-      v.style.setProperty('width','100%','important');
-      v.style.setProperty('height','100%','important');
-    }
-    showControls();
-  }else{
-    wrapper.classList.remove('force-landscape');
-    if(!isAnyFullscreen()){
-      document.documentElement.style.overflow='';
-      document.body.style.overflow='';
-    }
-  }
-  updateRotateUI();
-}
-
-async function lockLandscapeSmart(){
-  notifyNativeAppOrientation('landscape');
-  var locked = false;
-  try{
-    if(screen.orientation && typeof screen.orientation.lock==='function'){
-      await screen.orientation.lock('landscape');
-      locked = true;
-    }else if(screen.lockOrientation){
-      locked = screen.lockOrientation('landscape');
-    }else if(screen.mozLockOrientation){
-      locked = screen.mozLockOrientation('landscape');
-    }else if(screen.msLockOrientation){
-      locked = screen.msLockOrientation('landscape');
-    }
-  }catch(e){
-    locked = false;
-  }
-  // If browser/WebView blocked native orientation lock or screen is still portrait, apply CSS 90deg rotation fallback
-  setTimeout(function(){
-    if(!locked && !isDeviceLandscape() && IS_TOUCH){
-      applyForceLandscape(true);
-    }else{
-      updateRotateUI();
-    }
-  }, 160);
-}
-
-function unlockLandscapeSmart(){
-  notifyNativeAppOrientation('portrait');
-  applyForceLandscape(false);
-  try{
-    if(screen.orientation && typeof screen.orientation.unlock==='function') screen.orientation.unlock();
-    else if(screen.unlockOrientation) screen.unlockOrientation();
-    else if(screen.mozUnlockOrientation) screen.mozUnlockOrientation();
-    else if(screen.msUnlockOrientation) screen.msUnlockOrientation();
-  }catch(e){}
-  updateRotateUI();
 }
 
 function isAnyFullscreen(){
@@ -699,38 +637,67 @@ function isAnyFullscreen(){
   );
 }
 
-async function toggleRotate(){
-  if(isPlayerLocked){showLockButtonTemporarily();return;}
-  var v=getVideoEl();
-  if(isForceLandscape || isDeviceLandscape()){
-    // Rotate back to Portrait
-    if(document.fullscreenElement || document.webkitFullscreenElement){
-      try{
-        if(document.exitFullscreen) await document.exitFullscreen();
-        else if(document.webkitExitFullscreen) await document.webkitExitFullscreen();
-      }catch(e){}
-    }
-    wrapper.classList.remove('ios-pseudo-fs','app-pseudo-fs','ios-fs-active');
-    setPlayerLock(false);
-    unlockLandscapeSmart();
-  }else{
-    // Rotate to Landscape Fullscreen
+function applyForceLandscape(enable){
+  isForceLandscape = !!enable;
+  var v = getVideoEl();
+  if(isForceLandscape){
+    wrapper.classList.remove('ios-pseudo-fs','app-pseudo-fs');
+    wrapper.classList.add('force-landscape');
+    document.documentElement.style.overflow='hidden';
+    document.body.style.overflow='hidden';
     if(v){
-      try{v.muted=false;v.volume=1.0;updateMuteUI(v);if(v.paused)v.play().catch(()=>{});}catch(e){}
-    }
-    if(!IS_IOS && !IS_WEBVIEW){
-      try{
-        if(wrapper.requestFullscreen) await wrapper.requestFullscreen();
-        else if(wrapper.webkitRequestFullscreen) await wrapper.webkitRequestFullscreen();
-      }catch(e){
-        wrapper.classList.add('app-pseudo-fs');
-      }
-    }else{
-      wrapper.classList.add(IS_IOS ? 'ios-pseudo-fs' : 'app-pseudo-fs');
+      v.style.setProperty('object-fit','fill','important');
+      v.style.setProperty('width','100%','important');
+      v.style.setProperty('height','100%','important');
     }
     showControls();
-    await lockLandscapeSmart();
+  }else{
+    wrapper.classList.remove('force-landscape');
+    if(!isAnyFullscreen()){
+      document.documentElement.style.overflow='';
+      document.body.style.overflow='';
+      if(v){
+        v.style.setProperty('object-fit','contain','important');
+        v.style.setProperty('width','100%','important');
+        v.style.setProperty('height','100%','important');
+      }
+    }
   }
+}
+
+async function lockLandscapeSmart(){
+  notifyNativeAppFullscreen(true);
+  var locked = false;
+  try{
+    if(screen.orientation && typeof screen.orientation.lock==='function'){
+      await screen.orientation.lock('landscape');
+      locked = true;
+    }else if(screen.lockOrientation){
+      locked = screen.lockOrientation('landscape');
+    }else if(screen.mozLockOrientation){
+      locked = screen.mozLockOrientation('landscape');
+    }else if(screen.msLockOrientation){
+      locked = screen.msLockOrientation('landscape');
+    }
+  }catch(e){
+    locked = false;
+  }
+  setTimeout(function(){
+    if(isAnyFullscreen() && !locked && !isDeviceLandscape() && IS_TOUCH){
+      applyForceLandscape(true);
+    }
+  }, 150);
+}
+
+function unlockLandscapeSmart(){
+  notifyNativeAppFullscreen(false);
+  applyForceLandscape(false);
+  try{
+    if(screen.orientation && typeof screen.orientation.unlock==='function') screen.orientation.unlock();
+    else if(screen.unlockOrientation) screen.unlockOrientation();
+    else if(screen.mozUnlockOrientation) screen.mozUnlockOrientation();
+    else if(screen.msUnlockOrientation) screen.msUnlockOrientation();
+  }catch(e){}
 }
 
 async function toggleFullscreen(){
@@ -748,6 +715,9 @@ async function toggleFullscreen(){
     try{if(typeof v.webkitExitFullscreen==='function')v.webkitExitFullscreen();}catch(e){}
     try{if(document.webkitExitFullscreen)await document.webkitExitFullscreen();}catch(e){}
     try{if(document.exitFullscreen)await document.exitFullscreen();}catch(e){}
+    v.style.setProperty('object-fit','contain','important');
+    v.style.setProperty('width','100%','important');
+    v.style.setProperty('height','100%','important');
     document.documentElement.style.overflow='';
     document.body.style.overflow='';
     return;
@@ -757,6 +727,7 @@ async function toggleFullscreen(){
 
   if(IS_IOS){
     wrapper.classList.add('ios-pseudo-fs');
+    v.style.setProperty('object-fit','fill','important');
     document.documentElement.style.overflow='hidden';
     document.body.style.overflow='hidden';
     showControls();
@@ -764,10 +735,11 @@ async function toggleFullscreen(){
     return;
   }
 
+  // Always request native fullscreen first so Android/WebView hides system Status Bar & Navigation Bar
   var enteredNativeFs=false;
   try{
     if(wrapper.requestFullscreen){
-      await wrapper.requestFullscreen();
+      await wrapper.requestFullscreen({navigationUI:'hide'});
       enteredNativeFs=true;
     }else if(wrapper.webkitRequestFullscreen){
       await wrapper.webkitRequestFullscreen();
@@ -779,6 +751,7 @@ async function toggleFullscreen(){
 
   if(!enteredNativeFs){
     wrapper.classList.add('app-pseudo-fs');
+    v.style.setProperty('object-fit','fill','important');
     document.documentElement.style.overflow='hidden';
     document.body.style.overflow='hidden';
   }
@@ -791,7 +764,7 @@ function onFsChange(){
   if(!v)return;
   var fs=document.fullscreenElement||document.webkitFullscreenElement;
   if(fs){
-    v.style.setProperty('object-fit','contain','important');
+    v.style.setProperty('object-fit','fill','important');
     v.style.setProperty('width','100%','important');
     v.style.setProperty('height','100%','important');
     showControls();
@@ -808,20 +781,18 @@ function onFsChange(){
 document.addEventListener('fullscreenchange',onFsChange);
 document.addEventListener('webkitfullscreenchange',onFsChange);
 
-// Handle physical device rotation automatically when auto-rotate is on
 window.addEventListener('orientationchange',function(){
   setTimeout(function(){
     if(isDeviceLandscape() && isForceLandscape){
-      // Device natively rotated to landscape, remove manual CSS 90deg rotation to avoid double rotation
       applyForceLandscape(false);
-      wrapper.classList.add('app-pseudo-fs');
+      if(!document.fullscreenElement && !document.webkitFullscreenElement){
+        wrapper.classList.add('app-pseudo-fs');
+      }
     }
-    updateRotateUI();
   }, 150);
 });
-window.addEventListener('resize',updateRotateUI);
 
-/* ===== Picture-in-Picture (PiP) with Auto-Resume Fix ===== */
+/* ===== Picture-in-Picture (PiP) with Fullscreen Exit & Auto-Resume Fix ===== */
 let pipBusy=false;
 let wasPlayingBeforePip=false;
 
@@ -843,12 +814,44 @@ function resumeIfNeededAfterPip(v){
   setTimeout(function(){ wasPlayingBeforePip=false; }, 600);
 }
 
+function notifyNativePip(v){
+  try{
+    if(window.Android && typeof window.Android.enterPipMode==='function'){
+      window.Android.enterPipMode();
+      return true;
+    }
+    if(window.Android && typeof window.Android.startPip==='function'){
+      window.Android.startPip();
+      return true;
+    }
+    if(window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage==='function'){
+      window.ReactNativeWebView.postMessage(JSON.stringify({type:'pip'}));
+    }
+    if(window.flutter_inappwebview && typeof window.flutter_inappwebview.callHandler==='function'){
+      window.flutter_inappwebview.callHandler('enterPipMode');
+    }
+  }catch(e){}
+  return false;
+}
+
 async function togglePip(){
   if(pipBusy) return;
   var v=getVideoEl();
   if(!v) return;
   pipBusy=true;
   wasPlayingBeforePip = !v.paused;
+
+  // Exit rotated/fullscreen state first so PiP window opens cleanly without clipping
+  if(isAnyFullscreen()){
+    setPlayerLock(false);
+    wrapper.classList.remove('ios-pseudo-fs','ios-fs-active','app-pseudo-fs');
+    unlockLandscapeSmart();
+    try{if(document.fullscreenElement) await document.exitFullscreen();}catch(e){}
+    try{if(document.webkitFullscreenElement) await document.webkitExitFullscreen();}catch(e){}
+    document.documentElement.style.overflow='';
+    document.body.style.overflow='';
+  }
+
   try{
     if(document.pictureInPictureElement){
       await document.exitPictureInPicture();
@@ -864,8 +867,11 @@ async function togglePip(){
       if(v.paused) await v.play().catch(function(){});
       v.webkitSetPresentationMode('picture-in-picture');
       resumeIfNeededAfterPip(v);
+    }else{
+      notifyNativePip(v);
     }
   }catch(e){
+    notifyNativePip(v);
     resumeIfNeededAfterPip(v);
   }finally{
     setTimeout(function(){
@@ -1652,12 +1658,6 @@ if(pipBtnEl){
     e.stopPropagation();
     togglePip();
     showControls();
-  });
-}
-if(rotateBtn){
-  rotateBtn.addEventListener('click',function(e){
-    e.stopPropagation();
-    toggleRotate();
   });
 }
 fsBtn.addEventListener('click',function(e){
