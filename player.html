@@ -596,13 +596,25 @@ function getVideoEl(){return document.querySelector('#player video');}
 function notifyNativeAppFullscreen(isFs){
   var mode = isFs ? 'landscape' : 'portrait';
   try{
-    if(window.Android){
-      if(typeof window.Android.setFullscreen==='function') window.Android.setFullscreen(!!isFs);
-      if(typeof window.Android.hideSystemUI==='function' && isFs) window.Android.hideSystemUI();
-      if(typeof window.Android.showSystemUI==='function' && !isFs) window.Android.showSystemUI();
-      if(typeof window.Android.setOrientation==='function') window.Android.setOrientation(mode);
-      if(typeof window.Android.lockOrientation==='function') window.Android.lockOrientation(mode);
-    }
+    var bridges = [window.Android, window.android, window.App, window.app, window.NativeInterface, window.WebViewBridge];
+    bridges.forEach(function(b){
+      if(!b) return;
+      ['setFullscreen','fullscreen','toggleFullscreen','setImmersive','immersiveMode'].forEach(function(fn){
+        if(typeof b[fn]==='function'){ try{ b[fn](!!isFs); }catch(e){} }
+      });
+      if(isFs){
+        ['hideSystemUI','hideStatusBar','hideNavBar','hideBars','enterFullscreen'].forEach(function(fn){
+          if(typeof b[fn]==='function'){ try{ b[fn](); }catch(e){} }
+        });
+      }else{
+        ['showSystemUI','showStatusBar','showNavBar','showBars','exitFullscreen'].forEach(function(fn){
+          if(typeof b[fn]==='function'){ try{ b[fn](); }catch(e){} }
+        });
+      }
+      ['setOrientation','lockOrientation','rotateScreen','screenOrientation'].forEach(function(fn){
+        if(typeof b[fn]==='function'){ try{ b[fn](mode); }catch(e){} }
+      });
+    });
     if(window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage==='function'){
       window.ReactNativeWebView.postMessage(JSON.stringify({type:'fullscreen',fullscreen:!!isFs,orientation:mode}));
     }
