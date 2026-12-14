@@ -100,150 +100,119 @@ header{background:rgba(9,12,16,.96);padding:12px 12px 10px;border-bottom:1px sol
   z-index:2;
 }
 
-/* REFERENCE SPORTS HUB STYLE: CIRCULAR SPORT AVATARS + PILL FILTER ROW */
-#subPageBar{display:none!important}
-
-.events-hub-bar{
-  background:var(--bg-main);
-  padding:8px 0 8px;
+/* LIVE & UPCOMING SUB-PAGES BAR UNDER HEADER - REFINED DARK MODE */
+#subPageBar{
+  display:none;
+  background:linear-gradient(180deg,rgba(12,16,22,.98),rgba(9,12,16,.98));
+  border-bottom:1px solid #1A222E;
+  padding:8px 12px;
+  gap:8px;
+  align-items:center;
+}
+#subPageBar.show{display:grid;grid-template-columns:1fr 1fr}
+.subpage-btn{
+  position:relative;
+  overflow:hidden;
+  height:38px;
+  border-radius:12px;
+  border:1px solid #222B38;
+  background:linear-gradient(165deg,#141A23 0%,#0E131A 100%);
+  color:#9AA6B8;
+  font-size:12px;
+  font-weight:700;
   display:flex;
-  flex-direction:column;
-  gap:11px;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  cursor:pointer;
+  letter-spacing:.2px;
+}
+.subpage-btn:active{transform:scale(.98)}
+.subpage-btn .sp-dot{width:6.5px;height:6.5px;border-radius:999px;flex-shrink:0}
+.subpage-btn .sp-cnt{
+  font-size:10.5px;
+  font-weight:800;
+  padding:2px 7.5px;
+  border-radius:999px;
+  background:#171E28;
+  color:#9AA6B8;
+  border:1px solid #253040;
+}
+.subpage-btn[data-page="live"] .sp-dot{background:#E05252}
+.subpage-btn.active[data-page="live"]{
+  background:linear-gradient(165deg,#1C1518 0%,#12161E 100%);
+  border-color:rgba(248,113,113,.42);
+  color:#FFFFFF;
+}
+.subpage-btn.active[data-page="live"] .sp-dot{
+  background:#FF5A5F;
+  animation:liveDotPulse 1.5s infinite;
+}
+.subpage-btn.active[data-page="live"] .sp-cnt{
+  background:rgba(239,68,68,.18);
+  color:#FCA5A5;
+  border-color:rgba(248,113,113,.34);
+}
+.subpage-btn[data-page="upcoming"] .sp-dot{background:#34B384}
+.subpage-btn.active[data-page="upcoming"]{
+  background:linear-gradient(165deg,#121D1A 0%,#11161E 100%);
+  border-color:rgba(52,211,153,.38);
+  color:#FFFFFF;
+}
+.subpage-btn.active[data-page="upcoming"] .sp-dot{background:#34D399}
+.subpage-btn.active[data-page="upcoming"] .sp-cnt{
+  background:rgba(16,185,129,.16);
+  color:#6EE7B7;
+  border-color:rgba(52,211,153,.32);
 }
 
+/* DYNAMIC SPORT FILTER BAR - REFINED DARK MODE */
 #sportFilterBar{
   display:flex;
-  align-items:flex-start;
-  gap:12px;
+  align-items:center;
+  gap:7px;
   overflow-x:auto;
-  padding:2px 12px 2px;
+  padding:2px 2px 10px;
   scrollbar-width:none;
   -webkit-overflow-scrolling:touch;
 }
 #sportFilterBar::-webkit-scrollbar{display:none}
-
-.sport-icon-item{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:6px;
-  background:transparent;
-  border:0;
-  padding:0;
-  cursor:pointer;
-  flex-shrink:0;
-  width:62px;
-  color:#C8D2E0;
-}
-.sport-icon-item:active{transform:scale(.96)}
-
-.sport-circle{
-  width:52px;
-  height:52px;
-  border-radius:999px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  position:relative;
-  border:2px solid #2A323E;
-  background:#1A2029;
-  box-shadow:inset 0 2px 5px rgba(0,0,0,.45);
-}
-.sport-icon-item .sport-circle{
-  border:1.5px solid rgba(255,255,255,.16);
-  box-shadow:0 0 0 2px rgba(255,255,255,.04),0 4px 12px rgba(0,0,0,.42),inset 0 2px 5px rgba(0,0,0,.35);
-}
-.sport-icon-item[data-sport="all"] .sport-circle{
-  background:radial-gradient(circle at 35% 30%, #1E2530 0%, #10141C 100%);
-}
-.sport-icon-item[data-sport="cricket"] .sport-circle{
-  background:radial-gradient(circle at 35% 30%, #3A475C 0%, #242D3B 100%);
-}
-.sport-icon-item[data-sport="football"] .sport-circle{
-  background:radial-gradient(circle at 35% 30%, #63857B 0%, #456159 100%);
-}
-.sport-icon-item[data-sport="basketball"] .sport-circle{
-  background:radial-gradient(circle at 35% 30%, #2C415E 0%, #1B293D 100%);
-}
-.sport-icon-item[data-sport="hockey"] .sport-circle{
-  background:radial-gradient(circle at 35% 30%, #3F4754 0%, #282E38 100%);
-}
-.sport-icon-item[data-sport="tennis"] .sport-circle{
-  background:radial-gradient(circle at 35% 30%, #1F5B73 0%, #133B4B 100%);
-}
-.sport-icon-item[data-sport="boxing"] .sport-circle{
-  background:radial-gradient(circle at 35% 30%, #A96C38 0%, #7C4B22 100%);
-}
-
-.sport-icon-item.active .sport-circle{
-  border:1.5px solid rgba(255,255,255,.32);
-  box-shadow:0 0 0 2.5px rgba(255,255,255,.08),0 6px 14px rgba(0,0,0,.48);
-}
-.sport-circle-glyph{
-  font-size:23px;
-  line-height:1;
-  filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));
-}
-.sport-circle-glyph.wall-text{
-  font-family:'Outfit','Plus Jakarta Sans',system-ui,sans-serif;
-  font-size:13px;
-  font-weight:900;
-  letter-spacing:.7px;
-  color:#FFFFFF;
-  text-shadow:0 1px 3px rgba(0,0,0,.55);
-  filter:none;
-}
-.sport-label{
-  font-size:11.5px;
-  font-weight:600;
-  color:#C4CEDC;
-  line-height:1.15;
-  text-align:center;
-  max-width:66px;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-.sport-icon-item.active .sport-label{
-  color:#FFFFFF;
-  font-weight:800;
-}
-
-#timeFilterBar{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  overflow-x:auto;
-  padding:0 12px 2px;
-  scrollbar-width:none;
-  -webkit-overflow-scrolling:touch;
-}
-#timeFilterBar::-webkit-scrollbar{display:none}
-
-.time-pill{
+.sport-pill{
   display:inline-flex;
   align-items:center;
-  justify-content:center;
-  height:34px;
-  padding:0 14px;
+  gap:5px;
+  height:31px;
+  padding:0 12px;
   border-radius:999px;
-  border:1px solid #2A313C;
-  background:#12161D;
-  color:#CBD5E1;
-  font-size:12px;
+  border:1px solid #222B38;
+  background:linear-gradient(165deg,#141A23 0%,#0E131B 100%);
+  color:#9AA6B8;
+  font-size:11.5px;
   font-weight:700;
   cursor:pointer;
   white-space:nowrap;
   flex-shrink:0;
-  letter-spacing:.1px;
+  letter-spacing:.15px;
 }
-.time-pill:active{transform:scale(.97)}
-.time-pill.active{
-  background:#181B20;
-  border:1.5px solid var(--accent);
-  color:#FFFFFF;
+.sport-pill:active{transform:scale(.97)}
+.sport-pill .sp-pill-cnt{
+  font-size:10px;
   font-weight:800;
-  box-shadow:0 0 0 1px rgba(255,122,0,.18);
+  padding:1px 6px;
+  border-radius:999px;
+  background:#18202C;
+  color:#8FA0B5;
+  border:1px solid #253041;
+}
+.sport-pill.active{
+  background:linear-gradient(165deg,#1E2736 0%,#151C27 100%);
+  border-color:#3B4C66;
+  color:#FFFFFF;
+}
+.sport-pill.active .sp-pill-cnt{
+  background:rgba(255,122,0,.16);
+  color:#FFB36B;
+  border-color:rgba(255,122,0,.35);
 }
 
 /* SEARCH BAR */
@@ -283,6 +252,9 @@ body.search-open #searchCountBar{padding:4px 12px 2px!important;margin:0!importa
 
 /* EVENTS MATCH CARDS - ENHANCED DARK MODE + LIVE BADGE & PULSING DOT */
 #matchesSection{display:none;padding:10px 10px 6px}
+.matches-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;padding:0 2px;flex-wrap:nowrap}
+.matches-head strong{font-size:13px;letter-spacing:.75px;color:#E2E8F0;font-weight:800;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;flex-shrink:0;border:none!important;background:none!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
+.matches-head > span{background:linear-gradient(145deg,#161D28,#11161E);color:#B8C4D6;border:1px solid #263140;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;flex-shrink:0}
 #matchesGrid{display:grid;grid-template-columns:1fr;gap:10px}
 .match-card{
   background:linear-gradient(165deg,#141A23 0%,#0F131A 100%);
@@ -297,6 +269,22 @@ body.search-open #searchCountBar{padding:4px 12px 2px!important;margin:0!importa
 .match-card.is-live{
   border-color:#222B38;
   background:linear-gradient(165deg,#141A23 0%,#0F131A 100%);
+}
+.matches-head .head-live-dot{
+  width:6.5px!important;
+  height:6.5px!important;
+  min-width:6.5px!important;
+  max-width:6.5px!important;
+  min-height:6.5px!important;
+  max-height:6.5px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:999px!important;
+  background:#FF5A5F!important;
+  display:inline-block!important;
+  flex-shrink:0!important;
+  animation:liveDotPulse 1.5s infinite!important;
+  will-change:transform,box-shadow!important;
 }
 .match-card:active{transform:scale(.99)}
 .match-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;min-width:0}
@@ -490,7 +478,7 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 .tele{display:none!important}
 
 @media(min-width:768px){
-  #subPageBar{padding:8px 16px 10px} #subPageBar .subpage-segment{max-width:520px}
+  #subPageBar{padding:8px 16px;gap:10px;max-width:520px}
   #grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;padding:10px 16px}
   .card{min-height:74px;height:74px;padding:10px 14px;gap:12px}
   .card img{width:50px;height:50px;min-width:50px}
@@ -514,6 +502,16 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 .subpage-btn{
   position:relative;
   overflow:hidden;
+}
+.subpage-btn.active[data-page="live"]{
+  background:linear-gradient(180deg,#1A1517 0%,#12151C 100%);
+  border-color:rgba(248,113,113,.38);
+  color:#FFFFFF;
+}
+.subpage-btn.active[data-page="upcoming"]{
+  background:linear-gradient(180deg,#121C19 0%,#11161D 100%);
+  border-color:rgba(52,211,153,.36);
+  color:#FFFFFF;
 }
 .match-card{
   position:relative;
@@ -657,13 +655,14 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 <div id="noticeBar"></div>
 <div class="sticky">
   <header><div class="header-top"><div class="logo" id="logoTap"><img id="headerLogoImg" src="" alt=""><div class="logo-text"><div class="name" id="siteTitleEl">RS <i>LIVE</i> GO</div><div class="tag" id="taglineEl">LIVE TV • BANGLADESH</div></div></div><div class="top-actions"><button class="icon-btn" id="searchBtn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button><button class="icon-btn" id="viewBtn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button><button class="icon-btn" id="headerBellBtn"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="notifBadge">0</span></button><button class="icon-btn" id="settingsBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l-.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33h0a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51h0a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v0a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button></div></div></header>
+  <div id="subPageBar">
+    <button class="subpage-btn active" id="subPageLive" data-page="live" onclick="switchMatchSubPage('live')"><span class="sp-dot"></span><span>Live</span><span class="sp-cnt" id="livePageCount">0</span></button>
+    <button class="subpage-btn" id="subPageUpcoming" data-page="upcoming" onclick="switchMatchSubPage('upcoming')"><span class="sp-dot"></span><span>Upcoming</span><span class="sp-cnt" id="upcomingPageCount">0</span></button>
   </div>
 </div>
 <div class="desktop-wrap"><div id="cats"></div><div id="mainCol"><div id="scrollArea"><div id="heroBanner"><b id="heroTitleEl"></b><span id="heroSubEl"></span></div><section id="matchesSection">
-  <div class="events-hub-bar">
-    <div id="sportFilterBar"></div>
-    <div id="timeFilterBar"></div>
-  </div>
+  <div class="matches-head"><strong id="matchesHeadingTitle">LIVE MATCHES</strong><span id="matchesCount"></span></div>
+  <div id="sportFilterBar"></div>
   <div id="matchesGrid"></div>
 </section><div id="homeEmpty"><b>No Live / Upcoming Match Right Now</b><span>Showing all channels below</span><br><button onclick="switchTab('home')">All TV</button></div><div id="featured"><div style="font-size:11px;color:#fff;font-weight:800">FEATURED LIVE</div><b id="featName"></b><br><span style="font-size:11px;color:#C8CBD6">Watch Now →</span></div><div id="grid"></div><div id="adsBanner" onclick="if(window._adLink) window.open(window._adLink,'_blank')"><img id="adsImg" src=""><small>ADVERTISEMENT</small></div><div id="loadMoreWrap"><button id="loadMoreBtn" onclick="loadMore()">Load More ↓</button></div><div id="siteFooter"></div></div></div></div>
 <div id="toast"></div>
@@ -690,7 +689,7 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 <div class="set-row" id="whatsappRow" style="display:none"><div class="ico"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></div><span>WhatsApp</span></div>
 <div class="set-row" id="aboutRow"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r="1" fill="#fff" stroke="none"/></svg></div><span>About</span><span class="arrow">›</span></div>
 </div></div>
-<div id="aboutOverlay"><div class="about-head"><button class="set-back" id="aboutBackBtn"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>About</h2></div><div class="about-body"><div class="about-logo"><img id="aboutLogoImg" src="https://i.postimg.cc/8zt8qftS/rslivego.png" alt="Rs Live Go Logo" onerror="this.onerror=null;this.src='https://i.postimg.cc/hvk9Sqqf/rsgo.png';"></div><h1 id="aboutSiteName">RS <i>LIVE</i> GO</h1><div class="ver">Version 1.1</div><div class="about-info"><b>Developed By : Rs Live Team</b><span id="aboutCustomText">App : Rs Live Go</span><span>Dhaka, Bangladesh</span></div><div class="about-thanks"><b>Thanks for using Rs Live Go.</b><p>Join Telegram for updates & support.</p></div><button class="about-btn" id="aboutTeleBtn">Join our Telegram</button><button class="about-btn" id="aboutShareBtn">Share this app</button><div class="about-copy" id="aboutCopyText">© 2026 Rs Live Go. All rights reserved.</div></div></div>
+<div id="aboutOverlay"><div class="about-head"><button class="set-back" id="aboutBackBtn"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>About</h2></div><div class="about-body"><div class="about-logo"><img id="aboutLogoImg" src="https://i.postimg.cc/8zt8qftS/rslivego.png" alt="Rs Live Go Logo" onerror="this.onerror=null;this.src='https://i.postimg.cc/hvk9Sqqf/rsgo.png';"></div><h1 id="aboutSiteName">RS <i>LIVE</i> GO</h1><div class="ver">Version 2.3</div><div class="about-info"><b>Developed By : Rs Live Team</b><span id="aboutCustomText">App : Rs Live Go</span><span>Dhaka, Bangladesh</span></div><div class="about-thanks"><b>Thanks for using Rs Live Go.</b><p>Join Telegram for updates & support.</p></div><button class="about-btn" id="aboutTeleBtn">Join our Telegram</button><button class="about-btn" id="aboutShareBtn">Share this app</button><div class="about-copy" id="aboutCopyText">© 2026 Rs Live Go. All rights reserved.</div></div></div>
 <a class="tele" id="teleBtn" href="https://t.me/RsLiveGo" target="_blank" rel="noopener"></a>
 <nav id="bottomNav"><button class="bnav active" id="navEvents" onclick="switchTab('events')"><span class="b-ico"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0V4z"/><path d="M8 6H5a3 3 0 003 5M16 6h3a3 3 0 01-3 5"/><path d="M12 13v4M8 20h8M10 17h4"/></svg></span><span class="b-txt">Events</span></button><button class="bnav" id="navHome" onclick="switchTab('home')"><span class="b-ico"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="b-txt">Home</span></button><button class="bnav" id="navCategory" onclick="switchTab('category')"><span class="b-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="b-txt">Categories</span></button></nav>
 `;
@@ -748,7 +747,7 @@ const DEFAULT={
 };
 const DEFAULT_CAT_LOGO='https://i.postimg.cc/hvk9Sqqf/rsgo.png';
 const PROXY_BASE_FALLBACK='https://api.allorigins.win/raw?url=';
-const WORKER_BASE='https://testapi.bestiptv-pro.workers.dev/';
+const WORKER_BASE='https://rslive.bestiptv-pro.workers.dev/';
 const CONFIG_URL=WORKER_BASE;
 const SPORTS_DATA_URL=WORKER_BASE+'sports';
 
@@ -1349,35 +1348,6 @@ async function loadMatches(force=false){
 
 
 let currentSportFilter = 'all';
-let currentTimeFilter = 'all';
-
-function getSportCircleGlyph(key, ico){
-  const map = {
-    all: 'ALL',
-    cricket: '🏏',
-    football: '⚽',
-    basketball: '🏀',
-    hockey: '🏑',
-    tennis: '🎾',
-    boxing: '🥊'
-  };
-  return map[key] || ico || '🏅';
-}
-
-function getMatchDayBucket(m){
-  const state = getMatchState(m);
-  if(state === 'live') return 'live';
-  const ts = Date.parse(m.startTime || '');
-  if(!Number.isFinite(ts)) return 'upcoming';
-  const now = new Date();
-  const startStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
-  const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).getTime();
-  const tomorrowEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 23, 59, 59, 999).getTime();
-  if(ts <= todayEnd) return 'today';
-  if(ts <= tomorrowEnd) return 'tomorrow';
-  return 'upcoming';
-}
-
 function renderSportFilterBar(sourceList){
   const bar = document.getElementById('sportFilterBar');
   if(!bar) return;
@@ -1392,7 +1362,7 @@ function renderSportFilterBar(sourceList){
     counts.get(key).count++;
   });
   const sports = [...counts.values()].sort((a, b) => {
-    const pri = { cricket: 0, football: 1, basketball: 2, hockey: 3, tennis: 4, boxing: 5 };
+    const pri = { cricket: 0, football: 1 };
     const pa = pri[a.key] !== undefined ? pri[a.key] : 99;
     const pb = pri[b.key] !== undefined ? pri[b.key] : 99;
     if(pa !== pb) return pa - pb;
@@ -1402,66 +1372,20 @@ function renderSportFilterBar(sourceList){
     currentSportFilter = 'all';
   }
   bar.replaceChildren();
-  const makeCircleItem = (key, ico, label) => {
+  const makePill = (key, ico, label, count) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'sport-icon-item' + (currentSportFilter === key ? ' active' : '');
+    btn.className = 'sport-pill' + (currentSportFilter === key ? ' active' : '');
     btn.setAttribute('data-sport', key);
-    const circle = document.createElement('span');
-    circle.className = 'sport-circle';
-    const glyph = document.createElement('span');
-    glyph.className = 'sport-circle-glyph' + (key === 'all' ? ' wall-text' : '');
-    glyph.textContent = getSportCircleGlyph(key, ico);
-    circle.appendChild(glyph);
-    const lbl = document.createElement('span');
-    lbl.className = 'sport-label';
-    lbl.textContent = label;
-    btn.append(circle, lbl);
+    btn.innerHTML = (ico ? '<span>' + ico + '</span>' : '') + '<span>' + label + '</span><span class="sp-pill-cnt">' + count + '</span>';
     btn.addEventListener('click', () => {
       currentSportFilter = key;
       renderMatches(true);
     });
     return btn;
   };
-  bar.appendChild(makeCircleItem('all', '', 'All'));
-  sports.forEach(s => bar.appendChild(makeCircleItem(s.key, s.ico, s.label)));
-}
-
-function renderTimeFilterBar(sportFilteredList){
-  const bar = document.getElementById('timeFilterBar');
-  if(!bar) return;
-  const list = Array.isArray(sportFilteredList) ? sportFilteredList : [];
-  const allCount = list.length;
-  const liveCount = list.filter(m => getMatchState(m) === 'live').length;
-  const todayCount = list.filter(m => {
-    const b = getMatchDayBucket(m);
-    return b === 'live' || b === 'today';
-  }).length;
-  const tomorrowCount = list.filter(m => getMatchDayBucket(m) === 'tomorrow').length;
-  const upcomingCount = list.filter(m => getMatchState(m) !== 'live').length;
-
-  const pills = [
-    { key: 'all', label: 'All (' + allCount + ')' },
-    { key: 'live', label: 'Live now (' + liveCount + ')' },
-    { key: 'today', label: "Today's (" + todayCount + ')' },
-    { key: 'tomorrow', label: 'Tomorrow (' + tomorrowCount + ')' },
-    { key: 'upcoming', label: 'Upcoming (' + upcomingCount + ')' }
-  ];
-
-  bar.replaceChildren();
-  pills.forEach(p => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'time-pill' + (currentTimeFilter === p.key ? ' active' : '');
-    btn.setAttribute('data-time', p.key);
-    btn.textContent = p.label;
-    btn.addEventListener('click', () => {
-      currentTimeFilter = p.key;
-      matchSubPage = (p.key === 'upcoming' || p.key === 'tomorrow') ? 'upcoming' : 'live';
-      renderMatches(true);
-    });
-    bar.appendChild(btn);
-  });
+  bar.appendChild(makePill('all', '', 'All Sports', list.length));
+  sports.forEach(s => bar.appendChild(makePill(s.key, s.ico, s.label, s.count)));
 }
 
 let _lastMatchSig = '';
@@ -1485,48 +1409,35 @@ function renderMatches(forceRebuild = false){
   if(!sec||!grid)return;
   syncSubPageBar();
   if(isSearchOpen()){sec.style.display='none';if(he)he.style.display='none';grid.replaceChildren();_lastMatchSig='';return}
-
   const activeMatches=allMatches.map(normalizeMatch).filter(Boolean).filter(m=>getMatchState(m)!=='expired');
   const liveList=activeMatches.filter(m=>getMatchState(m)==='live');
   const upcomingList=activeMatches.filter(m=>getMatchState(m)!=='live').sort((a,b)=>(Date.parse(a.startTime||'')||0)-(Date.parse(b.startTime||'')||0));
-  const combinedPool=[...liveList, ...upcomingList];
-
   const liveCntEl=document.getElementById('livePageCount');
   const upCntEl=document.getElementById('upcomingPageCount');
   if(liveCntEl)liveCntEl.textContent=String(liveList.length);
   if(upCntEl)upCntEl.textContent=String(upcomingList.length);
-
-  renderSportFilterBar(combinedPool);
-
-  let sportPool=combinedPool;
+  const pool=(matchSubPage==='upcoming')?upcomingList:liveList;
+  renderSportFilterBar(pool);
+  let vis=pool;
   if(currentSportFilter && currentSportFilter !== 'all'){
-    sportPool = sportPool.filter(m => getSportInfo(m).label.toLowerCase() === currentSportFilter);
+    vis = vis.filter(m => getSportInfo(m).label.toLowerCase() === currentSportFilter);
   }
-
-  renderTimeFilterBar(sportPool);
-
-  let vis = sportPool;
-  if(currentTimeFilter === 'live'){
-    vis = sportPool.filter(m => getMatchState(m) === 'live');
-  }else if(currentTimeFilter === 'today'){
-    vis = sportPool.filter(m => {
-      const b = getMatchDayBucket(m);
-      return b === 'live' || b === 'today';
-    });
-  }else if(currentTimeFilter === 'tomorrow'){
-    vis = sportPool.filter(m => getMatchDayBucket(m) === 'tomorrow');
-  }else if(currentTimeFilter === 'upcoming'){
-    vis = sportPool.filter(m => getMatchState(m) !== 'live');
-  }
-
   const show=(currentTab==='events')&&eventsMode&&(CFG.showLiveSec!==false);
   sec.style.display=show?'block':'none';
   if(he)he.style.display='none';
-
-
+  const headTitle=document.getElementById('matchesHeadingTitle');
+  if(headTitle){
+    if(matchSubPage==='upcoming'){
+      headTitle.textContent='UPCOMING MATCHES';
+    }else{
+      headTitle.innerHTML='<span class="head-live-dot"></span>LIVE MATCHES';
+    }
+  }
+  const cnt=document.getElementById('matchesCount');
+  if(cnt)cnt.textContent=vis.length?(vis.length+(vis.length===1?' Match':' Matches')):'0 Matches';
   if(!show)return;
 
-  const sig = currentTimeFilter + '|' + currentSportFilter + '|' + matchesLoading + '|' + vis.map(m => (m.name||'') + ':' + getMatchState(m) + ':' + (m.url||'') + ':' + (m.teamALogo||'') + ':' + (m.teamBLogo||'')).join('~');
+  const sig = matchSubPage + '|' + currentSportFilter + '|' + matchesLoading + '|' + vis.map(m => (m.name||'') + ':' + getMatchState(m) + ':' + (m.url||'') + ':' + (m.teamALogo||'') + ':' + (m.teamBLogo||'')).join('~');
   if(!forceRebuild && sig === _lastMatchSig && grid.children.length > 0){
     updateMatchCountdownsOnly();
     return;
@@ -1538,15 +1449,9 @@ function renderMatches(forceRebuild = false){
     return;
   }
   if(!vis.length){
-    const emptyMap = {
-      live: ['No Live Matches Right Now', 'Check All or Upcoming filter to see scheduled matches.'],
-      today: ["No Matches Left Today", 'Check Tomorrow or Upcoming filter for upcoming schedules.'],
-      tomorrow: ['No Matches Scheduled For Tomorrow', 'Check All or Upcoming filter to see other matches.'],
-      upcoming: ['No Upcoming Matches Right Now', 'Check Live now or All filter to see active streams.'],
-      all: ['No Matches Available Right Now', 'Check back later for live & upcoming sports events.']
-    };
-    const [emTitle, emSub] = emptyMap[currentTimeFilter] || emptyMap.all;
-    grid.innerHTML='<div class="subpage-empty"><b>'+emTitle+'</b><span>'+emSub+'</span></div>';
+    grid.innerHTML=matchSubPage==='upcoming'
+      ?'<div class="subpage-empty"><b>No Upcoming Matches Right Now</b><span>Check Live tab or come back later for scheduled matches.</span></div>'
+      :'<div class="subpage-empty"><b>No Live Matches Right Now</b><span>Check Upcoming tab to see scheduled matches.</span></div>';
     return;
   }
   grid.replaceChildren();
@@ -1997,7 +1902,6 @@ try{
     const gridEl=document.getElementById('grid');
     if(gridEl) gridEl.style.display='none';
     syncSubPageBar();
-    renderMatches(true);
   }
   window.addEventListener('load',()=>{applyCloudUI()});
   window.addEventListener('storage',(e)=>{
