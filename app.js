@@ -750,7 +750,7 @@ const DEFAULT_CAT_LOGO='https://i.postimg.cc/hvk9Sqqf/rsgo.png';
 const PROXY_BASE_FALLBACK='https://api.allorigins.win/raw?url=';
 const WORKER_BASE='https://rslive.bestiptv-pro.workers.dev/';
 const CONFIG_URL=WORKER_BASE;
-const SPORTS_DATA_URL=WORKER_BASE+'sports';
+const CRICHD_EVENTS_URL='https://crichd.unosottor.workers.dev';
 
 let saved=null;try{saved=JSON.parse(localStorage.getItem('rslive_config')||'null')}catch(e){}
 if(!saved||!Array.isArray(saved.playlists))saved=null;
@@ -1125,37 +1125,89 @@ function pickLogoUrl(obj, keys){
 function normalizeMatch(r){
   if(!r||typeof r!=='object') return null;
   const m={...r};
-  const info=r.eventInfo||r.eventinfo||r.info||{};
-  m.name=String(r.event_name||info.eventName||info.event_name||r.name||r.title||r.match||'').trim();
-  m.eventTitle=String(info.eventName||info.event_name||r.eventName||info.tournament||info.league||r.tournament||r.league||'').trim();
+  const info=r.event||r.eventInfo||r.eventinfo||r.info||{};
+
+  m.name=String(info.eventName||info.event_name||info.type||r.event_name||r.name||r.title||r.match||'').trim();
+  m.eventTitle=String(info.eventName||info.event_name||info.type||r.eventName||info.tournament||info.league||r.tournament||r.league||'').trim();
   if(!m.name && !m.eventTitle) return null;
   if(!m.name) m.name=m.eventTitle;
+
   m.teamA=String(info.teamA||r.teamA||r.team1||r.homeTeam||r.team1_name||'').trim();
   m.teamB=String(info.teamB||r.teamB||r.team2||r.awayTeam||r.team2_name||'').trim();
   if(!m.teamA||!m.teamB){
     const p=m.name.split(/\s+(?:vs\.?|v\.?|versus)\s+/i);
-    if(p.length>=2){ if(!m.teamA) m.teamA=p[0].trim(); if(!m.teamB) m.teamB=p.slice(1).join(' vs ').trim(); }
+    if(p.length>=2){
+      if(!m.teamA) m.teamA=p[0].trim();
+      if(!m.teamB) m.teamB=p.slice(1).join(' vs ').trim();
+    }
   }
   if(!m.teamA) m.teamA=m.name;
   if(!m.teamB) m.teamB='';
+
   const logoKeysA=['teamAFlag','teamA_flag','teamA_logo','teamALogo','team1_logo','team1Logo','team1_flag','team1Flag','team1Badge','team1_badge','logoA','logo1','homeLogo','home_logo','homeBadge','home_badge','strTeamBadge','badge1','badgeA','flag1','flagA'];
   const logoKeysB=['teamBFlag','teamB_flag','teamB_logo','teamBLogo','team2_logo','team2Logo','team2_flag','team2Flag','team2Badge','team2_badge','logoB','logo2','awayLogo','away_logo','awayBadge','away_badge','strTeam2Badge','badge2','badgeB','flag2','flagB'];
   m.teamALogo=pickLogoUrl(info,logoKeysA)||pickLogoUrl(r,logoKeysA)||pickLogoUrl(r.team1||r.home,{logo:['logo','flag','badge','img','image','url']});
   m.teamBLogo=pickLogoUrl(info,logoKeysB)||pickLogoUrl(r,logoKeysB)||pickLogoUrl(r.team2||r.away,{logo:['logo','flag','badge','img','image','url']});
-  m.matchType=r.Category||r.category||r.matchType||info.category||'Cricket';
+
+  m.matchType=info.category||r.Category||r.category||r.matchType||'Cricket';
   m.category=m.matchType;
-  m.venue=String(r.venue||info.venue||r.stadium||'').trim();
-  let rawStart=info.startTime||r.startTime||r.start_time||r.start||r.date||r.time||'';
-  m.startTime=parseSportsTime(rawStart);
-  let rawEnd=r.endTime||r.end_time||r.end||'';
-  if(rawEnd) m.endTime=parseSportsTime(rawEnd);
+  m.venue=String(info.venue||r.venue||r.stadium||'').trim();
+
+  const parseAnyDate = (val) => {
+    if(!val) return '';
+    let s = String(val).trim();
+    const isIST = /\bIST\b/i.test(s);
+    if(isIST) s = s.replace(/\s*IST\s*$/i, '').trim();
+    const iso = parseSportsTime(s);
+    if(iso) return iso;
+    if(isIST){
+      const dt = new Date(s + ' GMT+0530');
+      if(!isNaN(dt.getTime())) return dt.toISOString();
+    }
+    return '';
+  };
+
+  let rawStart=info.startTimeIST||info.startTime||r.startTime||r.start_time||r.start||r.date||r.time||'';
+  m.startTime=parseAnyDate(rawStart);
+  let rawEnd=info.endTimeIST||info.endTime||r.endTime||r.end_time||r.end||'';
+  if(rawEnd) m.endTime=parseAnyDate(rawEnd);
   else if(m.startTime) m.endTime=new Date(new Date(m.startTime).getTime()+4*3600000).toISOString();
   else m.endTime='';
-  const streams=Array.isArray(r.streams)?r.streams:[];
-  const good=streams.find(s=>s&&(s.stream_url||s.url||s.src)&&String(s.stream_url||s.url||s.src).trim().startsWith('http'));
-  m.streams=streams.filter(s=>s&&(s.stream_url||s.url||s.src)&&String(s.stream_url||s.url||s.src).trim());
-  m.url=String((good&&(good.stream_url||good.url||good.src))||r.url||r.stream_url||'').trim();
-  if(good){ m.streamReferer=good.referer||''; m.streamUA=good.user_agent||good.userAgent||''; m.streamName=good.channel_name||good.name||''; }
+
+  const rawStreams=Array.isArray(r.streams)?r.streams:[];
+  const seen=new Set();
+  const normalizedStreams=[];
+  rawStreams.forEach(s=>{
+    if(!s) return;
+    const cleanUrl=String(s.stream_url||s.url||s.src||s.link||'').split('|')[0].trim();
+    if(!/^https?:\/\//i.test(cleanUrl) || seen.has(cleanUrl)) return;
+    seen.add(cleanUrl);
+    const rawKey=String(s.key||s.api||'').trim();
+    let kid='', key='';
+    if(rawKey.includes(':')){
+      const parts=rawKey.split(':');
+      kid=parts[0].trim();
+      key=parts.slice(1).join(':').trim();
+    }
+    normalizedStreams.push({
+      ...s,
+      stream_url:cleanUrl,
+      channel_name:s.channel_name||s.name||s.title||'',
+      keyId:s.keyId||s.kid||kid||'',
+      key:s.key||s.k||key||''
+    });
+  });
+
+  m.streams=normalizedStreams;
+  const good=normalizedStreams[0];
+  m.url=String((good&&good.stream_url)||r.url||r.stream_url||'').trim();
+  if(good){
+    m.streamReferer=good.referer||'';
+    m.streamUA=good.user_agent||good.userAgent||'';
+    m.streamName=good.channel_name||good.name||'';
+    m.keyId=good.keyId||'';
+    m.key=good.key||'';
+  }
   m.status=String(r.status||'').toUpperCase();
   return m;
 }
@@ -1321,10 +1373,13 @@ async function fetchAutoMatches(){
       _autoMatchesCache=window._workerAutoMatches.map(normalizeMatch).filter(Boolean);
       return _autoMatchesCache;
     }
-    const r=await fetchWithTimeout(SPORTS_DATA_URL+'?t='+Date.now(),8000);
+    const r=await fetchWithTimeout(CRICHD_EVENTS_URL+'?t='+Date.now(),8000);
     const d=await r.json();
-    const rawList=Array.isArray(d)?d:(d.matches||d.data||[]);
-    _autoMatchesCache=rawList.map(normalizeMatch).filter(Boolean);
+    const rawList=Array.isArray(d)?d:(d.events||d.matches||d.data||[]);
+    const parsed=rawList.map(normalizeMatch).filter(Boolean);
+    if(parsed.length){
+      _autoMatchesCache=parsed;
+    }
     return _autoMatchesCache;
   }catch(e){ return _autoMatchesCache; }
 }
