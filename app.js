@@ -748,7 +748,7 @@ const DEFAULT={
 };
 const DEFAULT_CAT_LOGO='https://i.postimg.cc/hvk9Sqqf/rsgo.png';
 const PROXY_BASE_FALLBACK='https://api.allorigins.win/raw?url=';
-const WORKER_BASE='https://rslive.bestiptv-pro.workers.dev/';
+const WORKER_BASE='https://rsevent.bestiptv-pro.workers.dev/';
 const CONFIG_URL=WORKER_BASE;
 const CRICHD_EVENTS_URL='https://crichd.unosottor.workers.dev';
 
