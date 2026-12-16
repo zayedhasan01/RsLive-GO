@@ -56,8 +56,8 @@ body{display:flex;flex-direction:column}
 .sticky{flex-shrink:0;z-index:100}
 
 /* HEADER */
-header{background:rgba(9,12,16,.96);padding:max(4px, env(safe-area-inset-top)) 12px 6px;border-bottom:1px solid #171D25}
-.header-top{display:flex;align-items:center;gap:10px;min-height:36px}
+header{background:rgba(9,12,16,.96);padding:12px 12px 10px;border-bottom:1px solid #171D25}
+.header-top{display:flex;align-items:center;gap:10px;min-height:42px}
 .logo{display:flex;align-items:center;gap:9px;cursor:pointer;min-width:0}
 .logo img#headerLogoImg{width:34px;height:34px;border-radius:10px;object-fit:contain;display:none;background:var(--bg-card);padding:3px;border:1px solid var(--border-subtle);flex-shrink:0}
 .logo-text .name{font-family:'Outfit','Plus Jakarta Sans',system-ui,sans-serif;font-size:24px;font-weight:900;letter-spacing:.3px;line-height:1.02;white-space:nowrap;color:#FFFFFF!important}
@@ -105,10 +105,10 @@ header{background:rgba(9,12,16,.96);padding:max(4px, env(safe-area-inset-top)) 1
 
 .events-hub-bar{
   background:var(--bg-main);
-  padding:3px 0 5px;
+  padding:8px 0 8px;
   display:flex;
   flex-direction:column;
-  gap:7px;
+  gap:11px;
 }
 
 #sportFilterBar{
@@ -282,7 +282,7 @@ body.search-open #searchCountBar{padding:4px 12px 2px!important;margin:0!importa
 #adsBanner small{display:block;text-align:center;font-size:9px;letter-spacing:2px;color:var(--text-muted);padding:5px;background:#0D1116}
 
 /* EVENTS MATCH CARDS - ENHANCED DARK MODE + LIVE BADGE & PULSING DOT */
-#matchesSection{display:none;padding:4px 10px 6px}
+#matchesSection{display:none;padding:10px 10px 6px}
 #matchesGrid{display:grid;grid-template-columns:1fr;gap:10px}
 .match-card{
   background:linear-gradient(165deg,#141A23 0%,#0F131A 100%);
@@ -339,8 +339,8 @@ body.search-open #searchCountBar{padding:4px 12px 2px!important;margin:0!importa
 .match-badge.today{background:rgba(245,158,11,.13);color:#FCD34D;border-color:rgba(245,158,11,.25)}
 .match-badge.tomorrow{background:rgba(56,189,248,.12);color:#7DD3FC;border-color:rgba(56,189,248,.24)}
 
-.match-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:2px 2px;width:100%}
-.match-team{min-width:0;width:100%;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center}
+.match-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;padding:2px 2px}
+.match-team{min-width:0;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center}
 .team-logo-wrap{width:38px;height:38px;min-width:38px;min-height:38px;border-radius:999px;background:#1A212B;border:1px solid #28313E;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;position:relative}
 .team-logo-wrap img{width:100%;height:100%;object-fit:contain;padding:3px;display:block;content-visibility:visible!important}
 .team-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#1E2632;color:#E2E8F0;font-weight:800;font-size:12px}
@@ -350,7 +350,7 @@ body.search-open #searchCountBar{padding:4px 12px 2px!important;margin:0!importa
 .match-venue-line{font-size:10px;color:#8390A2;text-align:center;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .match-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;padding-top:7px;border-top:1px solid #1E2530;min-width:0;flex-wrap:nowrap}
 .match-time{font-size:11px;color:#94A3B8;font-weight:600;min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#161C24;border:1px solid #202834;padding:5px 9px;border-radius:9px}
-.match-action{border:1px solid var(--border-strong);border-radius:999px;padding:6px 11px;font-size:10.5px;font-weight:700;color:var(--text-primary);background:var(--bg-pill);cursor:pointer;flex-shrink:0;white-space:nowrap}
+.match-action{border:1px solid var(--border-strong);border-radius:999px;padding:6px 14px;font-size:11px;font-weight:700;color:var(--text-primary);background:var(--bg-pill);cursor:pointer;flex-shrink:0;white-space:nowrap}
 .match-action:disabled{opacity:.4;cursor:not-allowed}
 .match-countdown{color:#CBD5E1;font-size:11.5px;font-weight:800;text-align:right;white-space:nowrap;flex-shrink:0;background:#161C24;border:1px solid #202834;padding:4px 9px;border-radius:9px;line-height:1.25}
 .match-countdown small{display:block;font-size:8px;color:#7C889A;letter-spacing:1px}
@@ -520,8 +520,7 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
   background:linear-gradient(170deg,#161D27 0%,#10151D 55%,#0C1016 100%);
   border:1px solid #242E3C;
   border-radius:16px;
-  padding:10px 10px;
-  width:100%;
+  padding:11px 12px;
 }
 .match-card::before{
   content:"";
@@ -657,7 +656,7 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 <div id="searchCountBar"><span id="searchCount"></span></div>
 <div id="noticeBar"></div>
 <div class="sticky">
-  <header><div class="header-top"><div class="logo" id="logoTap"><img id="headerLogoImg" src="" alt=""><div class="logo-text"><div class="name" id="siteTitleEl">RS <i>LIVE</i> GO</div><div class="tag" id="taglineEl">LIVE TV • BANGLADESH</div></div></div><div class="top-actions"><button class="icon-btn" id="searchBtn" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button><button class="icon-btn" id="headerBellBtn"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="notifBadge">0</span></button><button class="icon-btn" id="settingsBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l-.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33h0a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51h0a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v0a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button></div></div></header>
+  <header><div class="header-top"><div class="logo" id="logoTap"><img id="headerLogoImg" src="" alt=""><div class="logo-text"><div class="name" id="siteTitleEl">RS <i>LIVE</i> GO</div><div class="tag" id="taglineEl">LIVE TV • BANGLADESH</div></div></div><div class="top-actions"><button class="icon-btn" id="searchBtn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button><button class="icon-btn" id="viewBtn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button><button class="icon-btn" id="headerBellBtn"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="notifBadge">0</span></button><button class="icon-btn" id="settingsBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l-.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33h0a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51h0a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v0a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button></div></div></header>
   </div>
 </div>
 <div class="desktop-wrap"><div id="cats"></div><div id="mainCol"><div id="scrollArea"><div id="heroBanner"><b id="heroTitleEl"></b><span id="heroSubEl"></span></div><section id="matchesSection">
@@ -1870,7 +1869,7 @@ function initApp(){
       renderGrid(true);
       renderMatches(true);
     };
-    const openSearchHandler = ()=>{
+    if(searchBtn)searchBtn.onclick=()=>{
       document.getElementById('searchOverlay').classList.add('open');
       document.body.classList.add('search-open');
       syncSubPageBar();
@@ -1879,11 +1878,9 @@ function initApp(){
       registerBackHandler('search',closeSearchOverlay);
       setTimeout(()=>searchInput&&searchInput.focus(),100);
     };
-    if(searchBtn)searchBtn.onclick=openSearchHandler;
-
     if(searchBack)searchBack.onclick=closeSearchOverlay;
     if(searchClear)searchClear.onclick=()=>{if(searchInput)searchInput.value='';renderGrid(true);renderMatches(true);};
-
+    const viewBtn=document.getElementById('viewBtn');if(viewBtn)viewBtn.onclick=()=>{currentView=currentView==='grid'?'list':currentView==='list'?'compact':'grid';applyView();renderGrid(false);};
     const settingsBtn=document.getElementById('settingsBtn');if(settingsBtn)settingsBtn.onclick=()=>openSettings();
     const settingsBack=document.getElementById('settingsBackBtn');if(settingsBack)settingsBack.onclick=()=>closeSettings();
     const logoTap=document.getElementById('logoTap');if(logoTap)logoTap.onclick=()=>{
