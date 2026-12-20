@@ -329,10 +329,19 @@ body.search-open #searchCountBar{padding:4px 12px 2px!important;margin:0!importa
   animation:liveDotPulse 1.5s infinite;
 }
 .match-badge.live{
-  background:linear-gradient(135deg,rgba(239,68,68,.22) 0%,rgba(153,27,27,.24) 100%);
-  color:#FFECEE;
-  border-color:rgba(248,113,113,.45);
-  box-shadow:0 0 14px rgba(239,68,68,.22),inset 0 1px 0 rgba(255,255,255,.10);
+  background:linear-gradient(135deg,#DC2626 0%,#991B1B 100%);
+  color:#FFFFFF;
+  border-color:rgba(254,202,202,.55);
+  box-shadow:0 2px 12px rgba(220,38,38,.45),inset 0 1px 0 rgba(255,255,255,.22);
+  padding:4.5px 10.5px 4.5px 8px;
+  letter-spacing:.8px;
+}
+.match-badge.live .live-dot{
+  width:7px;
+  height:7px;
+  min-width:7px;
+  background:#FFFFFF;
+  box-shadow:0 0 6px rgba(255,255,255,.85);
 }
 .match-badge.upcoming{background:rgba(16,185,129,.12);color:#34D399;border-color:rgba(16,185,129,.25)}
 .match-badge.soon{background:rgba(244,63,94,.14);color:#FDA4AF;border-color:rgba(244,63,94,.26)}
@@ -1361,8 +1370,41 @@ async function loadMatches(force=false){
       let manual=[];
       if(window._cloudMatches && window._cloudMatches.length){ manual=window._cloudMatches.map(normalizeMatch).filter(Boolean); }
       const auto=await fetchAutoMatches();
-      let merged=[...manual];
-      auto.forEach(am=>{ if(!merged.some(x=> normName(x.name)===normName(am.name))){ merged.push(am); } });
+      let merged=[];
+      const isDuplicateMatch=(a,b)=>{
+        if(!a||!b) return false;
+        if(normName(a.name)&&normName(a.name)===normName(b.name)) return true;
+        const aLogoA=normalizeLogoSrc(a.teamALogo), aLogoB=normalizeLogoSrc(a.teamBLogo);
+        const bLogoA=normalizeLogoSrc(b.teamALogo), bLogoB=normalizeLogoSrc(b.teamBLogo);
+        const sameLogos = aLogoA && aLogoB && (
+          (aLogoA===bLogoA && aLogoB===bLogoB) ||
+          (aLogoA===bLogoB && aLogoB===bLogoA)
+        );
+        const ta=Date.parse(a.startTime||''), tb=Date.parse(b.startTime||'');
+        const closeTime = Number.isFinite(ta) && Number.isFinite(tb) && Math.abs(ta-tb) <= 2*3600000;
+        const sameEvent = normName(a.eventTitle) && normName(a.eventTitle)===normName(b.eventTitle);
+        if(sameLogos && (closeTime || sameEvent)) return true;
+        if(sameEvent && closeTime && (
+          (normName(a.teamA) && normName(b.teamA) && (normName(a.teamA).includes(normName(b.teamA))||normName(b.teamA).includes(normName(a.teamA))))
+        )) return true;
+        return false;
+      };
+      [...manual, ...auto].forEach(m=>{
+        const idx=merged.findIndex(x=>isDuplicateMatch(x,m));
+        if(idx===-1){
+          merged.push(m);
+        }else{
+          // Prefer entry with more complete team name / more streams / logo
+          const cur=merged[idx];
+          if((!cur.url && m.url) || ((m.streams?.length||0) > (cur.streams?.length||0))){
+            merged[idx]={...cur, ...m, teamALogo:cur.teamALogo||m.teamALogo, teamBLogo:cur.teamBLogo||m.teamBLogo};
+          }else{
+            if(!cur.teamALogo && m.teamALogo) cur.teamALogo=m.teamALogo;
+            if(!cur.teamBLogo && m.teamBLogo) cur.teamBLogo=m.teamBLogo;
+            if(!cur.startTime && m.startTime) cur.startTime=m.startTime;
+          }
+        }
+      });
       allMatches=merged;
     }catch(e){}
     finally{ matchesLoading=false; renderMatches(false); matchesLoadingPromise=null; }
