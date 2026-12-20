@@ -1320,7 +1320,8 @@ function teamNode(name,logo){
 }
 function openMatch(m,idx){
   if(!m.url){document.getElementById('search').value=m.teamA||m.name;switchTab('home');renderGrid(true);showToast('Search: '+(m.teamA||m.name));return;}
-  try{localStorage.setItem('rslive_sports_match',JSON.stringify({name:m.name,streams:m.streams||[{stream_url:m.url}],savedAt:Date.now()}))}catch(e){}
+  const playableStreams = (Array.isArray(m.streams) && m.streams.length ? m.streams : [{channel_name:m.streamName||'Server 1',stream_url:m.url,kid:m.keyId||'',key:m.key||'',drm:m.drm||'',license:m.license||'',token:m.token||''}]).filter(s=>s&&String(s.stream_url||s.url||s.src||'').trim());
+  try{localStorage.setItem('rslive_sports_match',JSON.stringify({name:m.name,matchType:m.matchType||m.category||'Sports',streams:playableStreams,savedAt:Date.now()}))}catch(e){}
   let s0 = (Array.isArray(m.streams) && m.streams[0]) ? m.streams[0] : {};
   let drmObj = { drm: s0.drm || m.drm || '', license: s0.license || m.license || '', keyId: s0.keyId || s0.kid || m.keyId || m.kid || '', key: s0.key || s0.k || m.key || m.k || '', token: s0.token || m.token || '', headers: s0.headers || m.headers || '' };
   if(drmObj.keyId && drmObj.keyId.includes(':') && !drmObj.key){ let parts=drmObj.keyId.split(':'); drmObj.keyId=parts[0]; drmObj.key=parts[1]; }
@@ -1388,10 +1389,7 @@ async function loadMatches(force=false){
         const sameEvent = normName(a.eventTitle) && normName(a.eventTitle)===normName(b.eventTitle);
         const sameSport = normName(getSportInfo(a).label) === normName(getSportInfo(b).label);
 
-        if(sameLogos && (closeTime || sameEvent)) return true;
-        // Same tournament + exact/close start time + same sport => duplicate even if logos/short names differ
-        if(sameEvent && closeTime && sameSport) return true;
-        // Check initials match (e.g., Australia vs AUS, New Zealand vs NZ)
+        // Check initials / short-name match (e.g., Australia vs AUS, New Zealand vs NZ)
         const initMatch = (n1, n2) => {
           const s1 = normName(n1).replace(/[^a-z0-9]/g,'');
           const s2 = normName(n2).replace(/[^a-z0-9]/g,'');
@@ -1402,7 +1400,10 @@ async function loadMatches(force=false){
         };
         const sameTeams = (initMatch(a.teamA, b.teamA) && initMatch(a.teamB, b.teamB)) ||
                           (initMatch(a.teamA, b.teamB) && initMatch(a.teamB, b.teamA));
-        if(sameTeams && closeTime) return true;
+
+        if(sameLogos && sameTeams && (closeTime || sameEvent)) return true;
+        if(sameTeams && closeTime && sameSport) return true;
+        if(sameEvent && sameTeams && sameSport) return true;
         return false;
       };
       [...manual, ...auto].forEach(m=>{
@@ -1414,12 +1415,27 @@ async function loadMatches(force=false){
           const cur=merged[idx];
           const mLen=(String(m.teamA||'').length + String(m.teamB||'').length);
           const cLen=(String(cur.teamA||'').length + String(cur.teamB||'').length);
-          const mergedStreams=[...(Array.isArray(cur.streams)?cur.streams:[]), ...(Array.isArray(m.streams)?m.streams:[])];
-          const seenUrl=new Set();
+          const normStream = s => ({
+            channel_name: s?.channel_name || s?.name || 'Backup Server',
+            stream_url: String(s?.stream_url||s?.url||s?.src||'').trim(),
+            kid: s?.kid || s?.keyId || '',
+            key: s?.key || s?.k || '',
+            drm: s?.drm || '',
+            license: s?.license || '',
+            token: s?.token || '',
+            referer: s?.referer || '',
+            user_agent: s?.user_agent || s?.userAgent || ''
+          });
+          const mergedStreams=[
+            ...(Array.isArray(cur.streams)?cur.streams.map(normStream):[]),
+            ...(Array.isArray(m.streams)?m.streams.map(normStream):[])
+          ];
+          const seenKey=new Set();
           const uniqueStreams=mergedStreams.filter(s=>{
-            const u=String(s?.stream_url||s?.url||s?.src||'').trim();
-            if(!u||seenUrl.has(u)) return false;
-            seenUrl.add(u); return true;
+            if(!s.stream_url) return false;
+            const k = s.stream_url + '|' + (s.kid||'') + '|' + (s.key||'');
+            if(seenKey.has(k)) return false;
+            seenKey.add(k); return true;
           });
           if((!cur.url && m.url) || (mLen > cLen && (m.url || !cur.url))){
             merged[idx]={...cur, ...m, streams:uniqueStreams, url:m.url||cur.url, teamALogo:cur.teamALogo||m.teamALogo, teamBLogo:cur.teamBLogo||m.teamBLogo};
@@ -1699,9 +1715,10 @@ function renderMatches(forceRebuild = false){
     tm.className='match-time';
     tm.textContent='Start: '+fmtMatchTime(m.startTime);
     if(state==='live'){
+      const sCnt = Array.isArray(m.streams) ? m.streams.filter(s=>s&&(s.stream_url||s.url||s.src)).length : (m.url?1:0);
       const b=document.createElement('button');
       b.className='match-action';
-      b.textContent='Watch Live';
+      b.textContent=sCnt>1?('Watch Live ('+sCnt+')'):'Watch Live';
       b.disabled=!m.url;
       if(!b.disabled)b.addEventListener('click',e=>{e.stopPropagation();openMatch(m,idx)});
       bot.append(tm,b);
