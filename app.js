@@ -1374,19 +1374,35 @@ async function loadMatches(force=false){
       const isDuplicateMatch=(a,b)=>{
         if(!a||!b) return false;
         if(normName(a.name)&&normName(a.name)===normName(b.name)) return true;
-        const aLogoA=normalizeLogoSrc(a.teamALogo), aLogoB=normalizeLogoSrc(a.teamBLogo);
-        const bLogoA=normalizeLogoSrc(b.teamALogo), bLogoB=normalizeLogoSrc(b.teamBLogo);
-        const sameLogos = aLogoA && aLogoB && (
+
+        const cleanLogo = u => normalizeLogoSrc(u).split('?')[0].toLowerCase().trim();
+        const aLogoA=cleanLogo(a.teamALogo), aLogoB=cleanLogo(a.teamBLogo);
+        const bLogoA=cleanLogo(b.teamALogo), bLogoB=cleanLogo(b.teamBLogo);
+        const sameLogos = aLogoA && aLogoB && bLogoA && bLogoB && (
           (aLogoA===bLogoA && aLogoB===bLogoB) ||
           (aLogoA===bLogoB && aLogoB===bLogoA)
         );
+
         const ta=Date.parse(a.startTime||''), tb=Date.parse(b.startTime||'');
         const closeTime = Number.isFinite(ta) && Number.isFinite(tb) && Math.abs(ta-tb) <= 2*3600000;
         const sameEvent = normName(a.eventTitle) && normName(a.eventTitle)===normName(b.eventTitle);
+        const sameSport = normName(getSportInfo(a).label) === normName(getSportInfo(b).label);
+
         if(sameLogos && (closeTime || sameEvent)) return true;
-        if(sameEvent && closeTime && (
-          (normName(a.teamA) && normName(b.teamA) && (normName(a.teamA).includes(normName(b.teamA))||normName(b.teamA).includes(normName(a.teamA))))
-        )) return true;
+        // Same tournament + exact/close start time + same sport => duplicate even if logos/short names differ
+        if(sameEvent && closeTime && sameSport) return true;
+        // Check initials match (e.g., Australia vs AUS, New Zealand vs NZ)
+        const initMatch = (n1, n2) => {
+          const s1 = normName(n1).replace(/[^a-z0-9]/g,'');
+          const s2 = normName(n2).replace(/[^a-z0-9]/g,'');
+          if(!s1 || !s2) return false;
+          if(s1 === s2 || s1.includes(s2) || s2.includes(s1)) return true;
+          const i1 = getInitials(n1).toLowerCase(), i2 = getInitials(n2).toLowerCase();
+          return (s1.length<=4 && s2.startsWith(s1)) || (s2.length<=4 && s1.startsWith(s2)) || (i1 && i1===i2);
+        };
+        const sameTeams = (initMatch(a.teamA, b.teamA) && initMatch(a.teamB, b.teamB)) ||
+                          (initMatch(a.teamA, b.teamB) && initMatch(a.teamB, b.teamA));
+        if(sameTeams && closeTime) return true;
         return false;
       };
       [...manual, ...auto].forEach(m=>{
@@ -1394,11 +1410,22 @@ async function loadMatches(force=false){
         if(idx===-1){
           merged.push(m);
         }else{
-          // Prefer entry with more complete team name / more streams / logo
+          // Prefer entry with full team names, stream URL, and more streams
           const cur=merged[idx];
-          if((!cur.url && m.url) || ((m.streams?.length||0) > (cur.streams?.length||0))){
-            merged[idx]={...cur, ...m, teamALogo:cur.teamALogo||m.teamALogo, teamBLogo:cur.teamBLogo||m.teamBLogo};
+          const mLen=(String(m.teamA||'').length + String(m.teamB||'').length);
+          const cLen=(String(cur.teamA||'').length + String(cur.teamB||'').length);
+          const mergedStreams=[...(Array.isArray(cur.streams)?cur.streams:[]), ...(Array.isArray(m.streams)?m.streams:[])];
+          const seenUrl=new Set();
+          const uniqueStreams=mergedStreams.filter(s=>{
+            const u=String(s?.stream_url||s?.url||s?.src||'').trim();
+            if(!u||seenUrl.has(u)) return false;
+            seenUrl.add(u); return true;
+          });
+          if((!cur.url && m.url) || (mLen > cLen && (m.url || !cur.url))){
+            merged[idx]={...cur, ...m, streams:uniqueStreams, url:m.url||cur.url, teamALogo:cur.teamALogo||m.teamALogo, teamBLogo:cur.teamBLogo||m.teamBLogo};
           }else{
+            cur.streams=uniqueStreams;
+            if(!cur.url && m.url) cur.url=m.url;
             if(!cur.teamALogo && m.teamALogo) cur.teamALogo=m.teamALogo;
             if(!cur.teamBLogo && m.teamBLogo) cur.teamBLogo=m.teamBLogo;
             if(!cur.startTime && m.startTime) cur.startTime=m.startTime;
