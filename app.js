@@ -1095,19 +1095,42 @@ function cleanGroupName(g){return String(g||'General').trim()||'General'}
 function isGenericGroup(g){const n=normName(g);return !n||['general','all','undefined','live tv','tv'].includes(n)}
 function parseSportsTime(s){
   if(!s) return '';
-  s=String(s).trim();
+  s = String(s).trim();
   try{
-    const mm=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
-    if(mm){
-      let d=parseInt(mm[1]),mo=parseInt(mm[2])-1,y=parseInt(mm[3]);
-      let h=parseInt(mm[4]),mi=parseInt(mm[5]),sec=parseInt(mm[6]||'0');
-      const ap=(mm[7]||'').toUpperCase();
-      if(ap==='PM'&&h<12) h+=12;
-      if(ap==='AM'&&h===12) h=0;
-      return new Date(y,mo,d,h,mi,sec).toISOString();
+    // 1) YYYY-MM-DD HH:MM[:SS] [AM|PM]
+    const isoAmPm = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+    if(isoAmPm){
+      const y = parseInt(isoAmPm[1], 10);
+      const mo = parseInt(isoAmPm[2], 10) - 1;
+      const d = parseInt(isoAmPm[3], 10);
+      let h = parseInt(isoAmPm[4], 10);
+      const mi = parseInt(isoAmPm[5], 10);
+      const sec = parseInt(isoAmPm[6] || '0', 10);
+      const ap = (isoAmPm[7] || '').toUpperCase();
+      if(ap === 'PM' && h < 12) h += 12;
+      if(ap === 'AM' && h === 12) h = 0;
+      const dt = new Date(y, mo, d, h, mi, sec);
+      if(!isNaN(dt.getTime())) return dt.toISOString();
     }
-    if(s.includes(' ')&&!s.includes('T')) s=s.replace(' ','T');
-    const dt=new Date(s);
+
+    // 2) DD/MM/YYYY HH:MM[:SS] [AM|PM]
+    const mm = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+    if(mm){
+      const d = parseInt(mm[1], 10);
+      const mo = parseInt(mm[2], 10) - 1;
+      const y = parseInt(mm[3], 10);
+      let h = parseInt(mm[4], 10);
+      const mi = parseInt(mm[5], 10);
+      const sec = parseInt(mm[6] || '0', 10);
+      const ap = (mm[7] || '').toUpperCase();
+      if(ap === 'PM' && h < 12) h += 12;
+      if(ap === 'AM' && h === 12) h = 0;
+      const dt = new Date(y, mo, d, h, mi, sec);
+      if(!isNaN(dt.getTime())) return dt.toISOString();
+    }
+
+    // 3) Fallback (ISO / RFC)
+    const dt = new Date(s);
     if(!isNaN(dt.getTime())) return dt.toISOString();
   }catch(e){}
   return '';
