@@ -1214,14 +1214,29 @@ function normalizeMatch(r){
   m.status=String(r.status||'').toUpperCase();
   return m;
 }
+function hasValidStream(m){
+  if(!m) return false;
+  const u = String(m.url||'').trim();
+  if(/^https?:\/\//i.test(u)) return true;
+  if(Array.isArray(m.streams)){
+    return m.streams.some(s => s && /^https?:\/\//i.test(String(s.stream_url||s.url||s.src||'').trim()));
+  }
+  return false;
+}
 function getMatchState(m){
   const now=Date.now();
   const s=Date.parse(m.startTime||'');
   const e=Date.parse(m.endTime||'');
-  if(m.status==='LIVE') return 'live';
+  const st=String(m.status||'').toUpperCase();
   if(Number.isFinite(e)&&e>0&&now>=e) return 'expired';
+  if(st==='LIVE' || st==='IS_LIVE' || st==='IN_PLAY'){
+    return hasValidStream(m) ? 'live' : 'upcoming';
+  }
   if(Number.isFinite(s)&&s>0&&now<s) return 'upcoming';
-  return 'live';
+  if(Number.isFinite(s)&&s>0&&now>=s&&(!Number.isFinite(e)||now<e)){
+    return hasValidStream(m) ? 'live' : 'expired';
+  }
+  return 'upcoming';
 }
 function getBadgeInfo(m,state){if(state==='live')return{txt:'LIVE',cls:'live'};const t=Date.parse(m.startTime||'');if(!Number.isFinite(t))return{txt:'UPCOMING',cls:'upcoming'};const diff=t-Date.now();const now=new Date();const st=new Date(t);if(diff<=3600000&&diff>=0)return{txt:'STARTING SOON',cls:'soon'};if(now.toDateString()===st.toDateString())return{txt:'TODAY',cls:'today'};const tm=new Date(now);tm.setDate(now.getDate()+1);if(tm.toDateString()===st.toDateString())return{txt:'TOMORROW',cls:'tomorrow'};return{txt:'UPCOMING',cls:'upcoming'}}
 function fmtMatchTime(v){const d=new Date(v);if(!Number.isFinite(d.getTime()))return 'Time Not Set';return d.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})}
@@ -1674,7 +1689,10 @@ function renderMatches(forceRebuild = false){
     const card=document.createElement('article');
     card.className='match-card'+(state==='live'?' is-live':'');
     card.tabIndex=0;
-    card.addEventListener('click',()=>{if(state==='live'&&m.url)openMatch(m,idx)});
+    card.addEventListener('click',()=>{
+      if(state==='live' && hasValidStream(m)) openMatch(m,idx);
+      else showToast('Stream currently offline / upcoming');
+    });
     const top=document.createElement('div');
     top.className='match-top';
     const topLeft=document.createElement('div');
@@ -1730,7 +1748,8 @@ function renderMatches(forceRebuild = false){
       const b=document.createElement('button');
       b.className='match-action';
       b.textContent='Watch Live';
-      b.disabled=!m.url;
+      b.disabled=!hasValidStream(m);
+      if(b.disabled) b.textContent='Offline';
       if(!b.disabled)b.addEventListener('click',e=>{e.stopPropagation();openMatch(m,idx)});
       bot.append(tm,b);
     }else{
