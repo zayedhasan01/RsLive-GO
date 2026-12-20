@@ -1103,17 +1103,28 @@ function normName(s){return String(s||'').toLowerCase().trim().replace(/\s+/g,' 
 function cleanGroupName(g){return String(g||'General').trim()||'General'}
 function isGenericGroup(g){const n=normName(g);return !n||['general','all','undefined','live tv','tv'].includes(n)}
 function parseSportsTime(s){
-  if(!s) return '';
+  if(s === null || s === undefined) return '';
+  if(typeof s === 'number' && Number.isFinite(s)){
+    const ms = s < 1e12 ? s * 1000 : s;
+    const dt = new Date(ms);
+    return isNaN(dt.getTime()) ? '' : dt.toISOString();
+  }
   s = String(s).trim();
+  if(!s || /^(tbd|tba|n\/a|null|undefined|time not set|live)$/i.test(s)) return '';
   try{
-    // 1) YYYY-MM-DD HH:MM[:SS] [AM|PM]
-    const isoAmPm = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+    if(/^\d{10,13}$/.test(s)){
+      const n = Number(s);
+      const dt = new Date(s.length <= 10 ? n * 1000 : n);
+      if(!isNaN(dt.getTime())) return dt.toISOString();
+    }
+    // 1) YYYY-MM-DD or YYYY/MM/DD [T|space] HH:MM[:SS] [AM|PM]
+    const isoAmPm = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?)?$/i);
     if(isoAmPm){
       const y = parseInt(isoAmPm[1], 10);
       const mo = parseInt(isoAmPm[2], 10) - 1;
       const d = parseInt(isoAmPm[3], 10);
-      let h = parseInt(isoAmPm[4], 10);
-      const mi = parseInt(isoAmPm[5], 10);
+      let h = parseInt(isoAmPm[4] || '0', 10);
+      const mi = parseInt(isoAmPm[5] || '0', 10);
       const sec = parseInt(isoAmPm[6] || '0', 10);
       const ap = (isoAmPm[7] || '').toUpperCase();
       if(ap === 'PM' && h < 12) h += 12;
@@ -1122,14 +1133,14 @@ function parseSportsTime(s){
       if(!isNaN(dt.getTime())) return dt.toISOString();
     }
 
-    // 2) DD/MM/YYYY HH:MM[:SS] [AM|PM]
-    const mm = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+    // 2) DD/MM/YYYY or DD-MM-YYYY [space] HH:MM[:SS] [AM|PM]
+    const mm = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?)?$/i);
     if(mm){
       const d = parseInt(mm[1], 10);
       const mo = parseInt(mm[2], 10) - 1;
       const y = parseInt(mm[3], 10);
-      let h = parseInt(mm[4], 10);
-      const mi = parseInt(mm[5], 10);
+      let h = parseInt(mm[4] || '0', 10);
+      const mi = parseInt(mm[5] || '0', 10);
       const sec = parseInt(mm[6] || '0', 10);
       const ap = (mm[7] || '').toUpperCase();
       if(ap === 'PM' && h < 12) h += 12;
@@ -1138,7 +1149,7 @@ function parseSportsTime(s){
       if(!isNaN(dt.getTime())) return dt.toISOString();
     }
 
-    // 3) Fallback (ISO / RFC)
+    // 3) Fallback (ISO / RFC / Date strings)
     const dt = new Date(s);
     if(!isNaN(dt.getTime())) return dt.toISOString();
   }catch(e){}
@@ -1177,8 +1188,20 @@ function normalizeMatch(r){
   m.matchType=r.Category||r.category||r.matchType||info.category||'Cricket';
   m.category=m.matchType;
   m.venue=String(r.venue||info.venue||r.stadium||'').trim();
-  let rawStart=info.startTime||r.startTime||r.start_time||r.start||r.date||r.time||'';
-  m.startTime=parseSportsTime(rawStart);
+  const pickTimeVal = (obj) => {
+    if(!obj || typeof obj !== 'object') return '';
+    const keys = ['startTime','start_time','startDate','start_date','matchTime','match_time','kickoff','kickOff','eventTime','event_time','commence_time','commenceTime','timestamp','unixTime','dateTime','datetime','start','date','time'];
+    for(const k of keys){
+      const v = obj[k];
+      if(v !== undefined && v !== null && String(v).trim() !== '') return v;
+    }
+    return '';
+  };
+  let rawStart = pickTimeVal(info) || pickTimeVal(r) || (Array.isArray(r.streams) && r.streams[0] ? pickTimeVal(r.streams[0]) : '');
+  m.startTime = parseSportsTime(rawStart);
+  if(!m.startTime && r.date && r.time){
+    m.startTime = parseSportsTime(String(r.date).trim() + ' ' + String(r.time).trim());
+  }
   let rawEnd=r.endTime||r.end_time||r.end||'';
   if(rawEnd) m.endTime=parseSportsTime(rawEnd);
   else if(m.startTime) m.endTime=new Date(new Date(m.startTime).getTime()+4*3600000).toISOString();
@@ -1428,7 +1451,11 @@ async function loadMatches(force=false){
             if(!cur.url && m.url) cur.url=m.url;
             if(!cur.teamALogo && m.teamALogo) cur.teamALogo=m.teamALogo;
             if(!cur.teamBLogo && m.teamBLogo) cur.teamBLogo=m.teamBLogo;
-            if(!cur.startTime && m.startTime) cur.startTime=m.startTime;
+            if((!cur.startTime || cur.startTime !== m.startTime) && m.startTime){
+              const curTs = Date.parse(cur.startTime||'');
+              const mTs = Date.parse(m.startTime||'');
+              if(!Number.isFinite(curTs) || (Number.isFinite(mTs) && m.status !== 'LIVE')) cur.startTime = m.startTime;
+            }
           }
         }
       });
@@ -1697,7 +1724,8 @@ function renderMatches(forceRebuild = false){
     bot.className='match-bottom';
     const tm=document.createElement('div');
     tm.className='match-time';
-    tm.textContent='Start: '+fmtMatchTime(m.startTime);
+    const formattedStart = fmtMatchTime(m.startTime);
+    tm.textContent = (formattedStart === 'Time Not Set' && state === 'live') ? 'Started: Live Now' : 'Start: ' + formattedStart;
     if(state==='live'){
       const b=document.createElement('button');
       b.className='match-action';
