@@ -997,7 +997,7 @@ function getCategory(name,group){var t=(String(name||'')+' '+String(group||'')).
 function shuffle(arr){for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=arr[i];arr[i]=arr[j];arr[j]=tmp;}return arr;}
 const CONFIG_URL=_E.cfg;
 const DEFAULT_LOGO=_E.logo;
-function parseM3U(text,srcUrl){var lines=text.split("\n");var out=[];var cur=null;for(var i=0;i<lines.length;i++){var line=lines[i].trim();if(line.indexOf("#EXTINF")===0){var nm=line.split(",").pop().trim();var lm=line.match(/tvg-logo="([^"]+)"/);var gm=line.match(/group-title="([^"]+)"/);cur={name:nm,logo:lm?lm[1]:"",group:gm?gm[1]:"General",src:srcUrl.includes('Tapmad')?'Tapmad':srcUrl.includes('Ayna')?'AynaOTT':srcUrl.includes('jago')?'JagoBD':'Bangladesh'};}else if(line.indexOf("http")===0&&cur){cur.url=line;if(cur.name&&cur.url)out.push(cur);cur=null;}if(out.length>400) break;}return out;}
+function parseM3U(text,srcUrl){var lines=text.split("\n");var out=[];var cur=null;for(var i=0;i<lines.length;i++){var line=lines[i].trim();if(line.indexOf("#EXTINF")===0){var nm=line.split(",").pop().trim();var lm=line.match(/tvg-logo="([^"]+)"/);var gm=line.match(/group-title="([^"]+)"/);cur={name:nm,logo:lm?lm[1]:"",group:gm?gm[1]:"General",src:srcUrl.includes('Tapmad')?'Tapmad':srcUrl.includes('Ayna')?'AynaOTT':srcUrl.includes('jago')?'JagoBD':'Bangladesh'};}else if(line.indexOf("http")===0&&cur){cur.url=line;if(cur.name&&cur.url)out.push(cur);cur=null;}}return out;}
 
 /* ===== Smart Server 1, Server 2, Server 3 + Fast Failover + Manual Lock ===== */
 let matchServerList=[];
@@ -1285,13 +1285,13 @@ async function loadSuggestions(){
       if(cd && Array.isArray(cd.playlists)) plUrls=cd.playlists.map(function(p){return p.url;}).filter(Boolean);
     }
     var allCh=[];
-    var fetches=plUrls.slice(0,3).map(function(u){
+    var fetches=plUrls.map(function(u){
       return fetch(u).then(function(r){return r.ok?r.text():'';}).then(function(txt){return txt?parseM3U(txt,u):[];}).catch(function(){return [];});
     });
     var results=await Promise.all(fetches);
     results.forEach(function(arr){allCh=allCh.concat(arr);});
     if(allCh.length){
-      try{localStorage.setItem('rslive_suggest_cache',JSON.stringify({t:Date.now(),list:allCh.slice(0,300)}));}catch(e){}
+      try{localStorage.setItem('rslive_suggest_cache',JSON.stringify({t:Date.now(),list:allCh.slice(0,5000)}));}catch(e){}
       renderSuggestList(allCh,myCat,grid);
     }
   }catch(e){}
@@ -1494,10 +1494,11 @@ async function startPlayer(){
     }
   }
 
-  var isHls=/\.m3u8(?:$|[?#])/i.test(streamSource) || isToffee;
+  var isHls=/\.m3u8(?:$|[/?#])/i.test(streamSource) || /(?:format|type|output)=hls/i.test(streamSource) || isToffee;
   var nativeHls=IS_IOS || !window.Hls || !Hls.isSupported();
   if(isHls && !nativeHls){
     var proxyIdx=isToffee?0:-1;
+    var networkFailureCount=0;
     var hls=new Hls({
       enableWorker:true,
       lowLatencyMode:true,
@@ -1536,21 +1537,23 @@ async function startPlayer(){
     });
     hls.on(Hls.Events.ERROR,function(ev,data){
       if(token!==playerStartToken || !data || !data.fatal)return;
-      if(data.type===Hls.ErrorTypes.NETWORK_ERROR){
-        // Let HLS.js perform its internal retries before rotating to another source.
-        try{hls.startLoad();}catch(e){}
-        return;
-      }
       if(data.type===Hls.ErrorTypes.MEDIA_ERROR){
         try{hls.recoverMediaError();return;}catch(e){}
       }
-      proxyIdx++;
-      if(proxyIdx<PROXIES.length){
+      if(data.type===Hls.ErrorTypes.NETWORK_ERROR){
+        networkFailureCount++;
+        if(networkFailureCount<=2){
+          try{hls.startLoad();return;}catch(e){}
+        }
+      }
+      if(proxyIdx+1<PROXIES.length){
+        proxyIdx++;
+        networkFailureCount=0;
         loadHlsSource(makeProxyUrl(streamSource,proxyIdx));
       }else if(matchServerList.length && currentServerIdx<matchServerList.length-1 && !manualServerLocked){
         triggerNextServerAuto();
       }else{
-        showErrorState('Stream failed to load — source may be offline or blocked');
+        showErrorState('Stream failed to load — source may be offline, restricted, or unsupported');
       }
     });
   }else{
@@ -1566,6 +1569,20 @@ async function startPlayer(){
     video.addEventListener('loadedmetadata',onNativeReady);
     video.addEventListener('loadeddata',onNativeReady);
     video.addEventListener('canplay',onNativeReady);
+    var nativeProxyIdx=isToffee?0:-1;
+    video.addEventListener('error',function(){
+      if(token!==playerStartToken || nativeReady)return;
+      if(nativeProxyIdx+1<PROXIES.length){
+        nativeProxyIdx++;
+        video.src=makeProxyUrl(streamSource,nativeProxyIdx);
+        video.load();
+        if(AUTOPLAY_ON)video.play().catch(function(){});
+      }else if(matchServerList.length && currentServerIdx<matchServerList.length-1 && !manualServerLocked){
+        triggerNextServerAuto();
+      }else{
+        showErrorState('Browser playback error — stream may be offline, restricted, or unsupported');
+      }
+    });
   }
 }
 
