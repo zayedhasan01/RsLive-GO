@@ -427,8 +427,7 @@ const groupParam=cleanParam(urlParams.get('group')||'');
 const fromParam=cleanParam(urlParams.get('from')||urlParams.get('back')||urlParams.get('return')||urlParams.get('page')||'');
 const FS_PARAM=urlParams.get('fs')||'';
 
-// ==== NEW: DRM/MPD স্কিপ অপশন ====
-// skipdrm=1 (ডিফল্ট) => DRM/MPD চ্যানেল সম্পূর্ণ স্কিপ করে পরের সার্ভারে যাবে
+// ==== DRM/MPD স্কিপ অপশন (ডিফল্ট চালু) ====
 const SKIP_DRM = (urlParams.get('skipdrm')||'1') !== '0';
 
 function getReturnPageUrl(){
@@ -898,7 +897,7 @@ if(IS_TOUCH){
 wrapper.addEventListener('mousemove',()=>{if(isMiniPipActive)return;if(isPlayerLocked){showLockButtonTemporarily();return;}showControls();});
 function makeProxyUrl(original,idx=0){if(!original)return original;if(PROXIES.some(p=>original.startsWith(p)))return original;return PROXIES[idx]+encodeURIComponent(original);}
 
-/* ===== 144p to 1080p Quality System (Inside Player + Scrollable) ===== */
+/* ===== 144p to 1080p Quality System ===== */
 const STANDARD_QUALITIES=[1080,720,480,360,240,144];
 let selectedQuality=-1;
 let availableHeights=[];
@@ -1003,7 +1002,7 @@ const CONFIG_URL=_E.cfg;
 const DEFAULT_LOGO=_E.logo;
 function parseM3U(text,srcUrl){var lines=text.split("\n");var out=[];var cur=null;for(var i=0;i<lines.length;i++){var line=lines[i].trim();if(line.indexOf("#EXTINF")===0){var nm=line.split(",").pop().trim();var lm=line.match(/tvg-logo="([^"]+)"/);var gm=line.match(/group-title="([^"]+)"/);cur={name:nm,logo:lm?lm[1]:"",group:gm?gm[1]:"General",src:srcUrl.includes('Tapmad')?'Tapmad':srcUrl.includes('Ayna')?'AynaOTT':srcUrl.includes('jago')?'JagoBD':'Bangladesh'};}else if(line.indexOf("http")===0&&cur){cur.url=line;if(cur.name&&cur.url)out.push(cur);cur=null;}if(out.length>400) break;}return out;}
 
-/* ===== Smart Server 1, Server 2, Server 3 + Fast Failover + Manual Lock ===== */
+/* ===== Smart Server + Fast Failover + Manual Lock ===== */
 let matchServerList=[];
 let currentServerIdx=-1;
 let autoFailoverTimer=null;
@@ -1033,16 +1032,44 @@ function clearAutoFailover(){
   countdownSec=0;
 }
 
+// ==== আপডেট: ২৪ ঘণ্টা পর্যন্ত সেভড ম্যাচ রাখো ====
 function getSavedSportsMatch(){
   try{
     var raw=localStorage.getItem('rslive_sports_match');
     if(!raw) return null;
     var obj=JSON.parse(raw);
     if(!obj || typeof obj!=='object') return null;
-    if(obj.savedAt && (Date.now()-obj.savedAt)>21600000) return null;
+    if(obj.savedAt && (Date.now()-obj.savedAt)>86400000) return null;
     var isSportsCtx=(srcParam.toLowerCase()==='live sports') || (currentName && obj.name && currentName.toLowerCase().trim()===String(obj.name).toLowerCase().trim());
     return isSportsCtx ? obj : null;
   }catch(e){return null;}
+}
+
+// ==== NEW: আপকামিং ম্যাচ লোড ====
+function getUpcomingMatches(){
+  try{
+    var raw=localStorage.getItem('rslive_upcoming_matches');
+    if(raw){
+      var arr=JSON.parse(raw);
+      if(Array.isArray(arr) && arr.length){
+        var now=Date.now();
+        return arr.filter(function(m){
+          if(!m) return false;
+          var st=m.startTime||m.start_time||m.matchTime||0;
+          if(typeof st==='string'){ st=Date.parse(st)||0; }
+          return !st || st>=now-1800000;
+        });
+      }
+    }
+    var cfgRaw=localStorage.getItem('rslive_config');
+    if(cfgRaw){
+      var cfg=JSON.parse(cfgRaw);
+      if(cfg && Array.isArray(cfg.upcomingMatches)){
+        return cfg.upcomingMatches;
+      }
+    }
+  }catch(e){}
+  return [];
 }
 
 function getMatchStreamsList(matchObj){
@@ -1089,7 +1116,6 @@ function getMatchStreamsList(matchObj){
   return out;
 }
 
-// ==== আপডেট: DRM/MPD চ্যানেল চেক ====
 function isItemDrmOrMpd(item){
   if(!item) return false;
   var u=String(item.url||'').toLowerCase();
@@ -1098,7 +1124,6 @@ function isItemDrmOrMpd(item){
   return false;
 }
 
-// ==== আপডেট: applyServerItem — DRM/MPD চ্যানেল স্কিপ করে পরের সার্ভারে যাবে ====
 function applyServerItem(item,idx,isManual){
   if(!item || !item.url) return;
   if(isManual) manualServerLocked=true;
@@ -1117,15 +1142,12 @@ function applyServerItem(item,idx,isManual){
   if(DRM_KEYID && DRM_KEY){DRM_TYPE='clearkey';DRM_LICENSE='';}
   showDrmBadge();
 
-  // ==== NEW: DRM/MPD চ্যানেল স্কিপ (যদি SKIP_DRM চালু থাকে এবং ম্যানুয়াল না হয়) ====
   if(SKIP_DRM && !isManual && isItemDrmOrMpd(item)){
-    // পরের সার্ভারে যাওয়ার চেষ্টা করবো, না থাকলে error
     if(matchServerList && currentServerIdx < matchServerList.length-1){
       var nextIdx=currentServerIdx+1;
       applyServerItem(matchServerList[nextIdx],nextIdx,false);
       return;
     }
-    // কোনো সার্ভার নেই — DRM থাকলেও চেষ্টা করবো, না হলে error
   }
 
   var subEl=document.getElementById('chSub');
@@ -1157,13 +1179,13 @@ function updateCountdownText(){
   });
 }
 
+// ==== আপডেট: মিনিমাম ৮ সেকেন্ড; DRM/MPD হলে ২ সেকেন্ড ====
 function scheduleAutoNextServer(){
   clearAutoFailover();
   if(playbackStartedForCurrent || manualServerLocked) return;
   if(!matchServerList || currentServerIdx<0 || currentServerIdx>=matchServerList.length-1) return;
-  // ==== NEW: DRM/MPD হলে দ্রুত (২ সেকেন্ড) স্কিপ ====
   var isCurrentDrm=isItemDrmOrMpd(matchServerList[currentServerIdx]);
-  countdownSec = isCurrentDrm ? 2 : 5;
+  countdownSec = isCurrentDrm ? 2 : 8;
   updateCountdownText();
   countdownInterval=setInterval(function(){
     if(playbackStartedForCurrent || manualServerLocked){
@@ -1195,39 +1217,29 @@ function renderMatchServersInSuggest(grid){
     var isActive=(idx===currentServerIdx) || (item.url===streamSource);
     var card=document.createElement('div');
     card.className='srv-card'+(isActive?' active':'');
-    // DRM/MPD হলে কার্ডে আলাদা চিহ্ন
     if(isItemDrmOrMpd(item)){
       card.style.borderColor='rgba(255,122,0,.6)';
     }
-
     var meta=document.createElement('div');
     meta.className='srv-meta';
-
     var top=document.createElement('div');
     top.className='srv-top';
-
     var dot=document.createElement('span');
     dot.className='srv-dot';
-
     var t=document.createElement('div');
     t.className='srv-title';
     t.textContent=item.serverLabel;
-
     top.append(dot,t);
-
     var sub=document.createElement('div');
     sub.className='srv-sub';
     if(isItemDrmOrMpd(item) && isActive) sub.textContent='DRM/MPD — Skipping...';
     else if(isActive) sub.textContent='Playing Now';
     else if(idx===currentServerIdx+1 && countdownSec>0 && !manualServerLocked) sub.textContent='Auto in '+countdownSec+'s...';
     else sub.textContent=manualServerLocked?'Manual Selected':'Auto Switch Ready';
-
     meta.append(top,sub);
-
     var badge=document.createElement('div');
     badge.className='srv-badge';
     badge.textContent=isActive?'●':'▶';
-
     card.append(meta,badge);
     card.addEventListener('click',function(){
       applyServerItem(item,idx,true);
@@ -1273,9 +1285,91 @@ function renderSuggestList(list,myCat,grid){
   });
 }
 
+// ==== NEW: আপকামিং ম্যাচ রেন্ডার ====
+function renderUpcomingMatchesInSuggest(upcoming,grid){
+  ensureSuggestVisible();
+  var titleEl=document.getElementById('suggestTitle');
+  if(titleEl) titleEl.textContent='Upcoming Live Matches';
+  if(!grid) return;
+  grid.classList.remove('server-mode');
+  grid.innerHTML='';
+  upcoming.slice(0,20).forEach(function(m){
+    var card=document.createElement('div');
+    card.className='sug-card';
+    card.style.borderColor='rgba(255,122,0,.55)';
+    var lw=document.createElement('div');
+    lw.className='sug-logo-wrap';
+    var img=document.createElement('img');
+    img.loading='lazy';
+    img.src=m.logo||DEFAULT_LOGO;
+    img.onerror=function(){this.onerror=null;this.src=DEFAULT_LOGO;};
+    lw.appendChild(img);
+    var tx=document.createElement('div');
+    tx.className='sug-txt';
+    var p=document.createElement('p');
+    p.textContent=m.name||m.title||'Upcoming Match';
+    var sm=document.createElement('small');
+    var st=m.startTime||m.start_time||m.matchTime||'';
+    var stTxt='';
+    if(st){
+      try{
+        var d=new Date(st);
+        stTxt=d.toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+      }catch(e){ stTxt=String(st); }
+    }
+    sm.textContent=stTxt?('🕒 '+stTxt):'UPCOMING';
+    tx.append(p,sm);
+    var pl=document.createElement('div');
+    pl.className='sug-play';
+    pl.textContent='⏳';
+    card.append(lw,tx,pl);
+    card.addEventListener('click',function(){
+      var firstUrl='';
+      if(Array.isArray(m.streams) && m.streams.length){
+        firstUrl=m.streams[0].stream_url||m.streams[0].url||'';
+      }else if(m.url){
+        firstUrl=m.url;
+      }
+      if(firstUrl){
+        try{
+          localStorage.setItem('rslive_sports_match',JSON.stringify({
+            name:m.name||m.title||'Upcoming Match',
+            matchType:m.matchType||'Sports',
+            streams:m.streams||[{stream_url:firstUrl}],
+            savedAt:Date.now()
+          }));
+        }catch(e){}
+        var p2=new URLSearchParams({
+          url:firstUrl,
+          name:m.name||m.title||'Upcoming Match',
+          src:'Live Sports',
+          group:m.matchType||'Sports',
+          from:getReturnPageUrl(),
+          fs:'1',
+          water:WATER_ON?'1':'0',
+          waterText:WATER_TEXT||'Rs Live Go',
+          skipdrm:SKIP_DRM?'1':'0'
+        });
+        location.href='player.html?'+p2.toString();
+      }else{
+        alert('এই ম্যাচ এখনো শুরু হয়নি। শুরু হলে এখানে দেখা যাবে।');
+      }
+    });
+    grid.appendChild(card);
+  });
+}
+
 async function loadSuggestions(){
   ensureSuggestVisible();
   var grid=document.getElementById('suggestGrid');
+
+  // ==== NEW: আপকামিং ম্যাচ আগে দেখাও ====
+  var upcoming=getUpcomingMatches();
+  if(upcoming && upcoming.length){
+    renderUpcomingMatchesInSuggest(upcoming,grid);
+    return;
+  }
+
   var savedMatch=getSavedSportsMatch();
   if(savedMatch){
     matchServerList=getMatchStreamsList(savedMatch);
@@ -1329,7 +1423,7 @@ async function loadSuggestions(){
   }catch(e){}
 }
 
-/* ===== Fast Player Engine (Sound On + Instant Start + Suggest Always Visible) ===== */
+/* ===== Fast Player Engine ===== */
 function enableSound(v){
   if(!v) return;
   try{
@@ -1469,8 +1563,6 @@ function destroyExistingInstances(){
   if(window._shaka){try{window._shaka.destroy();}catch(e){}window._shaka=null;}
 }
 
-// ==== NEW: Shaka লোড টাইমআউট ====
-// ২.৫ সেকেন্ডের মধ্যে Shaka player.load() সফল না হলে reject করে পরের সার্ভারে যাবে
 function loadWithTimeout(player, url, timeoutMs){
   return new Promise(function(resolve, reject){
     var settled=false;
@@ -1485,7 +1577,6 @@ function loadWithTimeout(player, url, timeoutMs){
   });
 }
 
-// ==== NEW: DRM/MPD চ্যানেল দ্রুত স্কিপের জন্য startPlayer আপডেট ====
 async function startPlayer(){
   destroyExistingInstances();
   ensureSuggestVisible();
@@ -1494,16 +1585,13 @@ async function startPlayer(){
     return;
   }
 
-  // ==== NEW: DRM/MPD চ্যানেল এবং SKIP_DRM চালু থাকলে ====
   var currentIsDrm=isDRM();
   if(SKIP_DRM && currentIsDrm && !manualServerLocked){
-    // ম্যানুয়াল না হলে দ্রুত পরের সার্ভারে যাওয়ার চেষ্টা
     if(matchServerList.length && currentServerIdx < matchServerList.length-1){
       var nextIdx=currentServerIdx+1;
       applyServerItem(matchServerList[nextIdx],nextIdx,false);
       return;
     }
-    // কোনো পরের সার্ভার নেই — DRM থাকলেও চেষ্টা করবো, ব্যর্থ হলে error
   }
 
   showLoader();
@@ -1559,17 +1647,14 @@ async function startPlayer(){
           var hs=[...new Set(tracks.map(function(t){return t.height;}).filter(Boolean))].sort(function(a,b){return b-a;});
           if(hs.length){availableHeights=hs;renderQualityList();applyQualityToPlayer();}
         });
-        // ==== NEW: Shaka লোড টাইমআউট + দ্রুত ফেইলওভার ====
         try{
           await loadWithTimeout(player, streamSource, 2500);
         }catch(e){
-          // Shaka লোড ব্যর্থ — পরের সার্ভারে যাওয়ার চেষ্টা
           destroyExistingInstances();
           if(matchServerList.length && currentServerIdx<matchServerList.length-1 && !manualServerLocked){
             triggerNextServerAuto();
             return;
           }
-          // কোনো পরের সার্ভার নেই — error দেখাও
           showErrorState('DRM/MPD stream failed to load');
           return;
         }
@@ -1603,8 +1688,8 @@ async function startPlayer(){
       liveMaxLatencyDurationCount:4,
       startLevel:(selectedQuality!==-1 && selectedQuality<=360)?0:-1,
       backBufferLength:15,
-      manifestLoadingTimeOut:4000, // ==== NEW: 7000 → 4000 (দ্রুত ফেইলওভার) ====
-      fragLoadingTimeOut:6000   // ==== NEW: 9000 → 6000 ====
+      manifestLoadingTimeOut:4000,
+      fragLoadingTimeOut:6000
     });
     window._hls=hls;
     hls.loadSource(playUrl);
