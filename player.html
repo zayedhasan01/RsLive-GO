@@ -901,7 +901,7 @@ let availableHeights=[];
 let manualQualityOverride=false;
 let abrUnlockTimer=null;
 let abrUnlockedForCurrentStream=false;
-const ABR_UNLOCK_DELAY_MS=2500;
+const ABR_UNLOCK_DELAY_MS=4500;
 try{
   var qp=cleanParam(urlParams.get('quality')||'');
   if(qp && qp!=='auto' && !isNaN(parseInt(qp))){ selectedQuality=parseInt(qp); manualQualityOverride=true; }
@@ -919,6 +919,9 @@ function scheduleAutoAbrUpgrade(){
   abrUnlockTimer=setTimeout(function(){
     if(selectedQuality!==-1 || manualQualityOverride) return;
     abrUnlockedForCurrentStream=true;
+    if(window._hls){
+      try{ window._hls.autoLevelCapping=-1; window._hls.nextLevel=-1; }catch(e){}
+    }
     applyQualityToPlayer();
   }, ABR_UNLOCK_DELAY_MS);
 }
@@ -993,7 +996,7 @@ function applyQualityToPlayer(){
           }
           if(chosen && chosen.idx>=0){
             window._hls.autoLevelCapping=chosen.idx;
-            window._hls.currentLevel=chosen.idx;
+            window._hls.nextLevel=chosen.idx;
           }
         }
       }
@@ -1511,10 +1514,10 @@ async function startPlayer(){
         window._shaka=player;
         player.configure({
           streaming:{
-            bufferingGoal:2,
-            rebufferingGoal:1,
+            bufferingGoal:8,
+            rebufferingGoal:3,
             jumpLargeGaps:true,
-            lowLatencyMode:true
+            lowLatencyMode:false
           },
           abr:{
             enabled:selectedQuality===-1,
@@ -1554,20 +1557,21 @@ async function startPlayer(){
     var proxyIdx=isToffee?0:-1;
     var hls=new Hls({
       enableWorker:true,
-      lowLatencyMode:true,
+      lowLatencyMode:false,
       startFragPrefetch:true,
-      testBandwidth:false,
-      abrEwmaDefaultEstimate:250000,
-      abrBandWidthUpFactor:0.75,
-      maxBufferLength:6,
-      maxMaxBufferLength:12,
-      maxBufferSize:12*1000*1000,
-      liveSyncDurationCount:2,
-      liveMaxLatencyDurationCount:4,
+      testBandwidth:true,
+      abrEwmaDefaultEstimate:300000,
+      abrBandWidthUpFactor:0.65,
+      abrBandWidthDownFactor:0.9,
+      maxBufferLength:14,
+      maxMaxBufferLength:24,
+      maxBufferSize:20*1000*1000,
+      liveSyncDurationCount:3,
+      liveMaxLatencyDurationCount:6,
       startLevel:0,
-      backBufferLength:15,
-      manifestLoadingTimeOut:7000,
-      fragLoadingTimeOut:9000
+      backBufferLength:20,
+      manifestLoadingTimeOut:8000,
+      fragLoadingTimeOut:10000
     });
     window._hls=hls;
     hls.loadSource(playUrl);
@@ -1582,6 +1586,15 @@ async function startPlayer(){
       applyQualityToPlayer();
       scheduleAutoAbrUpgrade();
       if(AUTOPLAY_ON){tryAutoPlay(video);}else{hideLoader();updatePlayUI(video);showControls();}
+    });
+    hls.on(Hls.Events.LEVEL_LOADED,function(){
+      if(selectedQuality===-1 && !manualQualityOverride && !abrUnlockedForCurrentStream && hls.levels && hls.levels.length>1){
+        // Keep a soft ceiling during first few seconds until enough buffer is ready
+        if(hls.autoLevelCapping === -1){
+          var lowIdx=getLowestHlsLevelIdx(hls.levels);
+          hls.autoLevelCapping=Math.min(hls.levels.length-1, lowIdx+1);
+        }
+      }
     });
     hls.on(Hls.Events.FRAG_LOADED,function(){
       if(AUTOPLAY_ON && video.paused) video.play().catch(function(){});
