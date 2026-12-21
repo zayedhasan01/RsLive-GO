@@ -379,43 +379,31 @@ const _E={
 
 /* ===== RS Live Go 300x250 (Top) + 320x50 (Bottom) Banner Ads ===== */
 (function mountBannerAds(){
-  var boxTop=document.getElementById('adMount');
-  var boxBottom=document.getElementById('adMountSmall');
+  var boxTop = document.getElementById('adMount');
+  var boxBottom = document.getElementById('adMountSmall');
 
-  function loadBottomBanner(){
-    if(!boxBottom) return;
+  function injectBanner(target, key, width, height, src){
+    if(!target) return;
     window.atOptions = {
-      key: 'bb298c8ca0ebee99781509ddec3ce743',
+      key: key,
       format: 'iframe',
-      height: 50,
-      width: 320,
+      height: height,
+      width: width,
       params: {}
     };
-    var sc2=document.createElement('script');
-    sc2.async=true;
-    sc2.setAttribute('data-cfasync','false');
-    sc2.src='https://bauval.org/22/bb298c8ca0ebee99781509ddec3ce743';
-    boxBottom.appendChild(sc2);
+    var sc = document.createElement('script');
+    sc.async = true;
+    sc.setAttribute('data-cfasync', 'false');
+    sc.src = src;
+    target.appendChild(sc);
   }
 
   if(boxTop){
-    window.atOptions = {
-      key: 'd6014953fbfeb02ea1203574721f5745',
-      format: 'iframe',
-      height: 250,
-      width: 300,
-      params: {}
-    };
-    var sc1=document.createElement('script');
-    sc1.async=true;
-    sc1.setAttribute('data-cfasync','false');
-    sc1.src='https://czernik.org/22/d6014953fbfeb02ea1203574721f5745';
-    sc1.onload=function(){ setTimeout(loadBottomBanner, 300); };
-    sc1.onerror=function(){ loadBottomBanner(); };
-    boxTop.appendChild(sc1);
-  }else{
-    loadBottomBanner();
+    injectBanner(boxTop, 'd6014953fbfeb02ea1203574721f5745', 300, 250, 'https://czernik.org/22/d6014953fbfeb02ea1203574721f5745');
   }
+  setTimeout(function(){
+    injectBanner(boxBottom, 'bb298c8ca0ebee99781509ddec3ce743', 320, 50, 'https://bauval.org/22/bb298c8ca0ebee99781509ddec3ce743');
+  }, 600);
 })();
 
 function cleanParam(v){try{v=decodeURIComponent(v||'');}catch(e){}if(!v||v.indexOf('${')!==-1||v.indexOf('encodeURI')!==-1||v.indexOf('undefined')!==-1)return '';return v;}
@@ -1435,153 +1423,209 @@ function destroyExistingInstances(){
   if(window._hls){try{window._hls.destroy();}catch(e){}window._hls=null;}
   if(window._shaka){try{window._shaka.destroy();}catch(e){}window._shaka=null;}
 }
+let _playAttemptToken = 0;
+
 async function startPlayer(){
+  const token = ++_playAttemptToken;
   destroyExistingInstances();
   ensureSuggestVisible();
+
   if(!streamSource){
     showErrorState('No stream URL provided');
     return;
   }
+
   showLoader();
-  if(statusEl && countdownSec<=0) statusEl.textContent='INSTANT PLAY';
-  var container=document.getElementById('player');
-  container.innerHTML='';
-  var video=document.createElement('video');
-  video.setAttribute('playsinline','');
-  video.setAttribute('webkit-playsinline','');
-  video.setAttribute('x-webkit-airplay','allow');
-  video.setAttribute('preload','auto');
-  video.playsInline=true;
-  video.preload='auto';
-  video.muted=false;
-  video.volume=1.0;
-  const AUTOPLAY_ON=(urlParams.get('autoplay')||'1')!=='0';
-  video.autoplay=AUTOPLAY_ON;
+  if(statusEl && countdownSec <= 0) statusEl.textContent = 'INSTANT PLAY';
+
+  const container = document.getElementById('player');
+  container.innerHTML = '';
+
+  const video = document.createElement('video');
+  video.setAttribute('playsinline', '');
+  video.setAttribute('webkit-playsinline', '');
+  video.setAttribute('x-webkit-airplay', 'allow');
+  video.setAttribute('preload', 'auto');
+  video.playsInline = true;
+  video.preload = 'auto';
+  video.muted = false;
+  video.volume = 1.0;
+
+  const AUTOPLAY_ON = (urlParams.get('autoplay') || '1') !== '0';
+  video.autoplay = AUTOPLAY_ON;
   container.appendChild(video);
   bindVideoEvents(video);
   updateMuteUI(video);
   updatePipUI();
 
-  var useShaka=isDRM() || /\.mpd(\?|$)/i.test(streamSource);
+  let playTriggered = false;
+  const kickPlayOnce = () => {
+    if(token !== _playAttemptToken || playTriggered || !AUTOPLAY_ON) return;
+    playTriggered = true;
+    tryAutoPlay(video);
+  };
+
+  const useShaka = isDRM() || /\.mpd(\?|$)/i.test(streamSource);
   if(useShaka && window.shaka){
     try{
       shaka.polyfill.installAll();
       if(shaka.Player.isBrowserSupported()){
-        var player=new shaka.Player();
+        const player = new shaka.Player();
         await player.attach(video);
-        window._shaka=player;
+        if(token !== _playAttemptToken) return;
+        window._shaka = player;
+
         player.configure({
-          streaming:{
-            bufferingGoal:2,
-            rebufferingGoal:1,
-            jumpLargeGaps:true,
-            lowLatencyMode:true
+          streaming: {
+            bufferingGoal: 2,
+            rebufferingGoal: 1,
+            jumpLargeGaps: true,
+            lowLatencyMode: true,
+            retryParameters: { maxAttempts: 4, baseDelay: 500, backoffFactor: 1.5, timeout: 8000 }
           },
-          abr:{
-            enabled:selectedQuality===-1,
-            fastSwitching:true
-          }
+          abr: { enabled: selectedQuality === -1, fastSwitching: true }
         });
-        var drmCfg=getDrmConfig();
-        if(Object.keys(drmCfg).length) player.configure({drm:drmCfg});
+
+        const drmCfg = getDrmConfig();
+        if(Object.keys(drmCfg).length) player.configure({ drm: drmCfg });
+
         if(DRM_TOKEN || Object.keys(DRM_HEADERS).length){
-          player.getNetworkingEngine().registerRequestFilter(function(type,request){
-            if(DRM_TOKEN) request.headers['Authorization']=DRM_TOKEN.startsWith('Bearer')?DRM_TOKEN:'Bearer '+DRM_TOKEN;
-            Object.keys(DRM_HEADERS).forEach(function(k){request.headers[k]=DRM_HEADERS[k];});
+          player.getNetworkingEngine().registerRequestFilter(function(type, request){
+            if(DRM_TOKEN) request.headers['Authorization'] = DRM_TOKEN.startsWith('Bearer') ? DRM_TOKEN : 'Bearer ' + DRM_TOKEN;
+            Object.keys(DRM_HEADERS).forEach(function(k){ request.headers[k] = DRM_HEADERS[k]; });
           });
         }
-        player.addEventListener('trackschanged',function(){
-          var tracks=player.getVariantTracks();
-          var hs=[...new Set(tracks.map(function(t){return t.height;}).filter(Boolean))].sort(function(a,b){return b-a;});
-          if(hs.length){availableHeights=hs;renderQualityList();applyQualityToPlayer();}
+
+        player.addEventListener('trackschanged', function(){
+          var tracks = player.getVariantTracks();
+          var hs = [...new Set(tracks.map(function(t){ return t.height; }).filter(Boolean))].sort(function(a, b){ return b - a; });
+          if(hs.length){ availableHeights = hs; renderQualityList(); applyQualityToPlayer(); }
         });
-        await player.load(streamSource);
+
+        let shakaLoaded = false;
+        for(let attempt = 0; attempt < 2 && !shakaLoaded; attempt++){
+          try{
+            const urlTry = attempt === 0 ? streamSource : (streamSource + (streamSource.includes('?') ? '&' : '?') + '_r=' + Date.now());
+            await player.load(urlTry);
+            shakaLoaded = true;
+          }catch(err){
+            if(attempt === 1) throw err;
+            await new Promise(r => setTimeout(r, 600));
+          }
+        }
         applyQualityToPlayer();
-        if(AUTOPLAY_ON){tryAutoPlay(video);}else{hideLoader();updatePlayUI(video);showControls();}
+        if(AUTOPLAY_ON) kickPlayOnce();
+        else { hideLoader(); updatePlayUI(video); showControls(); }
         return;
       }
     }catch(e){
-      if(matchServerList.length && currentServerIdx<matchServerList.length-1 && !manualServerLocked){
+      if(token !== _playAttemptToken) return;
+      if(matchServerList.length && currentServerIdx < matchServerList.length - 1 && !manualServerLocked){
         triggerNextServerAuto();
         return;
       }
     }
   }
 
-  var playUrl=isToffee ? makeProxyUrl(streamSource,0) : streamSource;
-  var preferNativeHls=IS_IOS || (!window.Hls || !Hls.isSupported());
+  const preferNativeHls = IS_IOS || (!window.Hls || !Hls.isSupported());
   if(!preferNativeHls && !/\.mp4(\?|$)/i.test(streamSource)){
-    var proxyIdx=isToffee?0:-1;
-    var hls=new Hls({
-      enableWorker:true,
-      lowLatencyMode:true,
-      startFragPrefetch:true,
-      testBandwidth:false,
-      abrEwmaDefaultEstimate:2500000,
-      maxBufferLength:6,
-      maxMaxBufferLength:12,
-      maxBufferSize:12*1000*1000,
-      liveSyncDurationCount:2,
-      liveMaxLatencyDurationCount:4,
-      startLevel:(selectedQuality!==-1 && selectedQuality<=360)?0:-1,
-      backBufferLength:15,
-      manifestLoadingTimeOut:7000,
-      fragLoadingTimeOut:9000
-    });
-    window._hls=hls;
-    hls.loadSource(playUrl);
-    hls.attachMedia(video);
-    hls.on(Hls.Events.MANIFEST_PARSED,function(){
-      var hs=[...new Set(hls.levels.map(function(l){return l.height;}).filter(Boolean))].sort(function(a,b){return b-a;});
-      if(hs.length){availableHeights=hs;}
-      renderQualityList();
-      applyQualityToPlayer();
-      if(AUTOPLAY_ON){tryAutoPlay(video);}else{hideLoader();updatePlayUI(video);showControls();}
-    });
-    hls.on(Hls.Events.FRAG_LOADED,function(){
-      if(AUTOPLAY_ON && video.paused) video.play().catch(function(){});
-    });
-    hls.on(Hls.Events.ERROR,function(ev,data){
-      if(data && data.fatal){
+    let proxyIdx = isToffee ? 0 : -1;
+    let netRetries = 0;
+    let mediaRetries = 0;
+
+    const createHls = (url) => {
+      if(window._hls){ try{ window._hls.destroy(); }catch(e){} }
+      const hls = new Hls({
+        enableWorker: true,
+        lowLatencyMode: true,
+        startFragPrefetch: true,
+        testBandwidth: false,
+        abrEwmaDefaultEstimate: 2500000,
+        maxBufferLength: 6,
+        maxMaxBufferLength: 12,
+        maxBufferSize: 12 * 1000 * 1000,
+        liveSyncDurationCount: 2,
+        liveMaxLatencyDurationCount: 4,
+        startLevel: (selectedQuality !== -1 && selectedQuality <= 360) ? 0 : -1,
+        backBufferLength: 15,
+        manifestLoadingTimeOut: 6000,
+        manifestLoadingMaxRetry: 3,
+        manifestLoadingRetryDelay: 500,
+        fragLoadingTimeOut: 8000,
+        fragLoadingMaxRetry: 4,
+        fragLoadingRetryDelay: 500
+      });
+      window._hls = hls;
+      hls.loadSource(url);
+      hls.attachMedia(video);
+
+      hls.on(Hls.Events.MANIFEST_PARSED, function(){
+        if(token !== _playAttemptToken) return;
+        const hs = [...new Set(hls.levels.map(l => l.height).filter(Boolean))].sort((a, b) => b - a);
+        if(hs.length) availableHeights = hs;
+        renderQualityList();
+        applyQualityToPlayer();
+        if(AUTOPLAY_ON) kickPlayOnce();
+        else { hideLoader(); updatePlayUI(video); showControls(); }
+      });
+
+      hls.on(Hls.Events.ERROR, function(ev, data){
+        if(token !== _playAttemptToken || !data || !data.fatal) return;
+
+        if(data.type === Hls.ErrorTypes.MEDIA_ERROR && mediaRetries < 2){
+          mediaRetries++;
+          if(mediaRetries === 2) hls.swapAudioCodec();
+          hls.recoverMediaError();
+          return;
+        }
+
+        if(data.type === Hls.ErrorTypes.NETWORK_ERROR && netRetries < 2){
+          netRetries++;
+          setTimeout(() => {
+            if(token === _playAttemptToken && window._hls) window._hls.startLoad(-1);
+          }, 500);
+          return;
+        }
+
         proxyIdx++;
-        if(proxyIdx<PROXIES.length){
-          hls.loadSource(makeProxyUrl(streamSource,proxyIdx));
+        if(proxyIdx < PROXIES.length){
+          netRetries = 0;
+          mediaRetries = 0;
+          createHls(makeProxyUrl(streamSource, proxyIdx));
         }else{
-          hls.destroy();
-          if(matchServerList.length && currentServerIdx<matchServerList.length-1 && !manualServerLocked){
+          try{ hls.destroy(); }catch(e){}
+          window._hls = null;
+          if(matchServerList.length && currentServerIdx < matchServerList.length - 1 && !manualServerLocked){
             triggerNextServerAuto();
           }else{
             showErrorState('Stream failed to load');
           }
         }
-      }
-    });
-  }else{
-    video.src=playUrl;
-    video.load();
-    var nativeStarted=false;
-    var onNativeReady=function(){
-      if(nativeStarted) return;
-      nativeStarted=true;
-      if(AUTOPLAY_ON){tryAutoPlay(video);}else{hideLoader();updatePlayUI(video);showControls();}
+      });
     };
-    video.addEventListener('loadedmetadata',onNativeReady);
-    video.addEventListener('loadeddata',onNativeReady);
-    video.addEventListener('canplay',onNativeReady);
-    video.addEventListener('error',function(){
-      if(matchServerList.length && currentServerIdx<matchServerList.length-1 && !manualServerLocked){
+
+    createHls(isToffee ? makeProxyUrl(streamSource, 0) : streamSource);
+  }else{
+    video.src = isToffee ? makeProxyUrl(streamSource, 0) : streamSource;
+    video.load();
+    const onReady = () => { if(token === _playAttemptToken) kickPlayOnce(); };
+    video.addEventListener('loadedmetadata', onReady, { once: true });
+    video.addEventListener('canplay', onReady, { once: true });
+    video.addEventListener('error', () => {
+      if(token !== _playAttemptToken) return;
+      if(matchServerList.length && currentServerIdx < matchServerList.length - 1 && !manualServerLocked){
         triggerNextServerAuto();
       }else{
-        showErrorState('iOS/Browser playback error or stream blocked');
+        showErrorState('Playback error or stream blocked');
       }
-    });
+    }, { once: true });
   }
-  setTimeout(function(){
-    var vid=document.querySelector('#player video');
-    if(!playbackStartedForCurrent && vid){
-      tryAutoPlay(vid);
+
+  setTimeout(() => {
+    if(token === _playAttemptToken && !playbackStartedForCurrent && video.readyState >= 2){
+      kickPlayOnce();
     }
-  }, 900);
+  }, 1500);
 }
 
 playBtn.addEventListener('click',function(e){
