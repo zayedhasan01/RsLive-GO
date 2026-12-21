@@ -181,7 +181,7 @@ video::-webkit-media-controls{display:none!important}
 }
 
 /* ===== Fast & Clean Player Loading Animation ===== */
-#loader{position:absolute;inset:0;background:radial-gradient(circle at center,#141B24 0%,#090C10 100%);display:flex;justify-content:center;align-items:center;flex-direction:column;z-index:99;pointer-events:none;padding:8px 0;opacity:1;visibility:visible;transition:opacity .12s ease,visibility .12s ease}
+#loader{position:absolute;inset:0;background:radial-gradient(circle at center,rgba(20,27,36,.88) 0%,rgba(9,12,16,.92) 100%);display:flex;justify-content:center;align-items:center;flex-direction:column;z-index:99;pointer-events:none;padding:8px 0;opacity:1;visibility:visible;transition:opacity .12s ease,visibility .12s ease}
 #loader.hide-now{opacity:0!important;visibility:hidden!important}
 .tuner{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;max-width:380px;padding:6px 16px}
 .loader-ring-wrap{position:relative;width:54px;height:54px;display:flex;align-items:center;justify-content:center}
@@ -553,9 +553,26 @@ if(fsLockBtn){
 }
 
 const statusMessages=['INSTANT PLAY','CONNECTING','FAST STREAM'];let statusIdx=0;
-let statusTimer=setInterval(function(){if(loaderEl.classList.contains('hide-now'))return;statusIdx=(statusIdx+1)%statusMessages.length;if(statusEl)statusEl.textContent=statusMessages[statusIdx];},1100);
-function showLoader(){loaderEl.classList.remove('hide-now')}
-function hideLoader(){loaderEl.classList.add('hide-now')}
+let statusTimer=setInterval(function(){if(loaderEl.classList.contains('hide-now'))return;statusIdx=(statusIdx+1)%statusMessages.length;var stNow=document.getElementById('status-line');if(stNow)stNow.textContent=statusMessages[statusIdx];},1100);
+const LOADER_MARKUP='<div class="tuner"><div class="loader-ring-wrap"><div class="loader-glow"></div><div class="loader-ring"></div><div class="loader-play-core">▶</div></div><div class="brand-name"><b>RS</b> <i>LIVE</i> <b>GO</b></div><div class="dots"><span></span><span></span><span></span></div><div class="status-line" id="status-line">INSTANT PLAY</div></div>';
+let bufferWatchTimer=null;
+let lastVideoTime=-1;
+let stallTicks=0;
+
+function ensureLoaderMarkup(){
+  if(!loaderEl.querySelector('.loader-ring')){
+    loaderEl.innerHTML=LOADER_MARKUP;
+  }
+}
+function showLoader(msg){
+  ensureLoaderMarkup();
+  var st=document.getElementById('status-line');
+  if(st && msg) st.textContent=msg;
+  loaderEl.classList.remove('hide-now');
+}
+function hideLoader(){
+  loaderEl.classList.add('hide-now');
+}
 function showState(html){clearInterval(statusTimer);loaderEl.innerHTML=html;showLoader();}
 function brandBlock(){return '<div class="brand-name"><b>RS</b> <i>LIVE</i> <b>GO</b></div>';}
 let wakeLock=null;let wakeLockWanted=false;
@@ -1345,28 +1362,36 @@ function bindVideoEvents(v){
     hideLoader();
     ensureSuggestVisible();
   });
-  v.addEventListener('playing',function(){enableSound(v);markPlaybackActive(v);});
   v.addEventListener('timeupdate',function(){
     if(v.currentTime>0.05) markPlaybackActive(v);
+    stallTicks=0;
+    lastVideoTime=v.currentTime;
     var seek=document.getElementById('seek');
     if(seek && isFinite(v.duration) && v.duration>0){
       seek.value=String(Math.floor((v.currentTime/v.duration)*100));
     }
   });
+  v.addEventListener('seeking',function(){
+    showLoader('BUFFERING...');
+  });
+  v.addEventListener('waiting',function(){
+    showLoader('BUFFERING...');
+  });
+  v.addEventListener('stalled',function(){
+    if(!v.paused) showLoader('BUFFERING...');
+  });
+  v.addEventListener('playing',function(){
+    stallTicks=0;
+    lastVideoTime=v.currentTime;
+    enableSound(v);
+    markPlaybackActive(v);
+  });
   v.addEventListener('canplay',function(){
     if(v.paused && (urlParams.get('autoplay')||'1')!=='0'){
       v.play().catch(function(){});
     }
-    hideLoader();
+    if(!v.paused || v.readyState>=3) hideLoader();
     ensureSuggestVisible();
-  });
-  v.addEventListener('waiting',function(){
-    if(statusEl) statusEl.textContent='BUFFERING...';
-    showLoader();
-  });
-  v.addEventListener('stalled',function(){
-    if(statusEl) statusEl.textContent='BUFFERING...';
-    showLoader();
   });
   v.addEventListener('pause',function(){
     updatePlayUI(v);
@@ -1414,6 +1439,8 @@ function showErrorState(msg){
   showState('<div class="state-content">'+brandBlock()+'<div class="glyph">⚠</div><p class="title">'+(msg||'Stream offline or blocked')+'</p><p class="sub">Try another server or reload</p><button class="retry-btn" onclick="location.reload()">Retry ↻</button></div>');
 }
 function destroyExistingInstances(){
+  if(bufferWatchTimer){clearInterval(bufferWatchTimer);bufferWatchTimer=null;}
+  stallTicks=0;lastVideoTime=-1;
   if(window._hls){try{window._hls.destroy();}catch(e){}window._hls=null;}
   if(window._shaka){try{window._shaka.destroy();}catch(e){}window._shaka=null;}
 }
@@ -1425,8 +1452,7 @@ async function startPlayer(){
     showErrorState('No stream URL provided');
     return;
   }
-  showLoader();
-  if(statusEl) statusEl.textContent='INSTANT PLAY';
+  showLoader('INSTANT PLAY');
   var container=document.getElementById('player');
   container.innerHTML='';
   var video=document.createElement('video');
@@ -1442,6 +1468,23 @@ async function startPlayer(){
   video.autoplay=AUTOPLAY_ON;
   container.appendChild(video);
   bindVideoEvents(video);
+  bufferWatchTimer=setInterval(function(){
+    var vid=getVideoEl();
+    if(!vid) return;
+    if(!vid.paused && !vid.ended){
+      if(vid.readyState < 3 || vid.networkState === 2){
+        stallTicks++;
+      }else if(Math.abs(vid.currentTime - lastVideoTime) < 0.05){
+        stallTicks++;
+      }else{
+        stallTicks=0;
+        lastVideoTime=vid.currentTime;
+      }
+      if(stallTicks >= 2){
+        showLoader('BUFFERING...');
+      }
+    }
+  }, 650);
   updateMuteUI(video);
   updatePipUI();
 
@@ -1518,6 +1561,11 @@ async function startPlayer(){
       renderQualityList();
       applyQualityToPlayer();
       if(AUTOPLAY_ON){tryAutoPlay(video);}else{hideLoader();updatePlayUI(video);showControls();}
+    });
+    hls.on(Hls.Events.FRAG_LOADING,function(){
+      if(playbackStartedForCurrent && video.readyState < 3){
+        showLoader('BUFFERING...');
+      }
     });
     hls.on(Hls.Events.FRAG_LOADED,function(){
       if(AUTOPLAY_ON && video.paused) video.play().catch(function(){});
