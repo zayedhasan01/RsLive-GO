@@ -343,8 +343,6 @@ video::-webkit-media-controls{display:none!important}
 <div class="ad-wrap">
   <div class="ad-label">ADVERTISEMENT</div>
   <div class="ad-box"><div id="adMount"></div></div>
-  <div class="ad-divider"></div>
-  <div class="ad-box-small"><div id="adMountSmall"></div></div>
 </div>
 <div class="ad-note">You are watching <b id="chName2">Rs Live Go</b> • Report issue on Telegram</div>
 <script>
@@ -380,24 +378,6 @@ const _E={
 /* ===== RS Live Go 300x250 (Top) + 320x50 (Bottom) Banner Ads ===== */
 (function mountBannerAds(){
   var boxTop=document.getElementById('adMount');
-  var boxBottom=document.getElementById('adMountSmall');
-
-  function loadBottomBanner(){
-    if(!boxBottom) return;
-    window.atOptions = {
-      key: 'bb298c8ca0ebee99781509ddec3ce743',
-      format: 'iframe',
-      height: 50,
-      width: 320,
-      params: {}
-    };
-    var sc2=document.createElement('script');
-    sc2.async=true;
-    sc2.setAttribute('data-cfasync','false');
-    sc2.src='https://bauval.org/22/bb298c8ca0ebee99781509ddec3ce743';
-    boxBottom.appendChild(sc2);
-  }
-
   if(boxTop){
     window.atOptions = {
       key: 'd6014953fbfeb02ea1203574721f5745',
@@ -410,11 +390,7 @@ const _E={
     sc1.async=true;
     sc1.setAttribute('data-cfasync','false');
     sc1.src='https://czernik.org/22/d6014953fbfeb02ea1203574721f5745';
-    sc1.onload=function(){ setTimeout(loadBottomBanner, 300); };
-    sc1.onerror=function(){ loadBottomBanner(); };
     boxTop.appendChild(sc1);
-  }else{
-    loadBottomBanner();
   }
 })();
 
@@ -898,12 +874,51 @@ function makeProxyUrl(original,idx=0){if(!original)return original;if(PROXIES.so
 const STANDARD_QUALITIES=[1080,720,480,360,240,144];
 let selectedQuality=-1;
 let availableHeights=[];
+let adaptiveUpgradeTimer=null;
+let initialLowStartActive=true;
 try{
   var qp=cleanParam(urlParams.get('quality')||'');
-  if(qp && qp!=='auto' && !isNaN(parseInt(qp))) selectedQuality=parseInt(qp);
-  else if(qp==='auto') selectedQuality=-1;
-  else { var sq=parseInt(localStorage.getItem('rslive_quality')||'-1');if(!isNaN(sq))selectedQuality=sq; }
+  if(qp && qp!=='auto' && !isNaN(parseInt(qp))){ selectedQuality=parseInt(qp); initialLowStartActive=false; }
+  else { selectedQuality=-1; initialLowStartActive=true; }
 }catch(e){}
+
+function getNetworkTierMaxHeight(){
+  try{
+    var conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+    var dl=conn && typeof conn.downlink==='number' ? conn.downlink : 0;
+    var eff=conn && conn.effectiveType ? String(conn.effectiveType).toLowerCase() : '';
+    if(eff==='slow-2g' || eff==='2g' || (dl>0 && dl<0.8)) return 240;
+    if(eff==='3g' || (dl>0 && dl<2.0)) return 360;
+    if(dl>0 && dl<4.5) return 720;
+    return 1080;
+  }catch(e){return 720;}
+}
+
+function scheduleAdaptiveUpgrade(){
+  if(adaptiveUpgradeTimer){clearTimeout(adaptiveUpgradeTimer);adaptiveUpgradeTimer=null;}
+  if(selectedQuality!==-1) return;
+  adaptiveUpgradeTimer=setTimeout(function(){
+    initialLowStartActive=false;
+    var maxH=getNetworkTierMaxHeight();
+    if(window._hls){
+      try{
+        var levels=window._hls.levels||[];
+        var capIdx=-1;
+        if(levels.length){
+          var matches=levels.map((l,i)=>({i:i,h:l.height||0})).filter(x=>x.h>0 && x.h<=maxH).sort((a,b)=>b.h-a.h);
+          if(matches.length) capIdx=matches[0].i;
+        }
+        window._hls.autoLevelCapping=capIdx;
+        window._hls.currentLevel=-1;
+      }catch(e){}
+    }
+    if(window._shaka){
+      try{
+        window._shaka.configure({abr:{enabled:true,restrictions:{maxHeight:maxH}}});
+      }catch(e){}
+    }
+  }, 1800);
+}
 
 function renderQualityList(){
   var list=document.getElementById('qList');
@@ -940,8 +955,27 @@ function applyQualityToPlayer(){
   if(window._hls){
     try{
       if(selectedQuality===-1){
-        window._hls.autoLevelCapping=-1;
-        window._hls.currentLevel=-1;
+        if(initialLowStartActive){
+          var levels0=window._hls.levels||[];
+          var minIdx=0;
+          if(levels0.length){
+            var sorted0=levels0.map((l,i)=>({i:i,h:l.height||99999,b:l.bitrate||99999999})).sort((a,b)=>(a.h-b.h)||(a.b-b.b));
+            minIdx=sorted0[0].i;
+          }
+          window._hls.autoLevelCapping=minIdx;
+          window._hls.currentLevel=minIdx;
+          scheduleAdaptiveUpgrade();
+        }else{
+          var maxH=getNetworkTierMaxHeight();
+          var levelsA=window._hls.levels||[];
+          var capA=-1;
+          if(levelsA.length){
+            var mA=levelsA.map((l,i)=>({i:i,h:l.height||0})).filter(x=>x.h>0 && x.h<=maxH).sort((a,b)=>b.h-a.h);
+            if(mA.length) capA=mA[0].i;
+          }
+          window._hls.autoLevelCapping=capA;
+          window._hls.currentLevel=-1;
+        }
       }else{
         var levels=window._hls.levels||[];
         if(levels.length){
@@ -968,7 +1002,14 @@ function applyQualityToPlayer(){
   if(window._shaka){
     try{
       if(selectedQuality===-1){
-        window._shaka.configure({abr:{enabled:true,restrictions:{maxHeight:Infinity}}});
+        if(initialLowStartActive){
+          var tracks0=(window._shaka.getVariantTracks()||[]).slice().sort((a,b)=>((a.height||99999)-(b.height||99999))||((a.bandwidth||99999999)-(b.bandwidth||99999999)));
+          window._shaka.configure({abr:{enabled:false}});
+          if(tracks0.length) window._shaka.selectVariantTrack(tracks0[0],true);
+          scheduleAdaptiveUpgrade();
+        }else{
+          window._shaka.configure({abr:{enabled:true,restrictions:{maxHeight:getNetworkTierMaxHeight()}}});
+        }
       }else{
         var tracks=(window._shaka.getVariantTracks()||[]).slice().sort((a,b)=>((a.height||0)-(b.height||0))||((a.bandwidth||0)-(b.bandwidth||0)));
         if(tracks.length){
@@ -1320,8 +1361,12 @@ function bindVideoEvents(v){
     ensureSuggestVisible();
   });
   v.addEventListener('waiting',function(){
-    if(!playbackStartedForCurrent && statusEl) statusEl.textContent='FAST BUFFER';
-    if(!playbackStartedForCurrent) showLoader();
+    if(statusEl) statusEl.textContent='BUFFERING...';
+    showLoader();
+  });
+  v.addEventListener('stalled',function(){
+    if(statusEl) statusEl.textContent='BUFFERING...';
+    showLoader();
   });
   v.addEventListener('pause',function(){
     updatePlayUI(v);
@@ -1374,6 +1419,7 @@ function destroyExistingInstances(){
 }
 async function startPlayer(){
   destroyExistingInstances();
+  initialLowStartActive=(selectedQuality===-1);
   ensureSuggestVisible();
   if(!streamSource){
     showErrorState('No stream URL provided');
@@ -1458,7 +1504,7 @@ async function startPlayer(){
       maxBufferSize:12*1000*1000,
       liveSyncDurationCount:2,
       liveMaxLatencyDurationCount:4,
-      startLevel:(selectedQuality!==-1 && selectedQuality<=360)?0:-1,
+      startLevel:0,
       backBufferLength:15,
       manifestLoadingTimeOut:7000,
       fragLoadingTimeOut:9000
