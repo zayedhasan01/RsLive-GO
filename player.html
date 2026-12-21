@@ -205,16 +205,42 @@ video::-webkit-media-controls{display:none!important}
   const groupParam = clean(qp.get('group'));
   const fromParam = clean(qp.get('from')||qp.get('back')||'');
 
-  let drmType = (clean(qp.get('drm')||qp.get('drm_type'))||'').toLowerCase();
-  let drmLicense = clean(qp.get('license')||qp.get('license_url'));
-  let drmKid = clean(qp.get('keyId')||qp.get('kid'));
+  let drmType = (clean(qp.get('drm')||qp.get('drm_type')||qp.get('drmType'))||'').toLowerCase();
+  let drmLicense = clean(qp.get('license')||qp.get('license_url')||qp.get('licenseUrl'));
+  let drmKid = clean(qp.get('keyId')||qp.get('keyid')||qp.get('kid'));
   let drmKey = clean(qp.get('key')||qp.get('k'));
-  let drmToken = clean(qp.get('token')||qp.get('auth'));
+  let drmToken = clean(qp.get('token')||qp.get('auth')||qp.get('authorization'));
   let drmHeaders = {};
   try{
-    const rawH = clean(qp.get('headers'));
-    if(rawH) drmHeaders = rawH.startsWith('{') ? JSON.parse(rawH) : {};
+    const rawH = clean(qp.get('headers')||qp.get('header'));
+    if(rawH){
+      if(rawH.startsWith('{')) drmHeaders = JSON.parse(rawH);
+      else rawH.split(/[|&]/).forEach(p=>{
+        const idx = p.indexOf(':')!==-1 ? p.indexOf(':') : p.indexOf('=');
+        if(idx>0){ const k=p.slice(0,idx).trim(); const v=p.slice(idx+1).trim(); if(k&&v) drmHeaders[k]=v; }
+      });
+    }
   }catch(e){}
+  try{
+    const rawD = clean(qp.get('drmData')||qp.get('drmdata')||qp.get('drm_json'));
+    if(rawD){
+      const dd = JSON.parse(rawD);
+      if(dd){
+        if(dd.license && !drmLicense) drmLicense = String(dd.license);
+        if(dd.token && !drmToken) drmToken = String(dd.token);
+        if((dd.keyId||dd.kid) && !drmKid) drmKid = String(dd.keyId||dd.kid);
+        if((dd.key||dd.k) && !drmKey) drmKey = String(dd.key||dd.k);
+        if(dd.clearKeys && typeof dd.clearKeys==='object'){
+          const ks = Object.keys(dd.clearKeys);
+          if(ks.length){ drmKid = ks[0]; drmKey = dd.clearKeys[ks[0]]; }
+        }
+        if(dd.headers && typeof dd.headers==='object') Object.assign(drmHeaders, dd.headers);
+        if(dd.type && !drmType) drmType = String(dd.type).toLowerCase();
+      }
+    }
+  }catch(e){}
+  if(drmKid && drmKid.includes(':') && !drmKey){ const sp=drmKid.split(':'); drmKid=sp[0]; drmKey=sp[1]; }
+  if(drmKid && drmKey){ drmType='clearkey'; }
 
   const waterOn = (qp.get('water')||'1') !== '0';
   const waterText = clean(qp.get('waterText')) || 'RS Live Go';
@@ -404,16 +430,29 @@ video::-webkit-media-controls{display:none!important}
             Object.assign(req.headers, drmHeaders);
           });
         }
+        shakaPlayer.addEventListener('error',(ev)=>{
+          const d = ev && ev.detail ? ev.detail : ev;
+          const code = d && d.code ? ' (code '+d.code+')' : '';
+          showOv('DRM/Stream error'+code, true);
+        });
         shakaPlayer.addEventListener('trackschanged',()=>{
           availHeights = [...new Set(shakaPlayer.getVariantTracks().map(t=>t.height).filter(Boolean))];
           renderQualities();
         });
-        await shakaPlayer.load(streamUrl);
+        const loadPromise = shakaPlayer.load(streamUrl);
+        const timeoutPromise = new Promise((_,rej)=>setTimeout(()=>rej(new Error('LOAD_TIMEOUT')), 15000));
+        await Promise.race([loadPromise, timeoutPromise]);
         applyQuality();
         startPlay();
         startWatchdog();
         return;
-      }catch(e){ showOv('DRM / MPD stream failed', true); return; }
+      }catch(e){
+        const msg = (e && e.message === 'LOAD_TIMEOUT')
+          ? 'Stream timed out (slow network or blocked)'
+          : ('DRM / MPD failed: ' + (e && (e.code || e.message) ? (e.code || e.message) : 'check license/key'));
+        showOv(msg, true);
+        return;
+      }
     }
 
     const canHls = !/\.mp4(\?|$)/i.test(streamUrl) && window.Hls && Hls.isSupported() && !/iPad|iPhone|iPod/.test(navigator.userAgent);
@@ -456,15 +495,22 @@ video::-webkit-media-controls{display:none!important}
   }
 
   function startPlay(){
+    clearTimeout(window._bootTimer);
     video.play().then(()=>{
       hideOv();
       setSub('Playing • ' + (BUF_PROFILES[bufMode]||BUF_PROFILES.safe).label);
       document.getElementById('playBtn').textContent = '❚❚';
     }).catch(()=>{
       video.muted = true;
-      video.play().then(()=>{ hideOv(); setSub('Muted (Tap for sound)'); document.getElementById('muteBtn').textContent='🔇'; }).catch(()=>showOv('Tap Play', true));
+      video.play().then(()=>{ hideOv(); setSub('Muted (Tap for sound)'); document.getElementById('muteBtn').textContent='🔇'; }).catch(()=>showOv('Tap Play to start', true));
     });
   }
+  clearTimeout(window._bootTimer);
+  window._bootTimer = setTimeout(()=>{
+    if(video.readyState < 2 && !overlay.classList.contains('err')){
+      showOv('Stream taking too long (check network / DRM)', true);
+    }
+  }, 16000);
 
   function startWatchdog(){
     clearInterval(watchdog);
