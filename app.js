@@ -1783,11 +1783,12 @@ async function loadAll(){
       if(!CFG.playlists.length){ isPlaylistLoading=false; renderGrid(); return; }
       CFG.playlists.forEach(p=>{
         loadOne(p).then(list=>{
+          const byUrl=new Map(all.map(x=>[x.url,x]));
           for(const ch of list){
             ch.source=p.name||'TV';
             if(isGenericGroup(ch.group) && p.cat) ch.group=p.cat;
-            const ex=all.find(y=>y.url===ch.url);
-            if(!ex) all.push(ch);
+            const ex=byUrl.get(ch.url);
+            if(!ex){byUrl.set(ch.url,ch);all.push(ch);}
             else{ if(isGenericGroup(ex.group)&&!isGenericGroup(ch.group)) ex.group=ch.group; if(!ex.logo&&ch.logo) ex.logo=ch.logo; }
           }
           _catCache=null;
@@ -2181,6 +2182,6 @@ try{
       setTimeout(()=>{ _handlingPopState = false; }, 50);
     }
   });
-  setInterval(()=>loadMatches(true),60000);
+  setInterval(()=>loadMatches(true),120000);
   setInterval(()=>renderMatches(false),1000);
 }catch(e){}
