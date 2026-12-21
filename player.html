@@ -1110,16 +1110,18 @@ function getMatchStreamsList(matchObj){
       if(!u || seen[u]) return;
       seen[u]=true;
       var idx=out.length;
+      var kidVal=String(s.kid||s.keyId||s.key_id||matchObj.kid||matchObj.keyId||'').trim();
+      var keyVal=String(s.key||s.k||matchObj.key||matchObj.k||'').trim();
       out.push({
-        serverLabel:'Server '+(idx+1),
+        serverLabel:String(s.channel_name||s.name||('Server '+(idx+1))).trim()||('Server '+(idx+1)),
         rawName:String(s.channel_name||s.name||s.server||('Server '+(idx+1))).trim(),
         group:String(matchObj.matchType||matchObj.category||currentGroup||'Sports').trim(),
         src:'Live Sports',
         url:u,
-        drm:s.drm||matchObj.drm||'',
-        license:s.license||matchObj.license||'',
-        keyId:s.keyId||s.kid||matchObj.keyId||matchObj.kid||'',
-        key:s.key||s.k||matchObj.key||matchObj.k||'',
+        drm:s.drm||s.drm_type||matchObj.drm||((kidVal&&keyVal)?'clearkey':''),
+        license:s.license||s.license_url||matchObj.license||'',
+        keyId:kidVal,
+        key:keyVal,
         token:s.token||matchObj.token||'',
         headers:s.headers||matchObj.headers||''
       });
@@ -1526,14 +1528,23 @@ async function startPlayer(){
         window._shaka=player;
         player.configure({
           streaming:{
-            bufferingGoal:8,
-            rebufferingGoal:3,
+            bufferingGoal:15,
+            rebufferingGoal:5,
+            bufferBehind:30,
             jumpLargeGaps:true,
-            lowLatencyMode:false
+            lowLatencyMode:false,
+            inaccurateManifestParsing:true
+          },
+          manifest:{
+            dash:{
+              autoCorrectDrift:true,
+              ignoreMinBufferTime:true
+            }
           },
           abr:{
             enabled:selectedQuality===-1,
-            fastSwitching:true
+            fastSwitching:false,
+            switchInterval:8
           }
         });
         var drmCfg=getDrmConfig();
@@ -1575,6 +1586,8 @@ async function startPlayer(){
       abrEwmaDefaultEstimate:300000,
       abrBandWidthUpFactor:0.65,
       abrBandWidthDownFactor:0.9,
+      capLevelToPlayerSize:false,
+      maxBufferHole:0.5,
       maxBufferLength:14,
       maxMaxBufferLength:24,
       maxBufferSize:20*1000*1000,
@@ -1596,6 +1609,7 @@ async function startPlayer(){
       }
       renderQualityList();
       applyQualityToPlayer();
+      clearAutoFailover();
       scheduleAutoAbrUpgrade();
       if(AUTOPLAY_ON){tryAutoPlay(video);}else{hideLoader();updatePlayUI(video);showControls();}
     });
