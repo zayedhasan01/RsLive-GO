@@ -1008,6 +1008,70 @@ let countdownSec=0;
 let playbackStartedForCurrent=false;
 let manualServerLocked=false;
 
+/* ===== Live Match Freeze Recovery ===== */
+let liveRecoveryTimer=null;
+let liveRecoveryAttempts=0;
+let liveRecoveryVideo=null;
+function clearLiveRecovery(resetAttempts){
+  if(liveRecoveryTimer){clearTimeout(liveRecoveryTimer);liveRecoveryTimer=null;}
+  liveRecoveryVideo=null;
+  if(resetAttempts) liveRecoveryAttempts=0;
+}
+function switchAfterLiveFreeze(){
+  clearLiveRecovery(true);
+  if(manualServerLocked) return;
+  if(matchServerList && currentServerIdx<matchServerList.length-1){
+    playbackStartedForCurrent=false;
+    triggerNextServerAuto();
+  }else{
+    showErrorState('Live stream connection lost');
+  }
+}
+function scheduleLiveRecovery(v){
+  if(!v || !matchServerList || !matchServerList.length || manualServerLocked) return;
+  if(!playbackStartedForCurrent || v.paused || document.visibilityState==='hidden') return;
+  if(liveRecoveryTimer) return;
+  liveRecoveryVideo=v;
+  liveRecoveryTimer=setTimeout(function(){
+    liveRecoveryTimer=null;
+    if(liveRecoveryVideo!==v || v!==getVideoEl() || v.paused || document.visibilityState==='hidden'){
+      clearLiveRecovery(false);
+      return;
+    }
+    if(v.readyState>=3 && !v.ended){
+      clearLiveRecovery(true);
+      return;
+    }
+    if(liveRecoveryAttempts===0){
+      liveRecoveryAttempts=1;
+      try{
+        if(window._hls){
+          if(v.error) window._hls.recoverMediaError();
+          window._hls.startLoad(-1);
+        }
+        if(window._shaka && typeof window._shaka.retryStreaming==='function'){
+          window._shaka.retryStreaming();
+        }
+        v.play().catch(function(){});
+      }catch(e){}
+      liveRecoveryTimer=setTimeout(function(){
+        liveRecoveryTimer=null;
+        if(liveRecoveryVideo!==v || v!==getVideoEl() || v.paused) {
+          clearLiveRecovery(false);
+          return;
+        }
+        if(v.readyState>=3 && !v.ended){
+          clearLiveRecovery(true);
+        }else{
+          switchAfterLiveFreeze();
+        }
+      },10000);
+    }else{
+      switchAfterLiveFreeze();
+    }
+  },7000);
+}
+
 function ensureSuggestVisible(){
   var box=document.getElementById('suggestBox')||document.querySelector('.suggest');
   var grid=document.getElementById('suggestGrid');
@@ -1089,6 +1153,7 @@ function applyServerItem(item,idx,isManual){
   if(!item || !item.url) return;
   if(isManual) manualServerLocked=true;
   clearAutoFailover();
+  clearLiveRecovery(true);
   playbackStartedForCurrent=false;
   currentServerIdx=idx;
   streamSource=item.url;
@@ -1321,6 +1386,7 @@ function updatePlayUI(v){
 function markPlaybackActive(v){
   playbackStartedForCurrent=true;
   clearAutoFailover();
+  clearLiveRecovery(true);
   hideLoader();
   ensureSuggestVisible();
   var grid=document.getElementById('suggestGrid');
@@ -1382,6 +1448,10 @@ function bindVideoEvents(v){
   v.addEventListener('waiting',function(){
     if(!playbackStartedForCurrent && statusEl && countdownSec<=0) statusEl.textContent='FAST BUFFER';
     if(!playbackStartedForCurrent) showLoader();
+    else scheduleLiveRecovery(v);
+  });
+  v.addEventListener('stalled',function(){
+    if(playbackStartedForCurrent) scheduleLiveRecovery(v);
   });
   v.addEventListener('pause',function(){
     updatePlayUI(v);
@@ -1393,7 +1463,9 @@ function bindVideoEvents(v){
   });
   v.addEventListener('volumechange',function(){updateMuteUI(v);});
   v.addEventListener('error',function(){
-    if(matchServerList.length && currentServerIdx<matchServerList.length-1 && !manualServerLocked){
+    if(playbackStartedForCurrent && !v.paused){
+      scheduleLiveRecovery(v);
+    }else if(matchServerList.length && currentServerIdx<matchServerList.length-1 && !manualServerLocked){
       triggerNextServerAuto();
     }
   });
@@ -1432,6 +1504,7 @@ function showErrorState(msg){
   showState('<div class="state-content">'+brandBlock()+'<div class="glyph">⚠</div><p class="title">'+(msg||'Stream offline or blocked')+'</p><p class="sub">Try another server or reload</p><button class="retry-btn" onclick="location.reload()">Retry ↻</button></div>');
 }
 function destroyExistingInstances(){
+  clearLiveRecovery(true);
   if(window._hls){try{window._hls.destroy();}catch(e){}window._hls=null;}
   if(window._shaka){try{window._shaka.destroy();}catch(e){}window._shaka=null;}
 }
@@ -1549,6 +1622,8 @@ async function startPlayer(){
         }else{
           hls.destroy();
           if(matchServerList.length && currentServerIdx<matchServerList.length-1 && !manualServerLocked){
+            playbackStartedForCurrent=false;
+            clearLiveRecovery(true);
             triggerNextServerAuto();
           }else{
             showErrorState('Stream failed to load');
