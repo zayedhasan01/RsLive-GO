@@ -1366,9 +1366,23 @@ function bindVideoEvents(v){
     }
     ensureSuggestVisible();
   });
-  v.addEventListener('playing',function(){isBufferingNow=false;enableSound(v);markPlaybackActive(v);});
+  v.addEventListener('playing',function(){
+    isBufferingNow=true;
+    var startTime=v.currentTime;
+    // Keep the loading animation over the player until frames are genuinely advancing.
+    setTimeout(function(){
+      if(!v.paused && !v.ended && v.readyState>=2 && v.currentTime>startTime+0.03){
+        isBufferingNow=false;
+        enableSound(v);
+        markPlaybackActive(v);
+      }else if(!v.paused){
+        isBufferingNow=true;
+        if(statusEl) statusEl.textContent='STARTING VIDEO...';
+        showLoader();
+      }
+    },500);
+  });
   v.addEventListener('timeupdate',function(){
-    if(v.currentTime>0.05) markPlaybackActive(v);
     var seek=document.getElementById('seek');
     if(seek && isFinite(v.duration) && v.duration>0){
       seek.value=String(Math.floor((v.currentTime/v.duration)*100));
@@ -1410,13 +1424,13 @@ function tryAutoPlay(v){
   var p=v.play();
   if(p && typeof p.then==='function'){
     p.then(function(){
-      enableSound(v);
-      markPlaybackActive(v);
+      // play() resolving only means playback was accepted; wait for advancing video frames.
+      updatePlayUI(v);
     }).catch(function(){
       v.muted=true;
       updateMuteUI(v);
       v.play().then(function(){
-        hideLoader();
+        // Muted autoplay fallback: keep the loader visible until the playing event is verified.
         updatePlayUI(v);
         var unlockSound=function(){
           enableSound(v);
