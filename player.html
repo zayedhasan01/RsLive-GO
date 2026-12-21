@@ -1473,6 +1473,36 @@ function bindVideoEvents(v){
     else if(Date.now()-lastProgressAt>=8000){ scheduleLiveRecovery(v); }
   },2000);
 }
+function startMatchPlaybackWhenBuffered(v){
+  if(!v || v._matchBufferGateStarted) return;
+  v._matchBufferGateStarted=true;
+  var startedAt=Date.now();
+  function bufferedAhead(){
+    try{
+      for(var i=v.buffered.length-1;i>=0;i--){
+        var end=v.buffered.end(i);
+        var start=v.buffered.start(i);
+        if(v.currentTime>=start-0.5 && end>=v.currentTime){
+          return end-v.currentTime;
+        }
+      }
+    }catch(e){}
+    return 0;
+  }
+  function check(){
+    if(!v.isConnected || v!==getVideoEl()) return;
+    var ahead=bufferedAhead();
+    var waited=Date.now()-startedAt;
+    /* Match streams start only after a small safety buffer is ready. */
+    if(ahead>=3 || (waited>=8000 && ahead>=1) || waited>=12000){
+      tryAutoPlay(v);
+      return;
+    }
+    setTimeout(check,250);
+  }
+  check();
+}
+
 function tryAutoPlay(v){
   enableSound(v);
   var p=v.play();
@@ -1533,13 +1563,14 @@ async function startPlayer(){
   video.muted=false;
   video.volume=1.0;
   const AUTOPLAY_ON=(urlParams.get('autoplay')||'1')!=='0';
-  video.autoplay=AUTOPLAY_ON;
+  var isMatchPlayback=!!(matchServerList && matchServerList.length);
+  /* Match playback is started manually after its initial safety buffer is ready. */
+  video.autoplay=AUTOPLAY_ON && !isMatchPlayback;
   container.appendChild(video);
   bindVideoEvents(video);
   updateMuteUI(video);
   updatePipUI();
 
-  var isMatchPlayback=!!(matchServerList && matchServerList.length);
   var useShaka=isDRM() || /\.mpd(\?|$)/i.test(streamSource);
   if(useShaka && window.shaka){
     try{
@@ -1575,7 +1606,7 @@ async function startPlayer(){
         });
         await player.load(streamSource);
         applyQualityToPlayer();
-        if(AUTOPLAY_ON){tryAutoPlay(video);}else{hideLoader();updatePlayUI(video);showControls();}
+        if(AUTOPLAY_ON){if(isMatchPlayback) startMatchPlaybackWhenBuffered(video); else tryAutoPlay(video);}else{hideLoader();updatePlayUI(video);showControls();}
         return;
       }
     }catch(e){
@@ -1614,10 +1645,10 @@ async function startPlayer(){
       if(hs.length){availableHeights=hs;}
       renderQualityList();
       applyQualityToPlayer();
-      if(AUTOPLAY_ON){tryAutoPlay(video);}else{hideLoader();updatePlayUI(video);showControls();}
+      if(AUTOPLAY_ON){if(isMatchPlayback) startMatchPlaybackWhenBuffered(video); else tryAutoPlay(video);}else{hideLoader();updatePlayUI(video);showControls();}
     });
     hls.on(Hls.Events.FRAG_LOADED,function(){
-      if(AUTOPLAY_ON && video.paused) video.play().catch(function(){});
+      if(!isMatchPlayback && AUTOPLAY_ON && video.paused) video.play().catch(function(){});
     });
     hls.on(Hls.Events.ERROR,function(ev,data){
       if(data && data.fatal){
@@ -1643,7 +1674,7 @@ async function startPlayer(){
     var onNativeReady=function(){
       if(nativeStarted) return;
       nativeStarted=true;
-      if(AUTOPLAY_ON){tryAutoPlay(video);}else{hideLoader();updatePlayUI(video);showControls();}
+      if(AUTOPLAY_ON){if(isMatchPlayback) startMatchPlaybackWhenBuffered(video); else tryAutoPlay(video);}else{hideLoader();updatePlayUI(video);showControls();}
     };
     video.addEventListener('loadedmetadata',onNativeReady);
     video.addEventListener('loadeddata',onNativeReady);
@@ -1659,7 +1690,8 @@ async function startPlayer(){
   setTimeout(function(){
     var vid=document.querySelector('#player video');
     if(!playbackStartedForCurrent && vid){
-      tryAutoPlay(vid);
+      if(isMatchPlayback && AUTOPLAY_ON) startMatchPlaybackWhenBuffered(vid);
+      else if(!isMatchPlayback) tryAutoPlay(vid);
     }
   }, 900);
 }
