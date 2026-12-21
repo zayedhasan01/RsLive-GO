@@ -7,17 +7,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0B0B10;--card:#17171F;--card2:#20202B;--border:#2A2A38;--yellow:#FF7A00;--yellow2:#E65100;--green:#00E676;--red:#FF5252;--blue:#448AFF;--text:#fff;--dim:#9A9AB5}
+:root{--bg:#0B0B10;--card:#17171F;--card2:#20202B;--border:#2A2A38;--yellow:#FFC107;--yellow2:#FF8F00;--green:#00E676;--red:#FF5252;--blue:#448AFF;--text:#fff;--dim:#9A9AB5}
 body{background:var(--bg);color:var(--text);font-family:'Poppins','Hind Siliguri',sans-serif;min-height:100vh;overflow-x:hidden}
 button,input,textarea,select{font-family:inherit}
 ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:#3a3a4a;border-radius:99px}
-#login{position:fixed;inset:0;background:radial-gradient(circle at 50% 0%,#2d1a0a,#0B0B10 70%);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
+#login{position:fixed;inset:0;background:radial-gradient(circle at 50% 0%,#2a2410,#0B0B10 70%);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
 #login .box{background:rgba(23,23,31,.95);border:1px solid #3a3a4a;border-radius:24px;padding:32px 24px;width:100%;max-width:380px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.7)}
 #login .logo{font-size:36px;font-weight:900} #login .logo i{font-style:normal;color:var(--yellow)}
 #login .tag{font-size:10px;letter-spacing:3px;color:var(--dim);font-weight:700;margin:8px 0 20px}
 #login input{width:100%;padding:15px;border-radius:14px;border:1px solid #444;background:#20202B;color:#fff;font-size:14px;outline:none;margin-bottom:12px}
 #login input:focus{border-color:var(--yellow)}
-#login .btn{width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,#FF7A00,#E65100);color:#000;font-weight:800;font-size:15px;cursor:pointer}
+#login .btn{width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,#FFC107,#FF8F00);color:#000;font-weight:800;font-size:15px;cursor:pointer}
 .admin{display:flex;min-height:100vh}
 .sidebar{width:272px;flex-shrink:0;background:#121218;border-right:1px solid #22222E;padding:16px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow-y:auto;z-index:300;transition:transform .3s ease}
 .sidebar .logo{font-size:25px;font-weight:900;padding:6px 10px 14px} .sidebar .logo i{font-style:normal;color:var(--yellow)}
@@ -26,12 +26,12 @@ button,input,textarea,select{font-family:inherit}
 .nav-btn{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border:0;border-radius:13px;background:transparent;color:#C8CBD6;font-size:14px;font-weight:600;cursor:pointer;text-align:left;transition:.2s}
 .nav-btn .ico{width:34px;height:34px;min-width:34px;border-radius:10px;background:#20202B;display:flex;align-items:center;justify-content:center;font-size:17px}
 .nav-btn:hover{background:#20202B;color:#fff}
-.nav-btn.active{background:linear-gradient(135deg,#FF7A00,#E65100);color:#000;box-shadow:0 8px 22px rgba(255,122,0,.35)}
+.nav-btn.active{background:linear-gradient(135deg,#FFC107,#FF8F00);color:#000;box-shadow:0 8px 22px rgba(255,193,7,.35)}
 .nav-btn.active .ico{background:rgba(0,0,0,.15)}
 .nav-btn .badge{margin-left:auto;background:#FF3B30;color:#fff;font-size:10px;font-weight:800;min-width:20px;height:20px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 6px}
 .sidebar .foot{margin-top:auto;padding-top:16px;border-top:1px solid #22222E}
 .user-box{display:flex;align-items:center;gap:10px;padding:10px;background:#17171F;border-radius:14px;margin-bottom:10px}
-.user-box .av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#FF7A00,#E65100);color:#000;font-weight:900;display:flex;align-items:center;justify-content:center}
+.user-box .av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#FFC107,#FF8F00);color:#000;font-weight:900;display:flex;align-items:center;justify-content:center}
 .user-box b{font-size:13px;display:block} .user-box span{font-size:11px;color:var(--green)}
 .main{flex:1;min-width:0;padding:14px 18px 110px;max-width:1250px;margin:0 auto;width:100%}
 .topbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;background:#14141B;border:1px solid #22222E;border-radius:18px;padding:12px 14px;position:sticky;top:10px;z-index:100;backdrop-filter:blur(10px)}
@@ -40,7 +40,7 @@ button,input,textarea,select{font-family:inherit}
 .topbar h1{font-size:21px;font-weight:900;line-height:1.1} .topbar h1 span{color:var(--yellow)}
 .topbar p{font-size:11px;color:var(--dim);margin-top:2px}
 .topbar .actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-.btn{padding:12px 18px;border:0;border-radius:12px;background:linear-gradient(135deg,#FF7A00,#E65100);color:#000;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center;transition:.2s;white-space:nowrap}
+.btn{padding:12px 18px;border:0;border-radius:12px;background:linear-gradient(135deg,#FFC107,#FF8F00);color:#000;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center;transition:.2s;white-space:nowrap}
 .btn:active{transform:scale(.96)}
 .btn2{background:#20202B;color:#fff;border:1px solid #3a3a4a} .btn-red{background:#2e1515;color:#ff6b6b} .btn-green{background:#142e1a;color:var(--green)} .btn-block{width:100%;padding:14px}
 .sync{position:fixed;top:0;left:0;right:0;background:var(--yellow);color:#000;text-align:center;font-size:12px;font-weight:800;padding:9px;z-index:9999;display:none}
@@ -58,7 +58,7 @@ button,input,textarea,select{font-family:inherit}
 .card h2 .tag{margin-left:auto;font-size:10px;background:#20202B;padding:5px 10px;border-radius:99px;color:var(--dim);font-weight:700}
 label{font-size:11px;letter-spacing:1px;color:var(--dim);font-weight:700;display:block;margin:13px 0 6px;text-transform:uppercase}
 input,textarea,select{width:100%;padding:13px 14px;border-radius:13px;border:1px solid #33333f;background:#20202B;color:#fff;font-size:14px;outline:none;transition:.2s}
-input:focus,textarea:focus,select:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(255,122,0,.15);background:#24242F}
+input:focus,textarea:focus,select:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(255,193,7,.15);background:#24242F}
 textarea{min-height:75px;resize:vertical}
 .row{display:flex;gap:10px} .row>*{flex:1}
 .toggle{display:flex;justify-content:space-between;align-items:center;background:#20202B;border:1px solid #2E2E3A;border-radius:14px;padding:13px 14px;margin-top:9px;gap:10px;transition:.2s}
@@ -66,7 +66,7 @@ textarea{min-height:75px;resize:vertical}
 .toggle b{font-size:14px} .toggle small{display:block;font-size:11px;color:var(--dim);font-weight:500;margin-top:2px}
 .sw{width:54px;height:30px;min-width:54px;border-radius:99px;border:1.5px solid #5a5a6a;position:relative;cursor:pointer;background:#1a1a22;flex-shrink:0;transition:.25s;-webkit-tap-highlight-color:transparent}
 .sw:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#9a9ab5;transition:.25s cubic-bezier(.34,1.56,.64,1)}
-.sw.on{border-color:var(--yellow);background:#2d1a0a;box-shadow:0 0 14px rgba(255,122,0,.35)} .sw.on:after{left:27px;background:var(--yellow);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.sw.on{border-color:var(--yellow);background:#2a2410;box-shadow:0 0 14px rgba(255,193,7,.35)} .sw.on:after{left:27px;background:var(--yellow);box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .item{background:#20202B;border:1px solid #2E2E3A;border-radius:14px;padding:12px 13px;margin-top:9px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 .item .thumb{width:38px;height:38px;border-radius:9px;background:#fff;padding:3px;object-fit:contain;flex-shrink:0}
 .item b{flex:1;min-width:140px;font-size:13px;word-break:break-word;line-height:1.4}
@@ -85,21 +85,21 @@ textarea{min-height:75px;resize:vertical}
 .match-badge.live{background:#3a1a1a;color:#ff8fa0;border:1px solid #5a2a2a}
 .match-badge.upcoming{background:#2a2a1a;color:#e8b26a;border:1px solid #4a3a1a}
 .match-badge.expired{background:#222;color:#888;border:1px solid #333}
-.match-badge.drm{background:#2a1a0a;color:#FF7A00;border:1px solid #E65100}
+.match-badge.drm{background:#2a1a0a;color:#FFC107;border:1px solid #FF8F00}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:250;display:none;backdrop-filter:blur(2px)}
 .server-box{background:#121218;border:1px dashed #555;border-radius:12px;padding:10px;margin-top:8px}
 .server-row{display:flex;gap:8px;margin-bottom:8px} .server-row input{flex:1}
 .server-row .sname{max-width:110px}
 .server-row .sdel{background:#3a1a1a;color:#ff6b6b;border:0;border-radius:10px;padding:0 13px;font-weight:800;cursor:pointer}
 .server-card{background:#1A1A22;border:1px solid #2E2E3A;border-radius:12px;padding:10px;margin-bottom:10px}
-.server-card.drm-on{border-color:#E65100;background:#241A08}
+.server-card.drm-on{border-color:#FF8F00;background:#241A08}
 .drm-toggle{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;margin-top:8px;cursor:pointer}
-.drm-toggle input{width:16px;height:16px;accent-color:#FF7A00}
+.drm-toggle input{width:16px;height:16px;accent-color:#FFC107}
 .drm-fields{display:none;margin-top:10px;background:#121218;border:1px solid #3a3a4a;border-radius:10px;padding:10px}
 .drm-fields.show{display:block}
 .drm-fields label{margin:8px 0 4px;font-size:10px}
 .drm-fields input,.drm-fields select{padding:10px;font-size:13px}
-.drm-test{margin-top:8px;background:#20202B;color:#FF7A00;border:1px solid #FF7A00;padding:8px;border-radius:99px;font-size:11px;font-weight:800;cursor:pointer;width:100%}
+.drm-test{margin-top:8px;background:#20202B;color:#FFC107;border:1px solid #FFC107;padding:8px;border-radius:99px;font-size:11px;font-weight:800;cursor:pointer;width:100%}
 .filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .filter-row button{border:1px solid #444;background:#20202B;color:#fff;padding:8px 14px;border-radius:99px;font-size:11px;font-weight:800;cursor:pointer}
 .filter-row button.on{background:var(--yellow);color:#000;border-color:var(--yellow)}
@@ -165,7 +165,7 @@ textarea{min-height:75px;resize:vertical}
 </div>
 <div class="tab active" id="tab-dashboard">
 <div class="stats">
-<div class="stat"><div class="ico" style="background:#2d1a0a">📺</div><div><b id="stPl">0</b><span>Playlists</span><br><small>● Active</small></div></div>
+<div class="stat"><div class="ico" style="background:#2a2410">📺</div><div><b id="stPl">0</b><span>Playlists</span><br><small>● Active</small></div></div>
 <div class="stat"><div class="ico" style="background:#1a3a1a">🏏</div><div><b id="stMatch">0</b><span>Matches</span><br><small>Live & Upcoming</small></div></div>
 <div class="stat"><div class="ico" style="background:#1e3a5f">🔔</div><div><b id="stNoti">0</b><span>Notifications</span><br><small>Sent to all</small></div></div>
 <div class="stat"><div class="ico" style="background:#3a1a1a">☁️</div><div><b id="stSync">Worker</b><span>Config Source</span><br><small id="stSyncSub">Connected</small></div></div>
@@ -267,11 +267,7 @@ textarea{min-height:75px;resize:vertical}
 <div class="row"><div><label>Team A Logo (Auto)</label><input id="mLogoA" placeholder="Auto আসবে..."></div><div><label>Team B Logo (Auto)</label><input id="mLogoB" placeholder="Auto আসবে..."></div></div>
 <div id="logoPreviewA" class="hint" style="display:none"></div>
 <div id="logoPreviewB" class="hint" style="display:none"></div>
-<div class="row" style="align-items:flex-end">
-  <div><label style="white-space:nowrap">Sport / Category</label><input id="mCat" list="sportPresets" placeholder="Cricket"><datalist id="sportPresets"><option value="Cricket"><option value="Football"><option value="Kabaddi"><option value="Tennis"><option value="Hockey"><option value="Badminton"></datalist></div>
-  <div><label style="white-space:nowrap">🏆 Event Name</label><input id="mEvent" placeholder="Ex: Asia Cup / BPL"></div>
-</div>
-<input id="mType" type="hidden">
+<label>Category</label><input id="mType" placeholder="Cricket | Asia Cup">
 <label>📍 Venue / Stadium (Auto)</label><input id="mVenue" placeholder="Mirpur / Eden Gardens / Dubai..." oninput="autoVenue()">
 <div id="venueHint" class="hint" style="display:none"></div>
 <label>Start Time</label><input id="mStart" type="datetime-local">
@@ -340,7 +336,7 @@ textarea{min-height:75px;resize:vertical}
 <label>Token / Headers</label><input id="featToken" placeholder="Token (যদি থাকে)">
 </div>
 <button class="btn btn-block" onclick="saveFeatured()">💾 Save Featured ☁️</button></div>
-<div class="card"><h2>👀 Preview</h2><div class="preview"><div class="p-body"><b style="color:#fff" id="featPreview">FEATURED LIVE</b><br><span id="featPreview2">No featured set</span><br><br><span style="color:#FF7A00">Watch Now →</span></div></div></div>
+<div class="card"><h2>👀 Preview</h2><div class="preview"><div class="p-body"><b style="color:#fff" id="featPreview">FEATURED LIVE</b><br><span id="featPreview2">No featured set</span><br><br><span style="color:#FFC107">Watch Now →</span></div></div></div>
 </div></div>
 <div class="tab" id="tab-ads">
 <div class="grid2">
@@ -905,23 +901,8 @@ function autoVenue(){ let vEl=document.getElementById('mVenue'); let hint=docume
 function applyVenue(){ let vEl=document.getElementById('mVenue'); if(vEl && vEl.dataset.full) vEl.value=vEl.dataset.full; let hint=document.getElementById('venueHint'); if(hint) hint.style.display='none'; }
 function quickAddToday(){const t=new Date();t.setHours(16,0,0,0);document.getElementById('mStart').value=toLocalInput(t.toISOString());document.getElementById('mEnd').value=toLocalInput(new Date(t.getTime()+8*3600000).toISOString());toast('Today 4 PM সেট হইছে');}
 function quickAddTomorrow(){const t=new Date();t.setDate(t.getDate()+1);t.setHours(16,0,0,0);document.getElementById('mStart').value=toLocalInput(t.toISOString());document.getElementById('mEnd').value=toLocalInput(new Date(t.getTime()+8*3600000).toISOString());toast('Tomorrow 4 PM সেট হইছে');}
-function startEditMatch(i){const m=CLOUD.matches[i];if(!m) return;editingMatchIdx=i;document.getElementById('mTeamA').value=m.teamA||'';document.getElementById('mTeamB').value=m.teamB||'';document.getElementById('mLogoA').value=m.teamALogo||'';document.getElementById('mLogoB').value=m.teamBLogo||'';let rawType=(m.matchType||'').trim();
-  let parsedCat=m.category||m.sport||'';
-  let parsedEvent=m.eventName||m.event||m.tournament||m.league||m.series||'';
-  if(!parsedEvent && rawType){
-    let sep=rawType.includes('•')?'•':(rawType.includes('|')?'|':(rawType.includes('-')?'-':''));
-    if(sep){
-      let parts=rawType.split(sep);
-      if(!parsedCat) parsedCat=parts[0].trim();
-      parsedEvent=parts.slice(1).join(sep).trim();
-    }else if(!parsedCat){
-      parsedCat=rawType;
-    }
-  }
-  document.getElementById('mCat').value=parsedCat||'Cricket';
-  document.getElementById('mEvent').value=parsedEvent||'';
-  document.getElementById('mType').value=rawType;document.getElementById('mVenue').value=m.venue||'';document.getElementById('mStart').value=toLocalInput(m.startTime||m.start);document.getElementById('mEnd').value=toLocalInput(m.endTime||m.end);renderServerRows(normalizeServers(m));document.getElementById('addMatchBtn').textContent='✅ Update Match ☁️';document.getElementById('cancelEditBtn').style.display='block';document.getElementById('matchFormTitle').textContent='Edit Mode: '+m.name;showTab('match',document.querySelector('[data-tab=match]'));toast('Edit Mode: '+m.name);if(!m.teamALogo) autoLogo('A'); if(!m.teamBLogo) autoLogo('B');}
-function cancelEditMatch(){editingMatchIdx=null;document.getElementById('addMatchBtn').textContent='+ Add Match ☁️';document.getElementById('cancelEditBtn').style.display='none';document.getElementById('matchFormTitle').textContent='নতুন Match দিলে সবার Events ট্যাবে দেখাবে';['mTeamA','mTeamB','mLogoA','mLogoB','mCat','mEvent','mType','mVenue','mStart','mEnd'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});document.getElementById('logoPreviewA').style.display='none';document.getElementById('logoPreviewB').style.display='none';document.getElementById('venueHint').style.display='none';renderServerRows([{name:'Server 1',stream_url:'',drm:'',license:'',keyId:'',key:'',token:'',headers:''}]);}
+function startEditMatch(i){const m=CLOUD.matches[i];if(!m) return;editingMatchIdx=i;document.getElementById('mTeamA').value=m.teamA||'';document.getElementById('mTeamB').value=m.teamB||'';document.getElementById('mLogoA').value=m.teamALogo||'';document.getElementById('mLogoB').value=m.teamBLogo||'';document.getElementById('mType').value=m.matchType||'';document.getElementById('mVenue').value=m.venue||'';document.getElementById('mStart').value=toLocalInput(m.startTime||m.start);document.getElementById('mEnd').value=toLocalInput(m.endTime||m.end);renderServerRows(normalizeServers(m));document.getElementById('addMatchBtn').textContent='✅ Update Match ☁️';document.getElementById('cancelEditBtn').style.display='block';document.getElementById('matchFormTitle').textContent='Edit Mode: '+m.name;showTab('match',document.querySelector('[data-tab=match]'));toast('Edit Mode: '+m.name);if(!m.teamALogo) autoLogo('A'); if(!m.teamBLogo) autoLogo('B');}
+function cancelEditMatch(){editingMatchIdx=null;document.getElementById('addMatchBtn').textContent='+ Add Match ☁️';document.getElementById('cancelEditBtn').style.display='none';document.getElementById('matchFormTitle').textContent='নতুন Match দিলে সবার Events ট্যাবে দেখাবে';['mTeamA','mTeamB','mLogoA','mLogoB','mType','mVenue','mStart','mEnd'].forEach(id=>document.getElementById(id).value='');document.getElementById('logoPreviewA').style.display='none';document.getElementById('logoPreviewB').style.display='none';document.getElementById('venueHint').style.display='none';renderServerRows([{name:'Server 1',stream_url:'',drm:'',license:'',keyId:'',key:'',token:'',headers:''}]);}
 async function duplicateMatch(i){const m=JSON.parse(JSON.stringify(CLOUD.matches[i]));m.name=m.name+' (Copy)';CLOUD.matches.push(m);await publishAll('Duplicate match');fillUI();toast('Copy হইছে');}
 async function makeLiveNow(i){const now=new Date();CLOUD.matches[i].startTime=CLOUD.matches[i].start=now.toISOString();CLOUD.matches[i].endTime=CLOUD.matches[i].end=new Date(now.getTime()+8*3600000).toISOString();await publishAll('Make live');fillUI();toast('🔴 এখন LIVE');}
 async function extendMatch(i){const e=new Date(CLOUD.matches[i].endTime||CLOUD.matches[i].end);e.setHours(e.getHours()+2);CLOUD.matches[i].endTime=CLOUD.matches[i].end=e.toISOString();await publishAll('Extend +2H');fillUI();toast('+2 Hours বাড়ছে');}
@@ -931,10 +912,7 @@ async function addMatch(){
   for(let s of servers){ if(s.drm==='clearkey' && (!s.keyId||!s.key)) return toast('ClearKey হলে KeyId + Key দুইটাই লাগবে - '+s.name); if((s.drm==='widevine'||s.drm==='playready') && !s.license) return toast('License URL লাগবে - '+s.name); }
   const startISO=toISO(startRaw);let endISO=toISO(endRaw);if(!endISO){endISO=new Date(new Date(startRaw).getTime()+2*60*60*1000).toISOString();}if(Date.parse(endISO)<=Date.parse(startISO)) return toast('End Time Start এর পরে হতে হবে');
   const firstDrm = servers[0]||{};
-  const sportCat = (document.getElementById('mCat').value.trim()||'Cricket');
-  const eventName = document.getElementById('mEvent').value.trim();
-  const combinedType = eventName ? (sportCat + ' • ' + eventName) : sportCat;
-  const data={name:teamA+' vs '+teamB,teamA:teamA,teamALogo:document.getElementById('mLogoA').value.trim(),teamB:teamB,teamBLogo:document.getElementById('mLogoB').value.trim(),category:sportCat,sport:sportCat,eventName:eventName,event:eventName,tournament:eventName,league:eventName,series:eventName,matchType:combinedType,venue:document.getElementById('mVenue').value.trim(),startTime:startISO,endTime:endISO,start:startISO,end:endISO,url:servers[0].stream_url,streams:servers,drm:firstDrm.drm||'',license:firstDrm.license||'',keyId:firstDrm.keyId||'',key:firstDrm.key||'',token:firstDrm.token||'',headers:firstDrm.headers||''};
+  const data={name:teamA+' vs '+teamB,teamA:teamA,teamALogo:document.getElementById('mLogoA').value.trim(),teamB:teamB,teamBLogo:document.getElementById('mLogoB').value.trim(),matchType:document.getElementById('mType').value.trim()||'Cricket',venue:document.getElementById('mVenue').value.trim(),startTime:startISO,endTime:endISO,start:startISO,end:endISO,url:servers[0].stream_url,streams:servers,drm:firstDrm.drm||'',license:firstDrm.license||'',keyId:firstDrm.keyId||'',key:firstDrm.key||'',token:firstDrm.token||'',headers:firstDrm.headers||''};
   CLOUD.matches=CLOUD.matches||[];if(editingMatchIdx!==null){CLOUD.matches[editingMatchIdx]={...CLOUD.matches[editingMatchIdx],...data};}else{CLOUD.matches.push(data);}cancelEditMatch();await publishAll('Add/Update match: '+data.name);fillUI();toast('Match Published ✅');
 }
 async function delMatch(i){if(!confirm('Delete?\n'+CLOUD.matches[i].name))return;CLOUD.matches.splice(i,1);await publishAll('Delete match');fillUI();}
@@ -947,7 +925,7 @@ function renderMatch(){
     const hasAnyDrm = srv.some(s=>hasDrm(s));
     const drmBadge = hasAnyDrm ? '<span class="match-badge drm">🔒 DRM</span>' : '';
     const venueHtml=m.venue?`<span class="venue-chip">📍 ${m.venue}</span>`:'';
-    const d=document.createElement('div');d.className='item';d.innerHTML=`${m.teamALogo?`<img class="thumb" src="${m.teamALogo}">`:''}<b>${m.teamA} vs ${m.teamB}</b><small>${(m.category||m.sport||m.matchType||'Cricket')}${(m.eventName||m.event||m.tournament||m.league)?' • 🏆 '+(m.eventName||m.event||m.tournament||m.league):''} • ${fmtAdminTime(m.startTime||m.start)} • 📡 ${srvCount} Server</small>${badge}${drmBadge}${venueHtml}<div style="display:flex;gap:6px;width:100%;flex-wrap:wrap"><button class="edit" style="flex:1" onclick="startEditMatch(${i})">✏️ Edit</button><button style="flex:1;background:#20202B;color:#fff" onclick="duplicateMatch(${i})">📋 Copy</button><button style="flex:1;background:#3a1a1a;color:#ff8fa0" onclick="makeLiveNow(${i})">🔴 Live</button><button style="flex:1;background:#1e3a5f;color:#6db3ff" onclick="extendMatch(${i})">+2H</button><button class="del" style="flex:1" onclick="delMatch(${i})">🗑️</button></div>`;w.appendChild(d);
+    const d=document.createElement('div');d.className='item';d.innerHTML=`${m.teamALogo?`<img class="thumb" src="${m.teamALogo}">`:''}<b>${m.teamA} vs ${m.teamB}</b><small>${m.matchType||''} • ${fmtAdminTime(m.startTime||m.start)} • 📡 ${srvCount} Server</small>${badge}${drmBadge}${venueHtml}<div style="display:flex;gap:6px;width:100%;flex-wrap:wrap"><button class="edit" style="flex:1" onclick="startEditMatch(${i})">✏️ Edit</button><button style="flex:1;background:#20202B;color:#fff" onclick="duplicateMatch(${i})">📋 Copy</button><button style="flex:1;background:#3a1a1a;color:#ff8fa0" onclick="makeLiveNow(${i})">🔴 Live</button><button style="flex:1;background:#1e3a5f;color:#6db3ff" onclick="extendMatch(${i})">+2H</button><button class="del" style="flex:1" onclick="delMatch(${i})">🗑️</button></div>`;w.appendChild(d);
   });
   if(!w.innerHTML) w.innerHTML='<div class="empty">No match - এই ফিল্টারে কোনো ম্যাচ নাই</div>';
 }
