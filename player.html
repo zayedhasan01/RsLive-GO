@@ -1539,6 +1539,7 @@ async function startPlayer(){
   updateMuteUI(video);
   updatePipUI();
 
+  var isMatchPlayback=!!(matchServerList && matchServerList.length);
   var useShaka=isDRM() || /\.mpd(\?|$)/i.test(streamSource);
   if(useShaka && window.shaka){
     try{
@@ -1549,10 +1550,10 @@ async function startPlayer(){
         window._shaka=player;
         player.configure({
           streaming:{
-            bufferingGoal:2,
-            rebufferingGoal:1,
+            bufferingGoal:isMatchPlayback?12:2,
+            rebufferingGoal:isMatchPlayback?4:1,
             jumpLargeGaps:true,
-            lowLatencyMode:true
+            lowLatencyMode:!isMatchPlayback
           },
           abr:{
             enabled:selectedQuality===-1,
@@ -1591,19 +1592,19 @@ async function startPlayer(){
     var proxyIdx=isToffee?0:-1;
     var hls=new Hls({
       enableWorker:true,
-      lowLatencyMode:true,
-      startFragPrefetch:true,
+      lowLatencyMode:!isMatchPlayback,
+      startFragPrefetch:!isMatchPlayback,
       testBandwidth:false,
       abrEwmaDefaultEstimate:2500000,
-      maxBufferLength:6,
-      maxMaxBufferLength:12,
-      maxBufferSize:12*1000*1000,
-      liveSyncDurationCount:2,
-      liveMaxLatencyDurationCount:4,
+      maxBufferLength:isMatchPlayback?20:6,
+      maxMaxBufferLength:isMatchPlayback?30:12,
+      maxBufferSize:isMatchPlayback?30*1000*1000:12*1000*1000,
+      liveSyncDurationCount:isMatchPlayback?4:2,
+      liveMaxLatencyDurationCount:isMatchPlayback?10:4,
       startLevel:(selectedQuality!==-1 && selectedQuality<=360)?0:-1,
-      backBufferLength:15,
-      manifestLoadingTimeOut:7000,
-      fragLoadingTimeOut:9000
+      backBufferLength:isMatchPlayback?30:15,
+      manifestLoadingTimeOut:10000,
+      fragLoadingTimeOut:12000
     });
     window._hls=hls;
     hls.loadSource(playUrl);
