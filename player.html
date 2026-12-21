@@ -381,8 +381,10 @@ const wmEl=document.getElementById('watermark');
 if(wmEl && WATER_ON){wmEl.textContent=WATER_TEXT;wmEl.classList.add('show');}
 const IS_TOUCH=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!window.MSStream;
-const PROXY_FIRST=['toffee','jago','ayna','tapmad','t-sports','tsports','bongo','chorki'];
-const isToffee=PROXY_FIRST.includes(srcParam.toLowerCase())||PROXY_FIRST.some(n=>streamSource.toLowerCase().includes(n));
+const NO_PROXY_PARAM=(urlParams.get('noproxy')==='1'||urlParams.get('proxy')==='0');
+const FORCE_PROXY_PARAM=(urlParams.get('proxy')==='1');
+const PROXY_FIRST=['toffee','bongo','chorki'];
+const isToffee=!NO_PROXY_PARAM && (FORCE_PROXY_PARAM || PROXY_FIRST.includes(srcParam.toLowerCase()) || PROXY_FIRST.some(n=>streamSource.toLowerCase().includes(n)));
 let currentName='';let currentGroup='';
 try{if(chNameParam){currentName=chNameParam;document.getElementById('chName').textContent=chNameParam;document.getElementById('chName2').textContent=chNameParam;document.title=chNameParam+' - Rs Live Go';}}catch(e){}
 try{if(groupParam)currentGroup=groupParam;}catch(e){}
@@ -1244,7 +1246,11 @@ async function startPlayer(){
       if(AUTOPLAY_ON){tryAutoPlay(video);}else{hideLoader();updatePlayUI(video);showControls();}
     });
     /* FRAG_LOADED play() removed to prevent micro-stutter/decoder reset */
+    hls.on(Hls.Events.LEVEL_SWITCHED,function(ev,d){
+      try{console.log('[RS Player] LEVEL_SWITCHED', d.level, hls.levels && hls.levels[d.level] ? hls.levels[d.level].height+'p' : '');}catch(e){}
+    });
     hls.on(Hls.Events.ERROR,function(ev,data){
+      try{console.warn('[RS Player] HLS_ERROR', data && data.type, data && data.details, 'fatal:', !!(data && data.fatal));}catch(e){}
       if(data && data.fatal){
         proxyIdx++;
         if(proxyIdx<PROXIES.length){
