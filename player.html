@@ -580,7 +580,7 @@ const STANDARD_QUALITIES=[1080,720,480,360,240,144];
 let selectedQuality=-1;
 let availableHeights=[];
 const START_HEIGHT=360;
-const ABR_UNLOCK_DELAY_MS=9000;
+const ABR_UNLOCK_DELAY_MS=3800;
 let abrUnlockTimer=null;
 let abrUnlockedForCurrentStream=false;
 let manualQualityOverride=false;
@@ -659,7 +659,7 @@ function applyQualityToPlayer(){
         var idx=pickLevelIndexByHeight(levels,targetH);
         if(idx>=0){
           window._hls.autoLevelCapping=idx;
-          window._hls.nextLevel=idx;
+          if(!isAutoMode) window._hls.nextLevel=idx;
         }
       }
     }catch(e){}
@@ -1168,8 +1168,8 @@ async function startPlayer(){
         window._shaka=player;
         player.configure({
           streaming:{
-            bufferingGoal:6,
-            rebufferingGoal:2,
+            bufferingGoal:3,
+            rebufferingGoal:1,
             jumpLargeGaps:true,
             lowLatencyMode:false
           },
@@ -1216,13 +1216,13 @@ async function startPlayer(){
       lowLatencyMode:false,
       startFragPrefetch:true,
       testBandwidth:false,
-      abrEwmaDefaultEstimate:1200000,
-      abrBandWidthUpFactor:0.65,
-      maxBufferLength:12,
-      maxMaxBufferLength:24,
-      maxBufferSize:20*1000*1000,
-      liveSyncDurationCount:3,
-      liveMaxLatencyDurationCount:6,
+      abrEwmaDefaultEstimate:1800000,
+      abrBandWidthUpFactor:0.75,
+      maxBufferLength:6,
+      maxMaxBufferLength:14,
+      maxBufferSize:14*1000*1000,
+      liveSyncDurationCount:2,
+      liveMaxLatencyDurationCount:4,
       startLevel:(selectedQuality===-1 && !manualQualityOverride)?0:((selectedQuality!==-1 && selectedQuality<=360)?0:-1),
       backBufferLength:15,
       manifestLoadingTimeOut:7000,
@@ -1278,12 +1278,7 @@ async function startPlayer(){
       }
     });
   }
-  setTimeout(function(){
-    var vid=document.querySelector('#player video');
-    if(!playbackStartedForCurrent && vid){
-      tryAutoPlay(vid);
-    }
-  }, 900);
+  /* late duplicate tryAutoPlay removed to avoid stalling initial frame */
 }
 
 playBtn.addEventListener('click',function(e){
