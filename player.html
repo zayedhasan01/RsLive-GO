@@ -181,7 +181,7 @@ video::-webkit-media-controls{display:none!important}
 }
 
 /* ===== Fast & Clean Player Loading Animation ===== */
-#loader{position:absolute;inset:0;background:radial-gradient(circle at center,rgba(20,27,36,.88) 0%,rgba(9,12,16,.92) 100%);display:flex;justify-content:center;align-items:center;flex-direction:column;z-index:99;pointer-events:none;padding:8px 0;opacity:1;visibility:visible;transition:opacity .12s ease,visibility .12s ease}
+#loader{position:absolute;inset:0;background:radial-gradient(circle at center,#141B24 0%,#090C10 100%);display:flex;justify-content:center;align-items:center;flex-direction:column;z-index:99;pointer-events:none;padding:8px 0;opacity:1;visibility:visible;transition:opacity .12s ease,visibility .12s ease}
 #loader.hide-now{opacity:0!important;visibility:hidden!important}
 .tuner{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;max-width:380px;padding:6px 16px}
 .loader-ring-wrap{position:relative;width:54px;height:54px;display:flex;align-items:center;justify-content:center}
@@ -343,6 +343,8 @@ video::-webkit-media-controls{display:none!important}
 <div class="ad-wrap">
   <div class="ad-label">ADVERTISEMENT</div>
   <div class="ad-box"><div id="adMount"></div></div>
+  <div class="ad-divider"></div>
+  <div class="ad-box-small"><div id="adMountSmall"></div></div>
 </div>
 <div class="ad-note">You are watching <b id="chName2">Rs Live Go</b> • Report issue on Telegram</div>
 <script>
@@ -378,6 +380,24 @@ const _E={
 /* ===== RS Live Go 300x250 (Top) + 320x50 (Bottom) Banner Ads ===== */
 (function mountBannerAds(){
   var boxTop=document.getElementById('adMount');
+  var boxBottom=document.getElementById('adMountSmall');
+
+  function loadBottomBanner(){
+    if(!boxBottom) return;
+    window.atOptions = {
+      key: 'bb298c8ca0ebee99781509ddec3ce743',
+      format: 'iframe',
+      height: 50,
+      width: 320,
+      params: {}
+    };
+    var sc2=document.createElement('script');
+    sc2.async=true;
+    sc2.setAttribute('data-cfasync','false');
+    sc2.src='https://bauval.org/22/bb298c8ca0ebee99781509ddec3ce743';
+    boxBottom.appendChild(sc2);
+  }
+
   if(boxTop){
     window.atOptions = {
       key: 'd6014953fbfeb02ea1203574721f5745',
@@ -390,7 +410,11 @@ const _E={
     sc1.async=true;
     sc1.setAttribute('data-cfasync','false');
     sc1.src='https://czernik.org/22/d6014953fbfeb02ea1203574721f5745';
+    sc1.onload=function(){ setTimeout(loadBottomBanner, 300); };
+    sc1.onerror=function(){ loadBottomBanner(); };
     boxTop.appendChild(sc1);
+  }else{
+    loadBottomBanner();
   }
 })();
 
@@ -402,6 +426,10 @@ const srcParam=cleanParam(urlParams.get('src')||'');
 const groupParam=cleanParam(urlParams.get('group')||'');
 const fromParam=cleanParam(urlParams.get('from')||urlParams.get('back')||urlParams.get('return')||urlParams.get('page')||'');
 const FS_PARAM=urlParams.get('fs')||'';
+
+// ==== NEW: DRM/MPD স্কিপ অপশন ====
+// skipdrm=1 (ডিফল্ট) => DRM/MPD চ্যানেল সম্পূর্ণ স্কিপ করে পরের সার্ভারে যাবে
+const SKIP_DRM = (urlParams.get('skipdrm')||'1') !== '0';
 
 function getReturnPageUrl(){
   if(fromParam){
@@ -553,26 +581,9 @@ if(fsLockBtn){
 }
 
 const statusMessages=['INSTANT PLAY','CONNECTING','FAST STREAM'];let statusIdx=0;
-let statusTimer=setInterval(function(){if(loaderEl.classList.contains('hide-now'))return;statusIdx=(statusIdx+1)%statusMessages.length;var stNow=document.getElementById('status-line');if(stNow)stNow.textContent=statusMessages[statusIdx];},1100);
-const LOADER_MARKUP='<div class="tuner"><div class="loader-ring-wrap"><div class="loader-glow"></div><div class="loader-ring"></div><div class="loader-play-core">▶</div></div><div class="brand-name"><b>RS</b> <i>LIVE</i> <b>GO</b></div><div class="dots"><span></span><span></span><span></span></div><div class="status-line" id="status-line">INSTANT PLAY</div></div>';
-let bufferWatchTimer=null;
-let lastVideoTime=-1;
-let stallTicks=0;
-
-function ensureLoaderMarkup(){
-  if(!loaderEl.querySelector('.loader-ring')){
-    loaderEl.innerHTML=LOADER_MARKUP;
-  }
-}
-function showLoader(msg){
-  ensureLoaderMarkup();
-  var st=document.getElementById('status-line');
-  if(st && msg) st.textContent=msg;
-  loaderEl.classList.remove('hide-now');
-}
-function hideLoader(){
-  loaderEl.classList.add('hide-now');
-}
+let statusTimer=setInterval(function(){if(loaderEl.classList.contains('hide-now') || countdownSec>0)return;statusIdx=(statusIdx+1)%statusMessages.length;if(statusEl)statusEl.textContent=statusMessages[statusIdx];},1100);
+function showLoader(){loaderEl.classList.remove('hide-now')}
+function hideLoader(){loaderEl.classList.add('hide-now')}
 function showState(html){clearInterval(statusTimer);loaderEl.innerHTML=html;showLoader();}
 function brandBlock(){return '<div class="brand-name"><b>RS</b> <i>LIVE</i> <b>GO</b></div>';}
 let wakeLock=null;let wakeLockWanted=false;
@@ -891,51 +902,12 @@ function makeProxyUrl(original,idx=0){if(!original)return original;if(PROXIES.so
 const STANDARD_QUALITIES=[1080,720,480,360,240,144];
 let selectedQuality=-1;
 let availableHeights=[];
-let adaptiveUpgradeTimer=null;
-let initialLowStartActive=true;
 try{
   var qp=cleanParam(urlParams.get('quality')||'');
-  if(qp && qp!=='auto' && !isNaN(parseInt(qp))){ selectedQuality=parseInt(qp); initialLowStartActive=false; }
-  else { selectedQuality=-1; initialLowStartActive=true; }
+  if(qp && qp!=='auto' && !isNaN(parseInt(qp))) selectedQuality=parseInt(qp);
+  else if(qp==='auto') selectedQuality=-1;
+  else { var sq=parseInt(localStorage.getItem('rslive_quality')||'-1');if(!isNaN(sq))selectedQuality=sq; }
 }catch(e){}
-
-function getNetworkTierMaxHeight(){
-  try{
-    var conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
-    var dl=conn && typeof conn.downlink==='number' ? conn.downlink : 0;
-    var eff=conn && conn.effectiveType ? String(conn.effectiveType).toLowerCase() : '';
-    if(eff==='slow-2g' || eff==='2g' || (dl>0 && dl<0.8)) return 240;
-    if(eff==='3g' || (dl>0 && dl<2.0)) return 360;
-    if(dl>0 && dl<4.5) return 720;
-    return 1080;
-  }catch(e){return 720;}
-}
-
-function scheduleAdaptiveUpgrade(){
-  if(adaptiveUpgradeTimer){clearTimeout(adaptiveUpgradeTimer);adaptiveUpgradeTimer=null;}
-  if(selectedQuality!==-1) return;
-  adaptiveUpgradeTimer=setTimeout(function(){
-    initialLowStartActive=false;
-    var maxH=getNetworkTierMaxHeight();
-    if(window._hls){
-      try{
-        var levels=window._hls.levels||[];
-        var capIdx=-1;
-        if(levels.length){
-          var matches=levels.map((l,i)=>({i:i,h:l.height||0})).filter(x=>x.h>0 && x.h<=maxH).sort((a,b)=>b.h-a.h);
-          if(matches.length) capIdx=matches[0].i;
-        }
-        window._hls.autoLevelCapping=capIdx;
-        window._hls.currentLevel=-1;
-      }catch(e){}
-    }
-    if(window._shaka){
-      try{
-        window._shaka.configure({abr:{enabled:true,restrictions:{maxHeight:maxH}}});
-      }catch(e){}
-    }
-  }, 1800);
-}
 
 function renderQualityList(){
   var list=document.getElementById('qList');
@@ -972,27 +944,8 @@ function applyQualityToPlayer(){
   if(window._hls){
     try{
       if(selectedQuality===-1){
-        if(initialLowStartActive){
-          var levels0=window._hls.levels||[];
-          var minIdx=0;
-          if(levels0.length){
-            var sorted0=levels0.map((l,i)=>({i:i,h:l.height||99999,b:l.bitrate||99999999})).sort((a,b)=>(a.h-b.h)||(a.b-b.b));
-            minIdx=sorted0[0].i;
-          }
-          window._hls.autoLevelCapping=minIdx;
-          window._hls.currentLevel=minIdx;
-          scheduleAdaptiveUpgrade();
-        }else{
-          var maxH=getNetworkTierMaxHeight();
-          var levelsA=window._hls.levels||[];
-          var capA=-1;
-          if(levelsA.length){
-            var mA=levelsA.map((l,i)=>({i:i,h:l.height||0})).filter(x=>x.h>0 && x.h<=maxH).sort((a,b)=>b.h-a.h);
-            if(mA.length) capA=mA[0].i;
-          }
-          window._hls.autoLevelCapping=capA;
-          window._hls.currentLevel=-1;
-        }
+        window._hls.autoLevelCapping=-1;
+        window._hls.currentLevel=-1;
       }else{
         var levels=window._hls.levels||[];
         if(levels.length){
@@ -1019,14 +972,7 @@ function applyQualityToPlayer(){
   if(window._shaka){
     try{
       if(selectedQuality===-1){
-        if(initialLowStartActive){
-          var tracks0=(window._shaka.getVariantTracks()||[]).slice().sort((a,b)=>((a.height||99999)-(b.height||99999))||((a.bandwidth||99999999)-(b.bandwidth||99999999)));
-          window._shaka.configure({abr:{enabled:false}});
-          if(tracks0.length) window._shaka.selectVariantTrack(tracks0[0],true);
-          scheduleAdaptiveUpgrade();
-        }else{
-          window._shaka.configure({abr:{enabled:true,restrictions:{maxHeight:getNetworkTierMaxHeight()}}});
-        }
+        window._shaka.configure({abr:{enabled:true,restrictions:{maxHeight:Infinity}}});
       }else{
         var tracks=(window._shaka.getVariantTracks()||[]).slice().sort((a,b)=>((a.height||0)-(b.height||0))||((a.bandwidth||0)-(b.bandwidth||0)));
         if(tracks.length){
@@ -1057,10 +1003,14 @@ const CONFIG_URL=_E.cfg;
 const DEFAULT_LOGO=_E.logo;
 function parseM3U(text,srcUrl){var lines=text.split("\n");var out=[];var cur=null;for(var i=0;i<lines.length;i++){var line=lines[i].trim();if(line.indexOf("#EXTINF")===0){var nm=line.split(",").pop().trim();var lm=line.match(/tvg-logo="([^"]+)"/);var gm=line.match(/group-title="([^"]+)"/);cur={name:nm,logo:lm?lm[1]:"",group:gm?gm[1]:"General",src:srcUrl.includes('Tapmad')?'Tapmad':srcUrl.includes('Ayna')?'AynaOTT':srcUrl.includes('jago')?'JagoBD':'Bangladesh'};}else if(line.indexOf("http")===0&&cur){cur.url=line;if(cur.name&&cur.url)out.push(cur);cur=null;}if(out.length>400) break;}return out;}
 
-/* ===== Smart Server 1, Server 2, Server 3 (Manual Selection Only) ===== */
+/* ===== Smart Server 1, Server 2, Server 3 + Fast Failover + Manual Lock ===== */
 let matchServerList=[];
 let currentServerIdx=-1;
+let autoFailoverTimer=null;
+let countdownInterval=null;
+let countdownSec=0;
 let playbackStartedForCurrent=false;
+let manualServerLocked=false;
 
 function ensureSuggestVisible(){
   var box=document.getElementById('suggestBox')||document.querySelector('.suggest');
@@ -1075,6 +1025,12 @@ function ensureSuggestVisible(){
     grid.style.setProperty('visibility','visible','important');
     grid.style.setProperty('opacity','1','important');
   }
+}
+
+function clearAutoFailover(){
+  if(autoFailoverTimer){clearTimeout(autoFailoverTimer);autoFailoverTimer=null;}
+  if(countdownInterval){clearInterval(countdownInterval);countdownInterval=null;}
+  countdownSec=0;
 }
 
 function getSavedSportsMatch(){
@@ -1133,8 +1089,20 @@ function getMatchStreamsList(matchObj){
   return out;
 }
 
-function applyServerItem(item,idx){
+// ==== আপডেট: DRM/MPD চ্যানেল চেক ====
+function isItemDrmOrMpd(item){
+  if(!item) return false;
+  var u=String(item.url||'').toLowerCase();
+  if(/\.mpd(\?|$)/i.test(u)) return true;
+  if(item.drm || item.license || item.keyId || item.key) return true;
+  return false;
+}
+
+// ==== আপডেট: applyServerItem — DRM/MPD চ্যানেল স্কিপ করে পরের সার্ভারে যাবে ====
+function applyServerItem(item,idx,isManual){
   if(!item || !item.url) return;
+  if(isManual) manualServerLocked=true;
+  clearAutoFailover();
   playbackStartedForCurrent=false;
   currentServerIdx=idx;
   streamSource=item.url;
@@ -1148,10 +1116,68 @@ function applyServerItem(item,idx){
   if(DRM_KEYID && DRM_KEYID.indexOf(':')!==-1 && !DRM_KEY){var _p=DRM_KEYID.split(':');DRM_KEYID=_p[0];DRM_KEY=_p[1];}
   if(DRM_KEYID && DRM_KEY){DRM_TYPE='clearkey';DRM_LICENSE='';}
   showDrmBadge();
+
+  // ==== NEW: DRM/MPD চ্যানেল স্কিপ (যদি SKIP_DRM চালু থাকে এবং ম্যানুয়াল না হয়) ====
+  if(SKIP_DRM && !isManual && isItemDrmOrMpd(item)){
+    // পরের সার্ভারে যাওয়ার চেষ্টা করবো, না থাকলে error
+    if(matchServerList && currentServerIdx < matchServerList.length-1){
+      var nextIdx=currentServerIdx+1;
+      applyServerItem(matchServerList[nextIdx],nextIdx,false);
+      return;
+    }
+    // কোনো সার্ভার নেই — DRM থাকলেও চেষ্টা করবো, না হলে error
+  }
+
   var subEl=document.getElementById('chSub');
   if(subEl) subEl.innerHTML='● <b>Now Playing</b> • '+item.serverLabel;
   renderMatchServersInSuggest(document.getElementById('suggestGrid'));
   startPlayer();
+  if(!manualServerLocked) scheduleAutoNextServer();
+}
+
+function triggerNextServerAuto(){
+  if(playbackStartedForCurrent || manualServerLocked) return;
+  if(!matchServerList || !matchServerList.length) return;
+  var nextIdx=currentServerIdx+1;
+  if(nextIdx<matchServerList.length){
+    applyServerItem(matchServerList[nextIdx],nextIdx,false);
+  }
+}
+
+function updateCountdownText(){
+  var nextItem=(matchServerList && currentServerIdx>=0 && currentServerIdx<matchServerList.length-1) ? matchServerList[currentServerIdx+1] : null;
+  if(statusEl && countdownSec>0 && nextItem){
+    statusEl.textContent='SWITCHING TO '+nextItem.serverLabel.toUpperCase()+' IN '+countdownSec+'S';
+  }
+  var subs=document.querySelectorAll('#suggestGrid.server-mode .srv-sub');
+  subs.forEach(function(el,i){
+    if(i===currentServerIdx) el.textContent='Playing Now';
+    else if(i===currentServerIdx+1 && countdownSec>0 && !manualServerLocked) el.textContent='Auto in '+countdownSec+'s...';
+    else el.textContent=manualServerLocked?'Manual Selected':'Auto Switch Ready';
+  });
+}
+
+function scheduleAutoNextServer(){
+  clearAutoFailover();
+  if(playbackStartedForCurrent || manualServerLocked) return;
+  if(!matchServerList || currentServerIdx<0 || currentServerIdx>=matchServerList.length-1) return;
+  // ==== NEW: DRM/MPD হলে দ্রুত (২ সেকেন্ড) স্কিপ ====
+  var isCurrentDrm=isItemDrmOrMpd(matchServerList[currentServerIdx]);
+  countdownSec = isCurrentDrm ? 2 : 5;
+  updateCountdownText();
+  countdownInterval=setInterval(function(){
+    if(playbackStartedForCurrent || manualServerLocked){
+      clearAutoFailover();
+      return;
+    }
+    countdownSec--;
+    if(countdownSec>0){
+      updateCountdownText();
+    }else{
+      clearAutoFailover();
+      triggerNextServerAuto();
+    }
+  },1000);
 }
 
 function renderMatchServersInSuggest(grid){
@@ -1169,6 +1195,10 @@ function renderMatchServersInSuggest(grid){
     var isActive=(idx===currentServerIdx) || (item.url===streamSource);
     var card=document.createElement('div');
     card.className='srv-card'+(isActive?' active':'');
+    // DRM/MPD হলে কার্ডে আলাদা চিহ্ন
+    if(isItemDrmOrMpd(item)){
+      card.style.borderColor='rgba(255,122,0,.6)';
+    }
 
     var meta=document.createElement('div');
     meta.className='srv-meta';
@@ -1187,7 +1217,10 @@ function renderMatchServersInSuggest(grid){
 
     var sub=document.createElement('div');
     sub.className='srv-sub';
-    sub.textContent=isActive?'Playing Now':'Tap to Play';
+    if(isItemDrmOrMpd(item) && isActive) sub.textContent='DRM/MPD — Skipping...';
+    else if(isActive) sub.textContent='Playing Now';
+    else if(idx===currentServerIdx+1 && countdownSec>0 && !manualServerLocked) sub.textContent='Auto in '+countdownSec+'s...';
+    else sub.textContent=manualServerLocked?'Manual Selected':'Auto Switch Ready';
 
     meta.append(top,sub);
 
@@ -1197,7 +1230,7 @@ function renderMatchServersInSuggest(grid){
 
     card.append(meta,badge);
     card.addEventListener('click',function(){
-      applyServerItem(item,idx);
+      applyServerItem(item,idx,true);
     });
     grid.appendChild(card);
   });
@@ -1233,7 +1266,7 @@ function renderSuggestList(list,myCat,grid){
     pl.textContent='▶';
     card.append(lw,tx,pl);
     card.addEventListener('click',function(){
-      var p2=new URLSearchParams({url:c.url,name:c.name,src:c.src||'',group:c.group||'',from:getReturnPageUrl(),serial:String(idx+1),fs:'1',water:WATER_ON?'1':'0',waterText:WATER_TEXT||'Rs Live Go'});
+      var p2=new URLSearchParams({url:c.url,name:c.name,src:c.src||'',group:c.group||'',from:getReturnPageUrl(),serial:String(idx+1),fs:'1',water:WATER_ON?'1':'0',waterText:WATER_TEXT||'Rs Live Go',skipdrm:SKIP_DRM?'1':'0'});
       location.href='player.html?'+p2.toString();
     });
     grid.appendChild(card);
@@ -1253,6 +1286,7 @@ async function loadSuggestions(){
       if(subEl && matchServerList[currentServerIdx]){
         subEl.innerHTML='● <b>Now Playing</b> • '+matchServerList[currentServerIdx].serverLabel;
       }
+      scheduleAutoNextServer();
     }
     renderMatchServersInSuggest(grid);
     return;
@@ -1319,6 +1353,7 @@ function updatePlayUI(v){
 }
 function markPlaybackActive(v){
   playbackStartedForCurrent=true;
+  clearAutoFailover();
   hideLoader();
   ensureSuggestVisible();
   var grid=document.getElementById('suggestGrid');
@@ -1362,36 +1397,24 @@ function bindVideoEvents(v){
     hideLoader();
     ensureSuggestVisible();
   });
+  v.addEventListener('playing',function(){enableSound(v);markPlaybackActive(v);});
   v.addEventListener('timeupdate',function(){
     if(v.currentTime>0.05) markPlaybackActive(v);
-    stallTicks=0;
-    lastVideoTime=v.currentTime;
     var seek=document.getElementById('seek');
     if(seek && isFinite(v.duration) && v.duration>0){
       seek.value=String(Math.floor((v.currentTime/v.duration)*100));
     }
   });
-  v.addEventListener('seeking',function(){
-    showLoader('BUFFERING...');
-  });
-  v.addEventListener('waiting',function(){
-    showLoader('BUFFERING...');
-  });
-  v.addEventListener('stalled',function(){
-    if(!v.paused) showLoader('BUFFERING...');
-  });
-  v.addEventListener('playing',function(){
-    stallTicks=0;
-    lastVideoTime=v.currentTime;
-    enableSound(v);
-    markPlaybackActive(v);
-  });
   v.addEventListener('canplay',function(){
     if(v.paused && (urlParams.get('autoplay')||'1')!=='0'){
       v.play().catch(function(){});
     }
-    if(!v.paused || v.readyState>=3) hideLoader();
+    hideLoader();
     ensureSuggestVisible();
+  });
+  v.addEventListener('waiting',function(){
+    if(!playbackStartedForCurrent && statusEl && countdownSec<=0) statusEl.textContent='FAST BUFFER';
+    if(!playbackStartedForCurrent) showLoader();
   });
   v.addEventListener('pause',function(){
     updatePlayUI(v);
@@ -1403,7 +1426,9 @@ function bindVideoEvents(v){
   });
   v.addEventListener('volumechange',function(){updateMuteUI(v);});
   v.addEventListener('error',function(){
-    showErrorState('Stream offline or blocked');
+    if(matchServerList.length && currentServerIdx<matchServerList.length-1 && !manualServerLocked){
+      triggerNextServerAuto();
+    }
   });
 }
 function tryAutoPlay(v){
@@ -1436,23 +1461,53 @@ function tryAutoPlay(v){
   }
 }
 function showErrorState(msg){
+  clearAutoFailover();
   showState('<div class="state-content">'+brandBlock()+'<div class="glyph">⚠</div><p class="title">'+(msg||'Stream offline or blocked')+'</p><p class="sub">Try another server or reload</p><button class="retry-btn" onclick="location.reload()">Retry ↻</button></div>');
 }
 function destroyExistingInstances(){
-  if(bufferWatchTimer){clearInterval(bufferWatchTimer);bufferWatchTimer=null;}
-  stallTicks=0;lastVideoTime=-1;
   if(window._hls){try{window._hls.destroy();}catch(e){}window._hls=null;}
   if(window._shaka){try{window._shaka.destroy();}catch(e){}window._shaka=null;}
 }
+
+// ==== NEW: Shaka লোড টাইমআউট ====
+// ২.৫ সেকেন্ডের মধ্যে Shaka player.load() সফল না হলে reject করে পরের সার্ভারে যাবে
+function loadWithTimeout(player, url, timeoutMs){
+  return new Promise(function(resolve, reject){
+    var settled=false;
+    var timer=setTimeout(function(){
+      if(!settled){ settled=true; reject(new Error('Shaka load timeout')); }
+    }, timeoutMs);
+    player.load(url).then(function(){
+      if(!settled){ settled=true; clearTimeout(timer); resolve(); }
+    }).catch(function(err){
+      if(!settled){ settled=true; clearTimeout(timer); reject(err); }
+    });
+  });
+}
+
+// ==== NEW: DRM/MPD চ্যানেল দ্রুত স্কিপের জন্য startPlayer আপডেট ====
 async function startPlayer(){
   destroyExistingInstances();
-  initialLowStartActive=(selectedQuality===-1);
   ensureSuggestVisible();
   if(!streamSource){
     showErrorState('No stream URL provided');
     return;
   }
-  showLoader('INSTANT PLAY');
+
+  // ==== NEW: DRM/MPD চ্যানেল এবং SKIP_DRM চালু থাকলে ====
+  var currentIsDrm=isDRM();
+  if(SKIP_DRM && currentIsDrm && !manualServerLocked){
+    // ম্যানুয়াল না হলে দ্রুত পরের সার্ভারে যাওয়ার চেষ্টা
+    if(matchServerList.length && currentServerIdx < matchServerList.length-1){
+      var nextIdx=currentServerIdx+1;
+      applyServerItem(matchServerList[nextIdx],nextIdx,false);
+      return;
+    }
+    // কোনো পরের সার্ভার নেই — DRM থাকলেও চেষ্টা করবো, ব্যর্থ হলে error
+  }
+
+  showLoader();
+  if(statusEl && countdownSec<=0) statusEl.textContent='INSTANT PLAY';
   var container=document.getElementById('player');
   container.innerHTML='';
   var video=document.createElement('video');
@@ -1468,23 +1523,6 @@ async function startPlayer(){
   video.autoplay=AUTOPLAY_ON;
   container.appendChild(video);
   bindVideoEvents(video);
-  bufferWatchTimer=setInterval(function(){
-    var vid=getVideoEl();
-    if(!vid) return;
-    if(!vid.paused && !vid.ended){
-      if(vid.readyState < 3 || vid.networkState === 2){
-        stallTicks++;
-      }else if(Math.abs(vid.currentTime - lastVideoTime) < 0.05){
-        stallTicks++;
-      }else{
-        stallTicks=0;
-        lastVideoTime=vid.currentTime;
-      }
-      if(stallTicks >= 2){
-        showLoader('BUFFERING...');
-      }
-    }
-  }, 650);
   updateMuteUI(video);
   updatePipUI();
 
@@ -1521,14 +1559,30 @@ async function startPlayer(){
           var hs=[...new Set(tracks.map(function(t){return t.height;}).filter(Boolean))].sort(function(a,b){return b-a;});
           if(hs.length){availableHeights=hs;renderQualityList();applyQualityToPlayer();}
         });
-        await player.load(streamSource);
+        // ==== NEW: Shaka লোড টাইমআউট + দ্রুত ফেইলওভার ====
+        try{
+          await loadWithTimeout(player, streamSource, 2500);
+        }catch(e){
+          // Shaka লোড ব্যর্থ — পরের সার্ভারে যাওয়ার চেষ্টা
+          destroyExistingInstances();
+          if(matchServerList.length && currentServerIdx<matchServerList.length-1 && !manualServerLocked){
+            triggerNextServerAuto();
+            return;
+          }
+          // কোনো পরের সার্ভার নেই — error দেখাও
+          showErrorState('DRM/MPD stream failed to load');
+          return;
+        }
         applyQualityToPlayer();
         if(AUTOPLAY_ON){tryAutoPlay(video);}else{hideLoader();updatePlayUI(video);showControls();}
         return;
       }
     }catch(e){
-      showErrorState('Stream failed to load');
-      return;
+      destroyExistingInstances();
+      if(matchServerList.length && currentServerIdx<matchServerList.length-1 && !manualServerLocked){
+        triggerNextServerAuto();
+        return;
+      }
     }
   }
 
@@ -1547,10 +1601,10 @@ async function startPlayer(){
       maxBufferSize:12*1000*1000,
       liveSyncDurationCount:2,
       liveMaxLatencyDurationCount:4,
-      startLevel:0,
+      startLevel:(selectedQuality!==-1 && selectedQuality<=360)?0:-1,
       backBufferLength:15,
-      manifestLoadingTimeOut:7000,
-      fragLoadingTimeOut:9000
+      manifestLoadingTimeOut:4000, // ==== NEW: 7000 → 4000 (দ্রুত ফেইলওভার) ====
+      fragLoadingTimeOut:6000   // ==== NEW: 9000 → 6000 ====
     });
     window._hls=hls;
     hls.loadSource(playUrl);
@@ -1562,11 +1616,6 @@ async function startPlayer(){
       applyQualityToPlayer();
       if(AUTOPLAY_ON){tryAutoPlay(video);}else{hideLoader();updatePlayUI(video);showControls();}
     });
-    hls.on(Hls.Events.FRAG_LOADING,function(){
-      if(playbackStartedForCurrent && video.readyState < 3){
-        showLoader('BUFFERING...');
-      }
-    });
     hls.on(Hls.Events.FRAG_LOADED,function(){
       if(AUTOPLAY_ON && video.paused) video.play().catch(function(){});
     });
@@ -1577,7 +1626,11 @@ async function startPlayer(){
           hls.loadSource(makeProxyUrl(streamSource,proxyIdx));
         }else{
           hls.destroy();
-          showErrorState('Stream failed to load');
+          if(matchServerList.length && currentServerIdx<matchServerList.length-1 && !manualServerLocked){
+            triggerNextServerAuto();
+          }else{
+            showErrorState('Stream failed to load');
+          }
         }
       }
     });
@@ -1594,7 +1647,11 @@ async function startPlayer(){
     video.addEventListener('loadeddata',onNativeReady);
     video.addEventListener('canplay',onNativeReady);
     video.addEventListener('error',function(){
-      showErrorState('iOS/Browser playback error or stream blocked');
+      if(matchServerList.length && currentServerIdx<matchServerList.length-1 && !manualServerLocked){
+        triggerNextServerAuto();
+      }else{
+        showErrorState('iOS/Browser playback error or stream blocked');
+      }
     });
   }
   setTimeout(function(){
@@ -1789,7 +1846,7 @@ startPlayer();
       var sIdx = parseInt(key, 10) - 1;
       if(sIdx >= 0 && sIdx < matchServerList.length){
         e.preventDefault();
-        applyServerItem(matchServerList[sIdx], sIdx);
+        applyServerItem(matchServerList[sIdx], sIdx, true);
         showControls();
       }
     }
