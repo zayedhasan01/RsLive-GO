@@ -1012,6 +1012,7 @@ let manualServerLocked=false;
 let liveRecoveryTimer=null;
 let liveRecoveryAttempts=0;
 let liveRecoveryVideo=null;
+let liveWatchdogTimer=null;
 function clearLiveRecovery(resetAttempts){
   if(liveRecoveryTimer){clearTimeout(liveRecoveryTimer);liveRecoveryTimer=null;}
   liveRecoveryVideo=null;
@@ -1032,44 +1033,32 @@ function scheduleLiveRecovery(v){
   if(!playbackStartedForCurrent || v.paused || document.visibilityState==='hidden') return;
   if(liveRecoveryTimer) return;
   liveRecoveryVideo=v;
+  var startTime=v.currentTime||0;
   liveRecoveryTimer=setTimeout(function(){
     liveRecoveryTimer=null;
     if(liveRecoveryVideo!==v || v!==getVideoEl() || v.paused || document.visibilityState==='hidden'){
-      clearLiveRecovery(false);
-      return;
+      clearLiveRecovery(false); return;
     }
-    if(v.readyState>=3 && !v.ended){
-      clearLiveRecovery(true);
-      return;
-    }
+    if((v.currentTime||0)>startTime+0.15){ clearLiveRecovery(true); return; }
     if(liveRecoveryAttempts===0){
       liveRecoveryAttempts=1;
       try{
         if(window._hls){
-          if(v.error) window._hls.recoverMediaError();
-          window._hls.startLoad(-1);
+          if(v.error && typeof window._hls.recoverMediaError==='function') window._hls.recoverMediaError();
+          if(typeof window._hls.startLoad==='function') window._hls.startLoad(-1);
         }
-        if(window._shaka && typeof window._shaka.retryStreaming==='function'){
-          window._shaka.retryStreaming();
-        }
+        if(window._shaka && typeof window._shaka.retryStreaming==='function') window._shaka.retryStreaming();
         v.play().catch(function(){});
       }catch(e){}
+      var retryStart=v.currentTime||0;
       liveRecoveryTimer=setTimeout(function(){
         liveRecoveryTimer=null;
-        if(liveRecoveryVideo!==v || v!==getVideoEl() || v.paused) {
-          clearLiveRecovery(false);
-          return;
-        }
-        if(v.readyState>=3 && !v.ended){
-          clearLiveRecovery(true);
-        }else{
-          switchAfterLiveFreeze();
-        }
-      },10000);
-    }else{
-      switchAfterLiveFreeze();
-    }
-  },7000);
+        if(liveRecoveryVideo!==v || v!==getVideoEl() || v.paused){ clearLiveRecovery(false); return; }
+        if((v.currentTime||0)>retryStart+0.15){ clearLiveRecovery(true); }
+        else { switchAfterLiveFreeze(); }
+      },5000);
+    }else{ switchAfterLiveFreeze(); }
+  },8000);
 }
 
 function ensureSuggestVisible(){
@@ -1200,7 +1189,7 @@ function scheduleAutoNextServer(){
   clearAutoFailover();
   if(playbackStartedForCurrent || manualServerLocked) return;
   if(!matchServerList || currentServerIdx<0 || currentServerIdx>=matchServerList.length-1) return;
-  countdownSec=5;
+  countdownSec=8;
   updateCountdownText();
   countdownInterval=setInterval(function(){
     if(playbackStartedForCurrent || manualServerLocked){
@@ -1469,6 +1458,20 @@ function bindVideoEvents(v){
       triggerNextServerAuto();
     }
   });
+  var lastWatchTime=v.currentTime||0;
+  var lastProgressAt=Date.now();
+  if(liveWatchdogTimer) clearInterval(liveWatchdogTimer);
+  liveWatchdogTimer=setInterval(function(){
+    if(v!==getVideoEl() || !document.contains(v)){
+      clearInterval(liveWatchdogTimer); liveWatchdogTimer=null; return;
+    }
+    if(v.paused || !playbackStartedForCurrent || document.visibilityState==='hidden'){
+      lastWatchTime=v.currentTime||0; lastProgressAt=Date.now(); return;
+    }
+    var nowTime=v.currentTime||0;
+    if(nowTime>lastWatchTime+0.15){ lastWatchTime=nowTime; lastProgressAt=Date.now(); }
+    else if(Date.now()-lastProgressAt>=8000){ scheduleLiveRecovery(v); }
+  },2000);
 }
 function tryAutoPlay(v){
   enableSound(v);
@@ -1505,6 +1508,7 @@ function showErrorState(msg){
 }
 function destroyExistingInstances(){
   clearLiveRecovery(true);
+  if(liveWatchdogTimer){clearInterval(liveWatchdogTimer);liveWatchdogTimer=null;}
   if(window._hls){try{window._hls.destroy();}catch(e){}window._hls=null;}
   if(window._shaka){try{window._shaka.destroy();}catch(e){}window._shaka=null;}
 }
