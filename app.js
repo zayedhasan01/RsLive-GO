@@ -1189,16 +1189,19 @@ function normalizeMatch(r){
   m.url=String((good&&(good.stream_url||good.url||good.src))||r.url||r.stream_url||'').trim();
   if(good){ m.streamReferer=good.referer||''; m.streamUA=good.user_agent||good.userAgent||''; m.streamName=good.channel_name||good.name||''; }
   m.status=String(r.status||'').toUpperCase();
+  m.hasValidTime=Boolean(m.startTime)&&Number.isFinite(Date.parse(m.startTime));
+  m.hasStreams=m.streams.length>0||Boolean(m.url);
   return m;
 }
 function getMatchState(m){
   const now=Date.now();
   const s=Date.parse(m.startTime||'');
   const e=Date.parse(m.endTime||'');
-  if(m.status==='LIVE') return 'live';
+  if(!Number.isFinite(s)||s<=0) return 'invalid';
+  if(m.status==='LIVE'&&m.hasStreams) return 'live';
   if(Number.isFinite(e)&&e>0&&now>=e) return 'expired';
-  if(Number.isFinite(s)&&s>0&&now<s) return 'upcoming';
-  return 'live';
+  if(now<s) return 'upcoming';
+  return m.hasStreams ? 'live' : 'expired';
 }
 function getBadgeInfo(m,state){if(state==='live')return{txt:'LIVE',cls:'live'};const t=Date.parse(m.startTime||'');if(!Number.isFinite(t))return{txt:'UPCOMING',cls:'upcoming'};const diff=t-Date.now();const now=new Date();const st=new Date(t);if(diff<=3600000&&diff>=0)return{txt:'STARTING SOON',cls:'soon'};if(now.toDateString()===st.toDateString())return{txt:'TODAY',cls:'today'};const tm=new Date(now);tm.setDate(now.getDate()+1);if(tm.toDateString()===st.toDateString())return{txt:'TOMORROW',cls:'tomorrow'};return{txt:'UPCOMING',cls:'upcoming'}}
 function fmtMatchTime(v){const d=new Date(v);if(!Number.isFinite(d.getTime()))return 'Time Not Set';return d.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})}
@@ -1578,7 +1581,7 @@ function renderMatches(forceRebuild = false){
   syncSubPageBar();
   if(isSearchOpen()){sec.style.display='none';if(he)he.style.display='none';grid.replaceChildren();_lastMatchSig='';return}
 
-  const activeMatches=allMatches.map(normalizeMatch).filter(Boolean).filter(m=>getMatchState(m)!=='expired');
+  const activeMatches=allMatches.map(normalizeMatch).filter(Boolean).filter(m=>{const st=getMatchState(m);return st==='live'||st==='upcoming';});
   const liveList=activeMatches.filter(m=>getMatchState(m)==='live');
   const upcomingList=activeMatches.filter(m=>getMatchState(m)!=='live').sort((a,b)=>(Date.parse(a.startTime||'')||0)-(Date.parse(b.startTime||'')||0));
   const combinedPool=[...liveList, ...upcomingList];
