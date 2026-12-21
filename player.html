@@ -181,7 +181,7 @@ video::-webkit-media-controls{display:none!important}
 }
 
 /* ===== Fast & Clean Player Loading Animation ===== */
-#loader{position:absolute;inset:0;background:radial-gradient(circle at center,rgba(20,27,36,.88) 0%,rgba(9,12,16,.92) 100%);display:flex;justify-content:center;align-items:center;flex-direction:column;z-index:105;pointer-events:none;padding:8px 0;opacity:1;visibility:visible;transition:opacity .12s ease,visibility .12s ease}
+#loader{position:absolute;inset:0;background:radial-gradient(circle at center,rgba(20,27,36,.88) 0%,rgba(9,12,16,.92) 100%);display:flex;justify-content:center;align-items:center;flex-direction:column;z-index:99;pointer-events:none;padding:8px 0;opacity:1;visibility:visible;transition:opacity .12s ease,visibility .12s ease}
 #loader.hide-now{opacity:0!important;visibility:hidden!important}
 .tuner{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;max-width:380px;padding:6px 16px}
 .loader-ring-wrap{position:relative;width:54px;height:54px;display:flex;align-items:center;justify-content:center}
@@ -564,25 +564,14 @@ function ensureLoaderMarkup(){
     loaderEl.innerHTML=LOADER_MARKUP;
   }
 }
-let loaderLockUntil=0;
-function showLoader(msg, holdMs){
+function showLoader(msg){
   ensureLoaderMarkup();
   var st=document.getElementById('status-line');
   if(st && msg) st.textContent=msg;
-  loaderEl.style.setProperty('display','flex','important');
-  loaderEl.style.setProperty('opacity','1','important');
-  loaderEl.style.setProperty('visibility','visible','important');
   loaderEl.classList.remove('hide-now');
-  if(holdMs && holdMs>0){
-    loaderLockUntil=Math.max(loaderLockUntil, Date.now()+holdMs);
-  }
 }
-function hideLoader(force){
-  if(!force && Date.now() < loaderLockUntil) return;
-  loaderLockUntil=0;
+function hideLoader(){
   loaderEl.classList.add('hide-now');
-  loaderEl.style.setProperty('opacity','0','important');
-  loaderEl.style.setProperty('visibility','hidden','important');
 }
 function showState(html){clearInterval(statusTimer);loaderEl.innerHTML=html;showLoader();}
 function brandBlock(){return '<div class="brand-name"><b>RS</b> <i>LIVE</i> <b>GO</b></div>';}
@@ -1161,7 +1150,6 @@ function applyServerItem(item,idx){
   showDrmBadge();
   var subEl=document.getElementById('chSub');
   if(subEl) subEl.innerHTML='● <b>Now Playing</b> • '+item.serverLabel;
-  showLoader('BUFFERING...', 1500);
   renderMatchServersInSuggest(document.getElementById('suggestGrid'));
   startPlayer();
 }
@@ -1484,9 +1472,7 @@ async function startPlayer(){
     var vid=getVideoEl();
     if(!vid) return;
     if(!vid.paused && !vid.ended){
-      var shakaBuff=false;
-      try{ if(window._shaka && typeof window._shaka.isBuffering==='function') shakaBuff=!!window._shaka.isBuffering(); }catch(e){}
-      if(shakaBuff || vid.readyState < 3 || vid.networkState === 2){
+      if(vid.readyState < 3 || vid.networkState === 2){
         stallTicks++;
       }else if(Math.abs(vid.currentTime - lastVideoTime) < 0.05){
         stallTicks++;
@@ -1494,7 +1480,7 @@ async function startPlayer(){
         stallTicks=0;
         lastVideoTime=vid.currentTime;
       }
-      if(stallTicks >= 1){
+      if(stallTicks >= 2){
         showLoader('BUFFERING...');
       }
     }
@@ -1534,11 +1520,6 @@ async function startPlayer(){
           var tracks=player.getVariantTracks();
           var hs=[...new Set(tracks.map(function(t){return t.height;}).filter(Boolean))].sort(function(a,b){return b-a;});
           if(hs.length){availableHeights=hs;renderQualityList();applyQualityToPlayer();}
-        });
-        player.addEventListener('buffering',function(ev){
-          var isBuf=!!(ev && ev.buffering);
-          if(isBuf) showLoader('BUFFERING...');
-          else if(!video.paused && video.readyState>=3) hideLoader();
         });
         await player.load(streamSource);
         applyQualityToPlayer();
@@ -1657,16 +1638,6 @@ document.getElementById('seek').addEventListener('input',function(e){
   }
 });
 
-try{
-  var conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
-  if(conn && typeof conn.addEventListener==='function'){
-    conn.addEventListener('change',function(){
-      if(selectedQuality===-1 && !initialLowStartActive){
-        applyQualityToPlayer();
-      }
-    });
-  }
-}catch(e){}
 loadSuggestions();
 startPlayer();
 
