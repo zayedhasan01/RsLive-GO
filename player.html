@@ -580,7 +580,7 @@ const STANDARD_QUALITIES=[1080,720,480,360,240,144];
 let selectedQuality=-1;
 let availableHeights=[];
 const START_HEIGHT=360;
-const ABR_UNLOCK_DELAY_MS=4000;
+const ABR_UNLOCK_DELAY_MS=9000;
 let abrUnlockTimer=null;
 let abrUnlockedForCurrentStream=false;
 let manualQualityOverride=false;
@@ -654,12 +654,12 @@ function applyQualityToPlayer(){
       var levels=window._hls.levels||[];
       if(targetH===-1){
         window._hls.autoLevelCapping=-1;
-        window._hls.currentLevel=-1;
+        window._hls.nextLevel=-1;
       }else if(levels.length){
         var idx=pickLevelIndexByHeight(levels,targetH);
         if(idx>=0){
           window._hls.autoLevelCapping=idx;
-          window._hls.currentLevel=idx;
+          window._hls.nextLevel=idx;
         }
       }
     }catch(e){}
@@ -1168,10 +1168,10 @@ async function startPlayer(){
         window._shaka=player;
         player.configure({
           streaming:{
-            bufferingGoal:2,
-            rebufferingGoal:1,
+            bufferingGoal:6,
+            rebufferingGoal:2,
             jumpLargeGaps:true,
-            lowLatencyMode:true
+            lowLatencyMode:false
           },
           abr:{
             enabled:selectedQuality===-1,
@@ -1213,15 +1213,16 @@ async function startPlayer(){
     var hls=new Hls({
       enableWorker:true,
       capLevelToPlayerSize:false,
-      lowLatencyMode:true,
+      lowLatencyMode:false,
       startFragPrefetch:true,
       testBandwidth:false,
-      abrEwmaDefaultEstimate:2500000,
-      maxBufferLength:6,
-      maxMaxBufferLength:12,
-      maxBufferSize:12*1000*1000,
-      liveSyncDurationCount:2,
-      liveMaxLatencyDurationCount:4,
+      abrEwmaDefaultEstimate:1200000,
+      abrBandWidthUpFactor:0.65,
+      maxBufferLength:12,
+      maxMaxBufferLength:24,
+      maxBufferSize:20*1000*1000,
+      liveSyncDurationCount:3,
+      liveMaxLatencyDurationCount:6,
       startLevel:(selectedQuality===-1 && !manualQualityOverride)?0:((selectedQuality!==-1 && selectedQuality<=360)?0:-1),
       backBufferLength:15,
       manifestLoadingTimeOut:7000,
@@ -1241,9 +1242,7 @@ async function startPlayer(){
       scheduleAutoAbrUpgrade();
       if(AUTOPLAY_ON){tryAutoPlay(video);}else{hideLoader();updatePlayUI(video);showControls();}
     });
-    hls.on(Hls.Events.FRAG_LOADED,function(){
-      if(AUTOPLAY_ON && video.paused) video.play().catch(function(){});
-    });
+    /* FRAG_LOADED play() removed to prevent micro-stutter/decoder reset */
     hls.on(Hls.Events.ERROR,function(ev,data){
       if(data && data.fatal){
         proxyIdx++;
