@@ -1439,6 +1439,9 @@ function bindVideoEvents(v){
   v.addEventListener('canplay',function(){
     hideLoader();
     ensureSuggestVisible();
+    if(AUTOPLAY_ON && v.paused && !playbackStartedForCurrent){
+      tryAutoPlay(v);
+    }
   });
   v.addEventListener('waiting',function(){
     if(!playbackStartedForCurrent && statusEl && countdownSec<=0) statusEl.textContent='FAST BUFFER';
@@ -1535,9 +1538,9 @@ async function startPlayer(){
         window._shaka=player;
         player.configure({
           streaming:{
-            bufferingGoal:15,
-            rebufferingGoal:5,
-            bufferBehind:30,
+            bufferingGoal:6,
+            rebufferingGoal:2,
+            bufferBehind:20,
             jumpLargeGaps:true,
             lowLatencyMode:false,
             inaccurateManifestParsing:true
@@ -1612,11 +1615,11 @@ async function startPlayer(){
       abrBandWidthDownFactor:0.9,
       capLevelToPlayerSize:false,
       maxBufferHole:0.5,
-      maxBufferLength:14,
-      maxMaxBufferLength:24,
-      maxBufferSize:20*1000*1000,
-      liveSyncDurationCount:3,
-      liveMaxLatencyDurationCount:6,
+      maxBufferLength:8,
+      maxMaxBufferLength:18,
+      maxBufferSize:16*1000*1000,
+      liveSyncDurationCount:2,
+      liveMaxLatencyDurationCount:4,
       startLevel:0,
       backBufferLength:20,
       manifestLoadingTimeOut:8000,
@@ -1645,7 +1648,9 @@ async function startPlayer(){
       }
     });
     hls.on(Hls.Events.FRAG_LOADED,function(){
-      if(!playbackStartedForCurrent && AUTOPLAY_ON && video.paused) video.play().catch(function(){});
+      if(!playbackStartedForCurrent && AUTOPLAY_ON && video.paused){
+        tryAutoPlay(video);
+      }
     });
     var mediaRecoveries=0;
     hls.on(Hls.Events.ERROR,function(ev,data){
