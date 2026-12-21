@@ -1436,10 +1436,12 @@ function bindVideoEvents(v){
       seek.value=String(Math.floor((v.currentTime/v.duration)*100));
     }
   });
+  var canplayKickDone=false;
   v.addEventListener('canplay',function(){
     hideLoader();
     ensureSuggestVisible();
-    if(AUTOPLAY_ON && v.paused && !playbackStartedForCurrent){
+    if(!canplayKickDone && AUTOPLAY_ON && v.paused && !playbackStartedForCurrent){
+      canplayKickDone=true;
       tryAutoPlay(v);
     }
   });
@@ -1538,9 +1540,9 @@ async function startPlayer(){
         window._shaka=player;
         player.configure({
           streaming:{
-            bufferingGoal:6,
-            rebufferingGoal:2,
-            bufferBehind:20,
+            bufferingGoal:12,
+            rebufferingGoal:4,
+            bufferBehind:30,
             jumpLargeGaps:true,
             lowLatencyMode:false,
             inaccurateManifestParsing:true
@@ -1615,11 +1617,11 @@ async function startPlayer(){
       abrBandWidthDownFactor:0.9,
       capLevelToPlayerSize:false,
       maxBufferHole:0.5,
-      maxBufferLength:8,
-      maxMaxBufferLength:18,
-      maxBufferSize:16*1000*1000,
-      liveSyncDurationCount:2,
-      liveMaxLatencyDurationCount:4,
+      maxBufferLength:16,
+      maxMaxBufferLength:30,
+      maxBufferSize:24*1000*1000,
+      liveSyncDurationCount:3,
+      liveMaxLatencyDurationCount:7,
       startLevel:0,
       backBufferLength:20,
       manifestLoadingTimeOut:8000,
@@ -1640,15 +1642,11 @@ async function startPlayer(){
       scheduleAutoAbrUpgrade();
       if(AUTOPLAY_ON){tryAutoPlay(video);}else{hideLoader();updatePlayUI(video);showControls();}
     });
-    hls.on(Hls.Events.LEVEL_LOADED,function(){
-      if(selectedQuality===-1 && !manualQualityOverride && !abrUnlockedForCurrentStream && hls.levels && hls.levels.length>1){
-        var lowIdx=getLowestHlsLevelIdx(hls.levels);
-        hls.autoLevelCapping=lowIdx;
-        hls.nextLevel=lowIdx;
-      }
-    });
+
+    var fragKickDone=false;
     hls.on(Hls.Events.FRAG_LOADED,function(){
-      if(!playbackStartedForCurrent && AUTOPLAY_ON && video.paused){
+      if(!fragKickDone && !playbackStartedForCurrent && AUTOPLAY_ON && video.paused){
+        fragKickDone=true;
         tryAutoPlay(video);
       }
     });
