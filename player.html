@@ -69,10 +69,10 @@ video::-webkit-media-controls{display:none!important}
 #loader{position:absolute;inset:0;background:radial-gradient(circle at center,#141B24 0%,#090C10 100%);display:flex;justify-content:center;align-items:center;flex-direction:column;z-index:99;pointer-events:none;padding:8px 0;opacity:1;visibility:visible;transition:opacity .12s ease,visibility .12s ease}
 #loader.hide-now{opacity:0!important;visibility:hidden!important}
 .tuner{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;max-width:380px;padding:6px 16px}
-.loader-ring-wrap{position:relative;width:36px;height:36px;display:flex;align-items:center;justify-content:center}
-.loader-glow{display:none}
-.loader-ring{position:absolute;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.14);border-top-color:#FF7A00;animation:loaderSpin .55s linear infinite}
-.loader-play-core{display:none}
+.loader-ring-wrap{position:relative;width:54px;height:54px;display:flex;align-items:center;justify-content:center}
+.loader-glow{position:absolute;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,rgba(255,122,0,.25),transparent 70%);animation:loaderPulse 1.6s ease-in-out infinite}
+.loader-ring{position:absolute;width:50px;height:50px;border-radius:50%;border:2.5px solid rgba(255,255,255,.10);border-top-color:#FF7A00;border-right-color:rgba(255,122,0,.45);animation:loaderSpin .65s linear infinite}
+.loader-play-core{width:24px;height:24px;border-radius:50%;background:rgba(255,122,0,.16);border:1px solid rgba(255,122,0,.45);display:flex;align-items:center;justify-content:center;color:#FF7A00;font-size:10px;padding-left:2px}
 @keyframes loaderSpin{to{transform:rotate(360deg)}}
 @keyframes loaderPulse{0%,100%{transform:scale(.92);opacity:.55}50%{transform:scale(1.1);opacity:1}}
 .brand-name{font-family:'Outfit','Plus Jakarta Sans',sans-serif;font-size:13.5px;font-weight:900;letter-spacing:1.1px;color:#FFFFFF}.brand-name i{font-style:normal;color:#FF7A00!important}
@@ -93,19 +93,6 @@ video::-webkit-media-controls{display:none!important}
 #controls #settingsBtn svg{width:17px!important;height:17px!important}
 #controls #pipBtn.pip-active{background:rgba(255,122,0,.16)!important;border-color:#FF7A00!important;color:#FF7A00!important}
 #controls #pipBtn.pip-active .ctrl-ico{stroke:#FF7A00!important}
-#lockBtn{position:absolute;top:12px;left:12px;z-index:97;width:38px!important;height:38px!important;border-radius:50%;background:rgba(17,22,29,.78)!important;border:1px solid var(--border-strong)!important;color:var(--text-primary)!important;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease,transform .12s ease,border-color .16s ease,background .16s ease;backdrop-filter:blur(6px)}
-#player-wrapper.show-controls #lockBtn{opacity:1;visibility:visible}
-#lockBtn:active{transform:scale(.92)}
-#lockBtn .ctrl-ico{width:17px!important;height:17px!important;fill:none;stroke:var(--text-primary);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#lockBtn.lock-active{opacity:1!important;visibility:visible!important;background:rgba(255,122,0,.22)!important;border-color:#FF7A00!important;color:#FF7A00!important}
-#lockBtn.lock-active .ctrl-ico{stroke:#FF7A00!important}
-#lockOverlay{position:absolute;inset:0;z-index:95;display:none;pointer-events:none}
-#player-wrapper.is-locked #lockOverlay{display:block;pointer-events:auto}
-#player-wrapper.is-locked #controls,
-#player-wrapper.is-locked #qualityMenu{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
-#unlockBadge{position:absolute;top:12px;left:58px;z-index:96;display:none;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;background:rgba(17,22,29,.92);border:1px solid #FF7A00;color:#F3F6FA;font-size:11.5px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.65);cursor:pointer;backdrop-filter:blur(6px)}
-#player-wrapper.is-locked #unlockBadge.show{display:flex}
-#unlockBadge svg{width:14px;height:14px;fill:none;stroke:#FF7A00;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #seek{-webkit-appearance:none;appearance:none;flex:1;height:4.5px;background:rgba(243,246,250,.24);border-radius:5px;outline:none;min-width:0}
 #seek::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:#FF7A00}
 
@@ -235,7 +222,7 @@ video::-webkit-media-controls{display:none!important}
 </head>
 <body>
 <div class="topbar"><div class="brand" onclick="goHome()"><div class="brand-text"><div class="pg">RS <i>LIVE</i> GO</div><div class="tag">LIVE TV • BANGLADESH</div></div></div><div class="divider"></div><div class="ch-info"><div id="chName">Rs Live Go</div><div id="chSub">● <b>Now Playing</b> • HD Live</div></div><div class="drm-badge" id="drmBadge">🔒 DRM</div><div class="live-pill"><i></i> LIVE</div></div>
-<div class="main-layout"><div class="player-col"><div id="player-wrapper"><div id="loader"><div class="tuner"><div class="loader-ring-wrap"><div class="loader-glow"></div><div class="loader-ring"></div><div class="loader-play-core">▶</div></div><div class="brand-name"><b>RS</b> <i>LIVE</i> <b>GO</b></div><div class="dots"><span></span><span></span><span></span></div><div class="status-line" id="status-line">INSTANT PLAY</div></div></div><div id="player"></div><div id="watermark">Rs Live Go</div><div id="qualityMenu"><div class="q-head">VIDEO QUALITY</div><div id="qList"></div></div><div id="controls"><button id="muteBtn" title="Mute / Unmute"><svg class="ctrl-ico" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line id="muteLine1" x1="23" y1="9" x2="17" y2="15" style="display:none"/><line id="muteLine2" x1="17" y1="9" x2="23" y2="15" style="display:none"/><path id="muteWave" d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button><button id="playBtn" title="Play / Pause">▶</button><input type="range" id="seek" value="0" min="0" max="100"><button id="pipBtn" title="Picture-in-Picture"><svg class="ctrl-ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="11" y="11" width="9" height="7" rx="1"/></svg></button><button id="settingsBtn" title="Quality"><svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><rect x="2" y="16" width="3.5" height="6" rx="1"/><rect x="7" y="12" width="3.5" height="10" rx="1"/><rect x="12" y="8" width="3.5" height="14" rx="1"/><rect x="17" y="4" width="3.5" height="18" rx="1"/></svg></button><button id="fsBtn" title="Fullscreen">⛶</button></div><button id="lockBtn" type="button" title="Lock Screen"><svg class="ctrl-ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></button><div id="lockOverlay"></div><button id="unlockBadge" type="button" title="Unlock Screen"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg><span>Tap to Unlock</span></button></div></div><div class="suggest" id="suggestBox"><div class="suggest-head"><h3><span class="suggest-ico">🔴</span><span id="suggestTitle">More Sports</span></h3><a id="viewAllLink" href="index.html#home"><span class="arrow-ico"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>View All</a></div><div class="suggest-grid" id="suggestGrid"><div class="sug-skel"></div><div class="sug-skel"></div><div class="sug-skel"></div><div class="sug-skel"></div><div class="sug-skel"></div></div></div></div>
+<div class="main-layout"><div class="player-col"><div id="player-wrapper"><div id="loader"><div class="tuner"><div class="loader-ring-wrap"><div class="loader-glow"></div><div class="loader-ring"></div><div class="loader-play-core">▶</div></div><div class="brand-name"><b>RS</b> <i>LIVE</i> <b>GO</b></div><div class="dots"><span></span><span></span><span></span></div><div class="status-line" id="status-line">INSTANT PLAY</div></div></div><div id="player"></div><div id="watermark">Rs Live Go</div><div id="qualityMenu"><div class="q-head">VIDEO QUALITY</div><div id="qList"></div></div><div id="controls"><button id="muteBtn" title="Mute / Unmute"><svg class="ctrl-ico" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line id="muteLine1" x1="23" y1="9" x2="17" y2="15" style="display:none"/><line id="muteLine2" x1="17" y1="9" x2="23" y2="15" style="display:none"/><path id="muteWave" d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button><button id="playBtn" title="Play / Pause">▶</button><input type="range" id="seek" value="0" min="0" max="100"><button id="pipBtn" title="Picture-in-Picture"><svg class="ctrl-ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="11" y="11" width="9" height="7" rx="1"/></svg></button><button id="settingsBtn" title="Quality"><svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><rect x="2" y="16" width="3.5" height="6" rx="1"/><rect x="7" y="12" width="3.5" height="10" rx="1"/><rect x="12" y="8" width="3.5" height="14" rx="1"/><rect x="17" y="4" width="3.5" height="18" rx="1"/></svg></button><button id="fsBtn" title="Fullscreen">⛶</button></div></div></div><div class="suggest" id="suggestBox"><div class="suggest-head"><h3><span class="suggest-ico">🔴</span><span id="suggestTitle">More Sports</span></h3><a id="viewAllLink" href="index.html#home"><span class="arrow-ico"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>View All</a></div><div class="suggest-grid" id="suggestGrid"><div class="sug-skel"></div><div class="sug-skel"></div><div class="sug-skel"></div><div class="sug-skel"></div><div class="sug-skel"></div></div></div></div>
 <div class="ad-wrap"><div class="ad-label">ADVERTISEMENT</div><div class="ad-box"><div id="adMount"></div></div></div>
 <div class="ad-note">You are watching <b id="chName2">Rs Live Go</b> • Report issue on Telegram</div>
 <script>
@@ -546,7 +533,6 @@ async function togglePip(){
 
 let lastTap=0;let singleTapTimer=null;let ignoreNextClick=false;
 function handleTap(e){
-  if(screenLocked)return;
   if(e.target.closest('button')||e.target.closest('input')||e.target.closest('#qualityMenu'))return;
   e.preventDefault();
   var now=Date.now();
@@ -587,68 +573,7 @@ if(IS_TOUCH){
     toggleFullscreen();
   });
 }
-let screenLocked = false;
-let unlockHintTimer = null;
-const lockBtnEl = document.getElementById('lockBtn');
-const lockOverlayEl = document.getElementById('lockOverlay');
-const unlockBadgeEl = document.getElementById('unlockBadge');
-
-function setScreenLocked(locked){
-  screenLocked = !!locked;
-  wrapper.classList.toggle('is-locked', screenLocked);
-  if(lockBtnEl){
-    lockBtnEl.classList.toggle('lock-active', screenLocked);
-    lockBtnEl.title = screenLocked ? 'Unlock Screen' : 'Lock Screen';
-  }
-  var qm = document.getElementById('qualityMenu');
-  if(qm) qm.classList.remove('show');
-  if(screenLocked){
-    hideControlsNow();
-    if(unlockBadgeEl) unlockBadgeEl.classList.add('show');
-    clearTimeout(unlockHintTimer);
-    unlockHintTimer = setTimeout(function(){
-      if(unlockBadgeEl && screenLocked) unlockBadgeEl.classList.remove('show');
-    }, 2600);
-  }else{
-    clearTimeout(unlockHintTimer);
-    if(unlockBadgeEl) unlockBadgeEl.classList.remove('show');
-    showControls();
-  }
-}
-
-if(lockBtnEl){
-  lockBtnEl.addEventListener('click', function(e){
-    e.stopPropagation();
-    setScreenLocked(true);
-  });
-}
-if(lockOverlayEl){
-  lockOverlayEl.addEventListener('click', function(e){
-    e.stopPropagation();
-    if(!unlockBadgeEl) return;
-    unlockBadgeEl.classList.add('show');
-    clearTimeout(unlockHintTimer);
-    unlockHintTimer = setTimeout(function(){
-      if(screenLocked) unlockBadgeEl.classList.remove('show');
-    }, 2600);
-  });
-  lockOverlayEl.addEventListener('touchend', function(e){
-    e.stopPropagation();
-    if(!unlockBadgeEl) return;
-    unlockBadgeEl.classList.add('show');
-    clearTimeout(unlockHintTimer);
-    unlockHintTimer = setTimeout(function(){
-      if(screenLocked) unlockBadgeEl.classList.remove('show');
-    }, 2600);
-  }, {passive:true});
-}
-if(unlockBadgeEl){
-  unlockBadgeEl.addEventListener('click', function(e){
-    e.stopPropagation();
-    setScreenLocked(false);
-  });
-}
-wrapper.addEventListener('mousemove',function(){if(!screenLocked) showControls();});
+wrapper.addEventListener('mousemove',showControls);
 function makeProxyUrl(original,idx=0){if(!original)return original;if(PROXIES.some(p=>original.startsWith(p)))return original;return PROXIES[idx]+encodeURIComponent(original);}
 
 /* ===== 144p to 1080p Quality System ===== */
@@ -1318,9 +1243,9 @@ async function startPlayer(){
         window._shaka=player;
         player.configure({
           streaming:{
-            bufferingGoal:2.5,
-            rebufferingGoal:0.6,
-            bufferBehind:10,
+            bufferingGoal:5,
+            rebufferingGoal:1.2,
+            bufferBehind:20,
             jumpLargeGaps:false,
             lowLatencyMode:false,
             ignoreTextStreamFailures:true,
@@ -1400,11 +1325,11 @@ async function startPlayer(){
       startFragPrefetch:true,
       testBandwidth:false,
       abrEwmaDefaultEstimate:2500000,
-      maxBufferLength:6,
-      maxMaxBufferLength:12,
-      maxBufferSize:10*1000*1000,
-      liveSyncDurationCount:2,
-      liveMaxLatencyDurationCount:4,
+      maxBufferLength:12,
+      maxMaxBufferLength:24,
+      maxBufferSize:20*1000*1000,
+      liveSyncDurationCount:3,
+      liveMaxLatencyDurationCount:6,
       startLevel:(selectedQuality!==-1 && selectedQuality<=360)?0:-1,
       backBufferLength:20,
       manifestLoadingTimeOut:10000,
@@ -1526,7 +1451,7 @@ startPlayer();
   if(isTV) document.documentElement.classList.add('is-smart-tv');
 
   function setFocusableAttrs(){
-    var selectors = ['.brand', '#viewAllLink', '#controls button', '#unlockBadge', '.srv-card', '.sug-card', '#qualityMenu button', '.retry-btn'];
+    var selectors = ['.brand', '#viewAllLink', '#controls button', '.srv-card', '.sug-card', '#qualityMenu button', '.retry-btn'];
     selectors.forEach(function(sel){
       document.querySelectorAll(sel).forEach(function(el){
         if(!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
@@ -1601,13 +1526,6 @@ startPlayer();
     var v = getVideoEl();
     var qMenu = document.getElementById('qualityMenu');
 
-    if(screenLocked){
-      if(key === 'Enter' || code === 13 || code === 23 || key === 'Escape' || code === 27){
-        e.preventDefault();
-        setScreenLocked(false);
-      }
-      return;
-    }
     if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter',' '].indexOf(key) !== -1 || [37,38,39,40,13,23].indexOf(code) !== -1){
       showControls();
     }
