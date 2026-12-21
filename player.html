@@ -1157,6 +1157,7 @@ function applyServerItem(item,idx,isManual){
   if(isManual) manualServerLocked=true;
   clearAutoFailover();
   playbackStartedForCurrent=false;
+  playbackUiSyncedForCurrent=false;
   currentServerIdx=idx;
   streamSource=item.url;
   DRM_TYPE=String(item.drm||DRM_TYPE||'').toLowerCase();
@@ -1385,16 +1386,20 @@ function updatePlayUI(v){
   if(!playBtn) return;
   playBtn.textContent=(v && !v.paused)?'❚❚':'▶';
 }
+var playbackUiSyncedForCurrent=false;
 function markPlaybackActive(v){
   playbackStartedForCurrent=true;
   clearAutoFailover();
   hideLoader();
   ensureSuggestVisible();
-  var grid=document.getElementById('suggestGrid');
-  if(matchServerList && matchServerList.length > 0){
-    renderMatchServersInSuggest(grid);
-  }else if(grid && grid.children.length<=5){
-    loadSuggestions();
+  if(!playbackUiSyncedForCurrent){
+    playbackUiSyncedForCurrent=true;
+    var grid=document.getElementById('suggestGrid');
+    if(matchServerList && matchServerList.length > 0){
+      renderMatchServersInSuggest(grid);
+    }else if(grid && grid.children.length<=5){
+      loadSuggestions();
+    }
   }
   updatePlayUI(v);
   updateMuteUI(v);
@@ -1428,7 +1433,13 @@ function bindVideoEvents(v){
     hideLoader();
     ensureSuggestVisible();
   });
-  v.addEventListener('playing',function(){enableSound(v);markPlaybackActive(v);});
+  var autoMutedByPolicy=false;
+  v._setAutoMuted=function(val){autoMutedByPolicy=!!val;};
+  v._isAutoMuted=function(){return autoMutedByPolicy;};
+  v.addEventListener('playing',function(){
+    if(!autoMutedByPolicy) enableSound(v);
+    markPlaybackActive(v);
+  });
   v.addEventListener('timeupdate',function(){
     if(v.currentTime>0.05) markPlaybackActive(v);
     var seek=document.getElementById('seek');
@@ -1446,6 +1457,7 @@ function bindVideoEvents(v){
     }
   });
   v.addEventListener('waiting',function(){
+    if(v.readyState>=3) return;
     if(!playbackStartedForCurrent && statusEl && countdownSec<=0) statusEl.textContent='FAST BUFFER';
     if(!playbackStartedForCurrent) showLoader();
   });
@@ -1472,12 +1484,13 @@ function tryAutoPlay(v){
       enableSound(v);
       markPlaybackActive(v);
     }).catch(function(){
+      if(typeof v._setAutoMuted==='function') v._setAutoMuted(true);
       v.muted=true;
       updateMuteUI(v);
       v.play().then(function(){
-        hideLoader();
-        updatePlayUI(v);
+        markPlaybackActive(v);
         var unlockSound=function(){
+          if(typeof v._setAutoMuted==='function') v._setAutoMuted(false);
           enableSound(v);
           if(v.paused) v.play().catch(function(){});
           document.removeEventListener('touchstart',unlockSound);
@@ -1540,9 +1553,9 @@ async function startPlayer(){
         window._shaka=player;
         player.configure({
           streaming:{
-            bufferingGoal:12,
-            rebufferingGoal:4,
-            bufferBehind:30,
+            bufferingGoal:8,
+            rebufferingGoal:3,
+            bufferBehind:24,
             jumpLargeGaps:true,
             lowLatencyMode:false,
             inaccurateManifestParsing:true
@@ -1617,9 +1630,9 @@ async function startPlayer(){
       abrBandWidthDownFactor:0.9,
       capLevelToPlayerSize:false,
       maxBufferHole:0.5,
-      maxBufferLength:16,
-      maxMaxBufferLength:30,
-      maxBufferSize:24*1000*1000,
+      maxBufferLength:10,
+      maxMaxBufferLength:20,
+      maxBufferSize:20*1000*1000,
       liveSyncDurationCount:3,
       liveMaxLatencyDurationCount:7,
       startLevel:0,
@@ -1702,6 +1715,7 @@ playBtn.addEventListener('click',function(e){
 muteBtnEl.addEventListener('click',function(e){
   e.stopPropagation();
   var v=getVideoEl();if(!v)return;
+  if(typeof v._setAutoMuted==='function') v._setAutoMuted(false);
   v.muted=!v.muted;
   if(!v.muted) v.volume=1.0;
   updateMuteUI(v);
