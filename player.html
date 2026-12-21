@@ -1094,7 +1094,14 @@ function getSavedSportsMatch(){
     var obj=JSON.parse(raw);
     if(!obj || typeof obj!=='object') return null;
     if(obj.savedAt && (Date.now()-obj.savedAt)>21600000) return null;
-    var isSportsCtx=(srcParam.toLowerCase()==='live sports') || (currentName && obj.name && currentName.toLowerCase().trim()===String(obj.name).toLowerCase().trim());
+    var sp=srcParam.toLowerCase().trim();
+    var hasMatchingStream=false;
+    if(streamSource && Array.isArray(obj.streams)){
+      hasMatchingStream=obj.streams.some(function(s){
+        return s && String(s.stream_url||s.url||s.src||'').trim()===streamSource;
+      });
+    }
+    var isSportsCtx=(sp==='live sports' || sp==='sports' || sp==='live') || hasMatchingStream || (currentName && obj.name && currentName.toLowerCase().trim()===String(obj.name).toLowerCase().trim());
     return isSportsCtx ? obj : null;
   }catch(e){return null;}
 }
@@ -1555,6 +1562,21 @@ async function startPlayer(){
             Object.keys(DRM_HEADERS).forEach(function(k){request.headers[k]=DRM_HEADERS[k];});
           });
         }
+        player.configure({
+          streaming:{
+            retryParameters:{ timeout:12000, maxAttempts:2, baseDelay:500, backoffFactor:1.5, fuzzFactor:0.2 }
+          }
+        });
+        player.addEventListener('error',function(ev){
+          var detail=ev && ev.detail ? ev.detail : {};
+          if(detail.severity===shaka.util.Error.Severity.CRITICAL){
+            if(matchServerList.length && currentServerIdx<matchServerList.length-1 && !manualServerLocked){
+              triggerNextServerAuto();
+            }else{
+              showErrorState('DRM/DASH stream blocked or expired (code '+(detail.code||'ERR')+')');
+            }
+          }
+        });
         player.addEventListener('trackschanged',function(){
           var tracks=player.getVariantTracks();
           var hs=[...new Set(tracks.map(function(t){return t.height;}).filter(Boolean))].sort(function(a,b){return b-a;});
@@ -1571,6 +1593,8 @@ async function startPlayer(){
         triggerNextServerAuto();
         return;
       }
+      showErrorState('DASH/ClearKey load failed (CORS / Token / DRM)');
+      return;
     }
   }
 
