@@ -947,7 +947,7 @@ async function loadSuggestions(){
       if(subEl && matchServerList[currentServerIdx]){
         subEl.innerHTML='● <b>Now Playing</b> • '+matchServerList[currentServerIdx].serverLabel;
       }
-      scheduleAutoNextServer();
+      /* scheduleAutoNextServer(); disabled for manual server stability */
     }
     renderMatchServersInSuggest(grid);
     return;
@@ -1207,6 +1207,7 @@ async function startPlayer(){
   }
 
   var playUrl=isToffee ? makeProxyUrl(streamSource,0) : streamSource;
+  try{console.log('[RS Player]', isToffee ? 'PROXY' : 'DIRECT', {name:currentName, src:srcParam, playUrl:playUrl});}catch(e){}
   var preferNativeHls=IS_IOS || (!window.Hls || !Hls.isSupported());
   if(!preferNativeHls && !/\.mp4(\?|$)/i.test(streamSource)){
     var proxyIdx=isToffee?0:-1;
