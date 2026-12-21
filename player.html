@@ -982,74 +982,64 @@ function setQuality(val){
 function applyQualityToPlayer(){
   if(window._hls){
     try{
+      var levels=window._hls.levels||[];
       if(selectedQuality===-1){
-        if(initialLowStartActive){
-          var levels0=window._hls.levels||[];
-          var minIdx=0;
-          if(levels0.length){
-            var sorted0=levels0.map((l,i)=>({i:i,h:l.height||99999,b:l.bitrate||99999999})).sort((a,b)=>(a.h-b.h)||(a.b-b.b));
-            minIdx=sorted0[0].i;
-          }
-          window._hls.autoLevelCapping=minIdx;
-          window._hls.currentLevel=minIdx;
+        if(initialLowStartActive && levels.length>1){
+          var sorted0=levels.map((l,i)=>({i:i,h:l.height||99999,b:l.bitrate||99999999})).sort((a,b)=>(a.h-b.h)||(a.b-b.b));
+          var lowIdx=sorted0[0].i;
+          var capIdx=sorted0[Math.min(1,sorted0.length-1)].i;
+          window._hls.autoLevelCapping=capIdx;
+          window._hls.nextLevel=lowIdx;
           scheduleAdaptiveUpgrade();
         }else{
           var maxH=getNetworkTierMaxHeight();
-          var levelsA=window._hls.levels||[];
           var capA=-1;
-          if(levelsA.length){
-            var mA=levelsA.map((l,i)=>({i:i,h:l.height||0})).filter(x=>x.h>0 && x.h<=maxH).sort((a,b)=>b.h-a.h);
+          if(levels.length){
+            var mA=levels.map((l,i)=>({i:i,h:l.height||0})).filter(x=>x.h>0 && x.h<=maxH).sort((a,b)=>b.h-a.h);
             if(mA.length) capA=mA[0].i;
           }
           window._hls.autoLevelCapping=capA;
-          window._hls.currentLevel=-1;
+          window._hls.nextLevel=-1;
         }
-      }else{
-        var levels=window._hls.levels||[];
-        if(levels.length){
-          var sorted=levels.map((l,i)=>({idx:i,h:l.height||0,b:l.bitrate||0})).sort((a,b)=>(a.h-b.h)||(a.b-b.b));
-          var chosen=sorted[0];
-          if(selectedQuality<=144){
-            chosen=sorted[0];
-          }else{
-            var under=sorted.filter(x=>x.h>0 && x.h<=selectedQuality);
-            if(under.length) chosen=under[under.length-1];
-            else{
-              var best=99999;
-              sorted.forEach(x=>{var d=Math.abs(x.h-selectedQuality);if(d<best){best=d;chosen=x;}});
-            }
+      }else if(levels.length){
+        var sorted=levels.map((l,i)=>({idx:i,h:l.height||0,b:l.bitrate||0})).sort((a,b)=>(a.h-b.h)||(a.b-b.b));
+        var chosen=sorted[0];
+        if(selectedQuality>144){
+          var under=sorted.filter(x=>x.h>0 && x.h<=selectedQuality);
+          if(under.length) chosen=under[under.length-1];
+          else{
+            var best=99999;
+            sorted.forEach(x=>{var d=Math.abs(x.h-selectedQuality);if(d<best){best=d;chosen=x;}});
           }
-          if(chosen && chosen.idx>=0){
-            window._hls.autoLevelCapping=chosen.idx;
-            window._hls.currentLevel=chosen.idx;
-          }
+        }
+        if(chosen && chosen.idx>=0){
+          window._hls.autoLevelCapping=chosen.idx;
+          window._hls.nextLevel=chosen.idx;
         }
       }
     }catch(e){}
   }
   if(window._shaka){
     try{
+      var tracks=(window._shaka.getVariantTracks()||[]).slice().sort((a,b)=>((a.height||0)-(b.height||0))||((a.bandwidth||0)-(b.bandwidth||0)));
       if(selectedQuality===-1){
-        if(initialLowStartActive){
-          var tracks0=(window._shaka.getVariantTracks()||[]).slice().sort((a,b)=>((a.height||99999)-(b.height||99999))||((a.bandwidth||99999999)-(b.bandwidth||99999999)));
-          window._shaka.configure({abr:{enabled:false}});
-          if(tracks0.length) window._shaka.selectVariantTrack(tracks0[0],true);
+        if(initialLowStartActive && tracks.length>1){
+          var lowT=tracks[0];
+          window._shaka.configure({abr:{enabled:true,restrictions:{maxHeight:Math.max(lowT.height||360,360)}}});
+          window._shaka.selectVariantTrack(lowT,false);
           scheduleAdaptiveUpgrade();
         }else{
           window._shaka.configure({abr:{enabled:true,restrictions:{maxHeight:getNetworkTierMaxHeight()}}});
         }
-      }else{
-        var tracks=(window._shaka.getVariantTracks()||[]).slice().sort((a,b)=>((a.height||0)-(b.height||0))||((a.bandwidth||0)-(b.bandwidth||0)));
-        if(tracks.length){
-          var match=tracks[0];
-          if(selectedQuality>144){
-            var underT=tracks.filter(t=>(t.height||0)>0 && t.height<=selectedQuality);
-            if(underT.length) match=underT[underT.length-1];
-            else match=tracks.reduce((prev,curr)=>Math.abs((curr.height||0)-selectedQuality)<Math.abs((prev.height||0)-selectedQuality)?curr:prev);
-          }
-          window._shaka.configure({abr:{enabled:false}});
-          window._shaka.selectVariantTrack(match,true);
+      }else if(tracks.length){
+        var match=tracks[0];
+        if(selectedQuality>144){
+          var underT=tracks.filter(t=>(t.height||0)>0 && t.height<=selectedQuality);
+          if(underT.length) match=underT[underT.length-1];
+          else match=tracks.reduce((prev,curr)=>Math.abs((curr.height||0)-selectedQuality)<Math.abs((prev.height||0)-selectedQuality)?curr:prev);
         }
+        window._shaka.configure({abr:{enabled:false}});
+        window._shaka.selectVariantTrack(match,false);
       }
     }catch(e){}
   }
@@ -1534,10 +1524,10 @@ async function startPlayer(){
         window._shaka=player;
         player.configure({
           streaming:{
-            bufferingGoal:2,
-            rebufferingGoal:1,
+            bufferingGoal:12,
+            rebufferingGoal:4,
             jumpLargeGaps:true,
-            lowLatencyMode:true
+            lowLatencyMode:false
           },
           abr:{
             enabled:selectedQuality===-1,
@@ -1588,19 +1578,19 @@ async function startPlayer(){
     var proxyIdx=isToffee?0:-1;
     var hls=new Hls({
       enableWorker:true,
-      lowLatencyMode:true,
+      lowLatencyMode:false,
       startFragPrefetch:true,
-      testBandwidth:false,
-      abrEwmaDefaultEstimate:2500000,
-      maxBufferLength:6,
-      maxMaxBufferLength:12,
-      maxBufferSize:12*1000*1000,
-      liveSyncDurationCount:2,
-      liveMaxLatencyDurationCount:4,
-      startLevel:0,
-      backBufferLength:15,
-      manifestLoadingTimeOut:7000,
-      fragLoadingTimeOut:9000
+      testBandwidth:true,
+      abrEwmaDefaultEstimate:1200000,
+      maxBufferLength:24,
+      maxMaxBufferLength:45,
+      maxBufferSize:30*1000*1000,
+      liveSyncDurationCount:3,
+      liveMaxLatencyDurationCount:6,
+      startLevel:-1,
+      backBufferLength:20,
+      manifestLoadingTimeOut:10000,
+      fragLoadingTimeOut:12000
     });
     window._hls=hls;
     hls.loadSource(playUrl);
