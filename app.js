@@ -2306,19 +2306,27 @@ async function loadAll(){
   if(window._rsliveLoadAllPromise) return window._rsliveLoadAllPromise;
   window._rsliveLoadAllPromise=(async()=>{
     isPlaylistLoading=true; renderGrid();
-    setTimeout(()=>{ if(isPlaylistLoading){ isPlaylistLoading=false; renderGrid(); } }, 8000);
+    const safetyTimer=setTimeout(()=>{ if(isPlaylistLoading){ isPlaylistLoading=false; renderGrid(); } }, 6500);
     try{
       await loadCloudConfig();
       applyCloudUI();
       loadMatches().catch(()=>{});
       const base=await getPlaylistsFromSW();
       const custom=getCustomPl();
+      const customUrls = new Set(custom.map(x => normName(x.url)));
       const combined=[...base,...custom];
       const seen=new Set();
       CFG.playlists=combined.filter(p=>{const u=String(p?.url||'').trim();if(!u||seen.has(u)) return false; seen.add(u); return true;});
       try{localStorage.setItem('rslive_config',JSON.stringify(CFG))}catch(e){}
-      if(!CFG.playlists.length){ isPlaylistLoading=false; renderGrid(); return; }
-      const customUrls = new Set(custom.map(x => normName(x.url)));
+      if(!CFG.playlists.length){ clearTimeout(safetyTimer); isPlaylistLoading=false; renderGrid(); return; }
+      let remaining = CFG.playlists.length;
+      const doneOne = () => {
+        remaining--;
+        if(remaining <= 0){ clearTimeout(safetyTimer); isPlaylistLoading=false; }
+        _catCache=null;
+        renderGrid();
+        renderMatches(false);
+      };
       CFG.playlists.forEach(p=>{
         const isCustomPl = customUrls.has(normName(p.url));
         loadOne(p).then(list=>{
@@ -2331,6 +2339,7 @@ async function loadAll(){
             window._customPlaylistChannels = window._customPlaylistChannels || {};
             const key = normName(p.url || p.name);
             window._customPlaylistChannels[key] = scoped;
+            if(p.name) window._customPlaylistChannels[normName(p.name)] = scoped;
           }else{
             for(const ch of scoped){
               const ex=all.find(y=>y.url===ch.url);
@@ -2338,12 +2347,11 @@ async function loadAll(){
               else{ if(isGenericGroup(ex.group)&&!isGenericGroup(ch.group)) ex.group=ch.group; if(!ex.logo&&ch.logo) ex.logo=ch.logo; }
             }
           }
-          _catCache=null;
-          isPlaylistLoading=false;
-          renderGrid(); renderMatches(false);
-        }).catch(()=>{ isPlaylistLoading=false; renderGrid(); });
+          doneOne();
+        }).catch(()=>{ doneOne(); });
       });
-    }catch(e){ isPlaylistLoading=false; renderGrid(); }
+    }catch(e){ clearTimeout(safetyTimer); isPlaylistLoading=false; renderGrid(); }
+    finally{ window._rsliveLoadAllPromise = null; }
   })();
   return window._rsliveLoadAllPromise;
 }
@@ -2839,7 +2847,7 @@ function initApp(){
       try{ sessionStorage.removeItem('rslive_autofullscreen'); }catch(e){}
       location.href='player.html?'+p.toString();
     };
-    const cancelPlBtn=document.getElementById('cancelPlBtn');if(cancelPlBtn)cancelPlBtn.onclick=()=>
+    const cancelPlBtn=document.getElementById('cancelPlBtn');if(cancelPlBtn)cancelPlBtn.onclick=()=>openPlaylistsPopup(false);
     const addPlBtn=document.getElementById('addPlBtn');if(addPlBtn)addPlBtn.onclick=()=>{const n=document.getElementById('newPlName').value.trim();const u=document.getElementById('newPlUrl').value.trim();if(!u)return showToast('Paste M3U URL');let cp=getCustomPl();cp.push({name:n||'My Playlist',url:u});saveCustomPl(cp);document.getElementById('newPlName').value='';document.getElementById('newPlUrl').value='';showToast('Playlist Added');renderMyPlList();window._rsliveLoadAllPromise=null;loadAll();};
     const checkUpdate=document.getElementById('checkUpdateRow');if(checkUpdate)checkUpdate.onclick=()=>{showToast('Syncing latest config...');_cloudLoaded=false;window._rsliveLoadAllPromise=null;loadAll().then(()=>showToast('Updated ✅'));};
     const teleRow=document.getElementById('teleRow');if(teleRow)teleRow.onclick=()=>window.open(CFG.telegram||'https://t.me/RsLiveGo','_blank');
