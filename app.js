@@ -1672,7 +1672,7 @@ async function loadMatches(force=false){
 let currentSportFilter = 'all';
 let currentTimeFilter = 'all';
 
-const ALL_SPORT_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+const ALL_SPORT_SVG = '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>';
 function getSportCircleGlyph(key, ico){
   const map = {
     all: ALL_SPORT_SVG,
