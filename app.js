@@ -1004,6 +1004,47 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 }
 .plm-btn-save svg{width:15px;height:15px;fill:currentColor}
 
+
+#plmFabMenu{
+  display:none;
+  position:fixed;
+  right:20px;
+  bottom:94px;
+  background:#161C24;
+  border:1px solid #2A3342;
+  border-radius:16px;
+  padding:6px;
+  flex-direction:column;
+  gap:2px;
+  min-width:170px;
+  box-shadow:0 14px 34px rgba(0,0,0,.65);
+  z-index:20;
+}
+#plmFabMenu.open{display:flex}
+.plm-fab-opt{
+  background:transparent;
+  border:0;
+  color:#F3F6FA;
+  font-size:14px;
+  font-weight:700;
+  text-align:left;
+  padding:12px 16px;
+  border-radius:12px;
+  cursor:pointer;
+}
+.plm-fab-opt:hover,.plm-fab-opt:active{background:rgba(255,122,0,.16);color:#FF7A00}
+.plm-file-row{
+  display:flex;align-items:center;gap:10px;
+  background:#0B0E14;border:1.5px dashed #3C3D42;border-radius:10px;
+  padding:10px 12px;color:#CBD5E1;font-size:13px;font-weight:600;
+}
+.plm-file-btn{
+  background:rgba(255,122,0,.16);border:1px solid rgba(255,122,0,.45);
+  color:#FF7A00;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer;
+}
+.plm-card{cursor:pointer}
+.plm-card:hover{border-color:rgba(255,122,0,.45)}
+
 /* PREMIUM TOAST NOTIFICATION */
 #toast{
   position:fixed;
@@ -1121,6 +1162,10 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
     <h2>Playlists</h2>
   </div>
   <div class="plm-body" id="plmList"></div>
+  <div id="plmFabMenu" role="menu">
+    <button type="button" class="plm-fab-opt" id="plmOptAddUrl">Add URL</button>
+    <button type="button" class="plm-fab-opt" id="plmOptChooseFile">Choose File</button>
+  </div>
   <button class="plm-fab" id="plmAddFab" aria-label="Add Playlist">
     <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
   </button>
@@ -1130,7 +1175,12 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
   <div class="plm-modal">
     <h3 id="plmModalTitle">Add New Playlist</h3>
     <div class="ns-card"><label for="plmNameInput">Playlist Name</label><input id="plmNameInput" placeholder="Playlist Name" autocomplete="off"></div>
-    <div class="ns-card"><label for="plmUrlInput">M3U URL</label><input id="plmUrlInput" placeholder="https://.../playlist.m3u" autocomplete="off"></div>
+    <div id="plmUrlWrap" class="ns-card"><label for="plmUrlInput">M3U URL</label><input id="plmUrlInput" placeholder="https://.../playlist.m3u" autocomplete="off"></div>
+    <div id="plmFileWrap" class="plm-file-row" style="display:none">
+      <button type="button" class="plm-file-btn" id="plmPickFileBtn">Choose File</button>
+      <span id="plmFileName" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No file selected (.m3u / .m3u8)</span>
+      <input type="file" id="plmFileInput" accept=".m3u,.m3u8,.txt,application/x-mpegurl,audio/x-mpegurl,text/plain" style="display:none">
+    </div>
     <div class="plm-modal-foot">
       <button type="button" class="plm-btn-cancel" id="plmModalCancel">Cancel</button>
       <button type="button" class="plm-btn-save" id="plmModalSave"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span id="plmModalSaveTxt">Save Playlist</span></button>
@@ -1146,6 +1196,7 @@ const ABOUT_LOGO_URL='https://i.postimg.cc/8zt8qftS/rslivego.png';
 const APP_DOWNLOAD_URL='https://filetourl.org/f/evvoxkC6';
 const SITE_URL='https://rslivego.pages.dev';
 const DEFAULT={
+  /* Orange accent enforced */
   siteName:'RS LIVE GO',
   tagline:'LIVE TV • BANGLADESH',
   telegram:'https://t.me/RsLiveGo',
@@ -2189,9 +2240,35 @@ async function getPlaylistsFromSW(){
   }catch(e){}
   return remote;
 }
+function encodeM3UDataUrl(text){
+  const bytes = new TextEncoder().encode(String(text || ''));
+  let bin = '';
+  for(let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+  return 'data:text/plain;charset=utf-8;base64,' + btoa(bin);
+}
+function decodeM3UDataUrl(url){
+  const m = String(url||'').match(/^data:[^,]*;base64,(.+)$/i);
+  if(!m) return '';
+  const bin = atob(m[1]);
+  const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
 async function loadOne(p){
   if(!p||typeof p.url!=='string'||!p.url.trim())return[];
   const playlistUrl=p.url.trim();
+  if(/^data:/i.test(playlistUrl)){
+    try{
+      const rawText = decodeM3UDataUrl(playlistUrl);
+      const parsed = parse(rawText);
+      if(parsed && parsed.length){
+        window._customPlaylistChannels = window._customPlaylistChannels || {};
+        const key = normName(playlistUrl || p.name);
+        window._customPlaylistChannels[key] = parsed.map(ch=>({...ch, source: p.name || 'My Playlist'}));
+      }
+      return parsed;
+    }catch(e){ return []; }
+  }
   const tf=async(u)=>{const r=await fetchWithTimeout(u,9000);const body=await r.text();const parsed=parse(body);if(!parsed.length)throw new Error('Empty');return parsed};
   const proxies=[
     (CFG.proxyUrl||PROXY_BASE_FALLBACK)+encodeURIComponent(playlistUrl),
@@ -2360,7 +2437,7 @@ function renderGrid(reset=true){
     else if(currentGroupFilter==='__recent__'){list=getRecent().map(r=>({...r,logo:r.logo||all.find(x=>x.url===r.url)?.logo||''}));titleLabel='Recent';}
     else if(currentGroupFilter==='__playlist__'){
       const cpObj=getCustomPl().find(x=>normName(x.name)===normName(selectedPlaylistName));
-      const key=normName((cpObj && cpObj.url) || selectedPlaylistName);
+      const key=window._selectedPlaylistKey || normName((cpObj && cpObj.url) || selectedPlaylistName);
       const map=window._customPlaylistChannels || {};
       list = Array.isArray(map[key]) ? map[key] : [];
       titleLabel=selectedPlaylistName;
@@ -2398,20 +2475,42 @@ function openSettings(){renderMyPlList();applyModes();document.getElementById('a
 function closeSettings(){document.getElementById('settingsOverlay').classList.remove('open');unregisterBackHandler('settings')}
 function renderMyPlList(){try{const box=document.getElementById('myPlList');if(!box)return;const custom=getCustomPl();if(!custom.length){box.innerHTML='<div style="padding:12px;color:#9a9ab5;font-size:13px;text-align:center;line-height:1.6">No custom playlist<br><span style="font-size:12px">Add New Playlist থেকে Add করো</span></div>';return;}box.innerHTML='';custom.forEach((p)=>{const div=document.createElement('div');div.className='pl-item';const b=document.createElement('b');b.textContent=p.name||p.url;const vb=document.createElement('button');vb.className='view';vb.textContent='View';vb.onclick=async()=>{selectedPlaylistName=p.name||'My Playlist';currentGroupFilter='__playlist__';closeSettings();switchTab('home');window._customPlaylistChannels=window._customPlaylistChannels||{};const key=normName(p.url||selectedPlaylistName);isPlaylistLoading=true;renderGrid(true);const list=await loadOne(p);window._customPlaylistChannels[key]=(list||[]).map(ch=>({...ch,source:selectedPlaylistName}));isPlaylistLoading=false;renderGrid(true);};const eb=document.createElement('button');eb.className='edit';eb.textContent='Edit';eb.onclick=()=>{const old=div.querySelector('.edit-box');if(old){old.remove();return;}const eb2=document.createElement('div');eb2.className='edit-box';const nI=document.createElement('input');nI.className='set-input';nI.value=p.name||'';const uI=document.createElement('input');uI.className='set-input';uI.value=p.url||'';const sB=document.createElement('button');sB.className='set-btn';sB.textContent='Save';sB.onclick=()=>{let cp=getCustomPl();cp=cp.filter(x=>x.url!==p.url);cp.push({name:nI.value.trim()||p.name,url:uI.value.trim()||p.url});saveCustomPl(cp);showToast('Saved');renderMyPlList();window._rsliveLoadAllPromise=null;loadAll();};eb2.append(nI,uI,sB);div.appendChild(eb2);};const db=document.createElement('button');db.className='del';db.textContent='Del';db.onclick=()=>{let cp=getCustomPl().filter(x=>x.url!==p.url);saveCustomPl(cp);showToast('Deleted');renderMyPlList();};div.append(b,vb,eb,db);box.appendChild(div);});}catch(e){}}
 let _editingPlaylistIndex = -1;
-function openPlaylistModal(editIdx = -1){
+let _pendingUploadedM3U = '';
+let _pendingUploadedName = '';
+function closePlmFabMenu(){
+  document.getElementById('plmFabMenu')?.classList.remove('open');
+}
+function openPlaylistModal(editIdx = -1, mode = 'url'){
+  closePlmFabMenu();
   _editingPlaylistIndex = editIdx;
+  _pendingUploadedM3U = '';
+  _pendingUploadedName = '';
   const cp = getCustomPl();
   const titleEl = document.getElementById('plmModalTitle');
   const saveTxt = document.getElementById('plmModalSaveTxt');
   const nameInp = document.getElementById('plmNameInput');
   const urlInp = document.getElementById('plmUrlInput');
+  const urlWrap = document.getElementById('plmUrlWrap');
+  const fileWrap = document.getElementById('plmFileWrap');
+  const fileNameEl = document.getElementById('plmFileName');
+  const fileInp = document.getElementById('plmFileInput');
+  if(fileInp) fileInp.value = '';
+  if(fileNameEl) fileNameEl.textContent = 'No file selected (.m3u / .m3u8)';
+  const isFileMode = (mode === 'file');
+  if(urlWrap) urlWrap.style.display = isFileMode ? 'none' : 'flex';
+  if(fileWrap) fileWrap.style.display = isFileMode ? 'flex' : 'none';
   if(editIdx >= 0 && cp[editIdx]){
     if(titleEl) titleEl.textContent = 'Edit Playlist';
     if(saveTxt) saveTxt.textContent = 'Update';
     if(nameInp) nameInp.value = cp[editIdx].name || '';
-    if(urlInp) urlInp.value = cp[editIdx].url || '';
+    if(urlInp) urlInp.value = /^data:/i.test(cp[editIdx].url||'') ? '' : (cp[editIdx].url || '');
+    if(/^data:/i.test(cp[editIdx].url||'')){
+      if(urlWrap) urlWrap.style.display = 'none';
+      if(fileWrap) fileWrap.style.display = 'flex';
+      if(fileNameEl) fileNameEl.textContent = 'Uploaded file saved';
+    }
   }else{
-    if(titleEl) titleEl.textContent = 'Add New Playlist';
+    if(titleEl) titleEl.textContent = isFileMode ? 'Upload Playlist File' : 'Add New Playlist';
     if(saveTxt) saveTxt.textContent = 'Add Playlist';
     if(nameInp) nameInp.value = '';
     if(urlInp) urlInp.value = '';
@@ -2421,6 +2520,8 @@ function openPlaylistModal(editIdx = -1){
 }
 function closePlaylistModal(){
   _editingPlaylistIndex = -1;
+  _pendingUploadedM3U = '';
+  _pendingUploadedName = '';
   document.getElementById('plModalBackdrop')?.classList.remove('open');
 }
 function renderPlaylistsPopup(){
@@ -2464,6 +2565,7 @@ function renderPlaylistsPopup(){
     homeBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>';
     homeBtn.onclick = async () => {
       selectedPlaylistName = p.name || 'My Playlist';
+      window._selectedPlaylistKey = normName(p.url || selectedPlaylistName);
       currentGroupFilter = '__playlist__';
       closePlaylistsPopup();
       closeSettings();
@@ -2508,6 +2610,10 @@ function renderPlaylistsPopup(){
 
     actions.append(homeBtn, editBtn, delBtn);
     card.append(ico, meta, actions);
+    card.addEventListener('click', (e) => {
+      if(e.target.closest('.plm-actions')) return;
+      homeBtn.click();
+    });
     listEl.appendChild(card);
   });
 }
@@ -2594,16 +2700,46 @@ function initApp(){
     const addPlRow=document.getElementById('addPlRow');if(addPlRow)addPlRow.onclick=()=>openPlaylistsPopup(true);
     const myPlRow=document.getElementById('myPlRow');if(myPlRow)myPlRow.onclick=()=>openPlaylistsPopup(false);
     const plmBackBtn=document.getElementById('plmBackBtn');if(plmBackBtn)plmBackBtn.onclick=closePlaylistsPopup;
-    const plmAddFab=document.getElementById('plmAddFab');if(plmAddFab)plmAddFab.onclick=()=>openPlaylistModal(-1);
+    const plmAddFab=document.getElementById('plmAddFab');
+    if(plmAddFab)plmAddFab.onclick=(e)=>{e.stopPropagation();document.getElementById('plmFabMenu')?.classList.toggle('open');};
+    const plmOptAddUrl=document.getElementById('plmOptAddUrl');
+    if(plmOptAddUrl)plmOptAddUrl.onclick=()=>openPlaylistModal(-1,'url');
+    const plmOptChooseFile=document.getElementById('plmOptChooseFile');
+    if(plmOptChooseFile)plmOptChooseFile.onclick=()=>openPlaylistModal(-1,'file');
+    const plmPickFileBtn=document.getElementById('plmPickFileBtn');
+    const plmFileInput=document.getElementById('plmFileInput');
+    if(plmPickFileBtn && plmFileInput)plmPickFileBtn.onclick=()=>plmFileInput.click();
+    if(plmFileInput)plmFileInput.onchange=()=>{
+      const f=plmFileInput.files && plmFileInput.files[0];
+      if(!f) return;
+      const reader=new FileReader();
+      reader.onload=()=>{
+        _pendingUploadedM3U=String(reader.result||'');
+        _pendingUploadedName=f.name.replace(/\.(m3u8?|txt)$/i,'');
+        const fnEl=document.getElementById('plmFileName');
+        if(fnEl) fnEl.textContent=f.name;
+        const nameInp=document.getElementById('plmNameInput');
+        if(nameInp && !nameInp.value.trim()) nameInp.value=_pendingUploadedName;
+      };
+      reader.readAsText(f);
+    };
+    document.getElementById('playlistsOverlay')?.addEventListener('click',(e)=>{
+      if(!e.target.closest('#plmFabMenu') && !e.target.closest('#plmAddFab')) closePlmFabMenu();
+    });
     const plmModalCancel=document.getElementById('plmModalCancel');if(plmModalCancel)plmModalCancel.onclick=closePlaylistModal;
     const plmModalBackdrop=document.getElementById('plModalBackdrop');if(plmModalBackdrop)plmModalBackdrop.onclick=e=>{if(e.target===plmModalBackdrop)closePlaylistModal();};
     const plmModalSave=document.getElementById('plmModalSave');
     if(plmModalSave)plmModalSave.onclick=()=>{
       const n=(document.getElementById('plmNameInput')?.value||'').trim();
-      const u=(document.getElementById('plmUrlInput')?.value||'').trim();
-      if(!u) return showToast('Paste M3U URL');
+      let u=(document.getElementById('plmUrlInput')?.value||'').trim();
       let cp=getCustomPl();
-      const entry={name:n||'My Playlist',url:u};
+      if(_pendingUploadedM3U){
+        u=encodeM3UDataUrl(_pendingUploadedM3U);
+      }else if(!u && _editingPlaylistIndex>=0 && cp[_editingPlaylistIndex] && /^data:/i.test(cp[_editingPlaylistIndex].url||'')){
+        u=cp[_editingPlaylistIndex].url;
+      }
+      if(!u) return showToast('Paste M3U URL or choose a file');
+      const entry={name:n||_pendingUploadedName||'My Playlist',url:u};
       if(_editingPlaylistIndex>=0 && cp[_editingPlaylistIndex]){ cp[_editingPlaylistIndex]=entry; showToast('Playlist Updated'); }
       else{ cp.push(entry); showToast('Playlist Added'); }
       saveCustomPl(cp);
@@ -2611,16 +2747,11 @@ function initApp(){
       renderPlaylistsPopup();
       renderMyPlList();
       loadOne(entry).then(list=>{
-        if(list&&list.length){
-          for(const ch of list){
-            ch.source=entry.name;
-            const ex=all.find(y=>y.url===ch.url);
-            if(!ex) all.push(ch);
-            else ex.source=entry.name;
-          }
-          renderPlaylistsPopup();
-          if(currentGroupFilter==='__playlist__' && normName(selectedPlaylistName)===normName(entry.name)) renderGrid(true);
-        }
+        window._customPlaylistChannels=window._customPlaylistChannels||{};
+        const key=normName(entry.url||entry.name);
+        window._customPlaylistChannels[key]=(list||[]).map(ch=>({...ch,source:entry.name}));
+        renderPlaylistsPopup();
+        if(currentGroupFilter==='__playlist__' && normName(selectedPlaylistName)===normName(entry.name)) renderGrid(true);
       }).catch(()=>{});
     };
     const closeNetworkStream=()=>{
