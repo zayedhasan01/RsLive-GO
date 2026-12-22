@@ -648,12 +648,12 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 }
 
 
-/* PREMIUM NETWORK STREAM OVERLAY (Matching Reference + Orange Theme) */
+/* PREMIUM NETWORK STREAM OVERLAY (Matching Screenshot 1000033661 + Orange Theme) */
 #networkStreamOverlay{
   display:none;
   position:fixed;
   inset:0;
-  background:var(--bg-main,#090C10);
+  background:#090C10;
   z-index:3500;
   flex-direction:column;
   overflow-y:auto;
@@ -662,100 +662,81 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 .ns-head{
   display:flex;
   align-items:center;
-  gap:14px;
+  gap:12px;
   padding:14px 16px;
   position:sticky;
   top:0;
-  background:rgba(9,12,16,.96);
-  border-bottom:1px solid #171D25;
+  background:#11151C;
+  border-bottom:1px solid #1E2530;
   z-index:5;
 }
 .ns-head button{
   width:38px;height:38px;min-width:38px;
-  border-radius:12px;
-  border:1px solid var(--border-subtle,#222A35);
-  background:var(--bg-elev,#11161D);
-  color:#fff;
+  border-radius:10px;
+  border:1px solid #26303E;
+  background:#181E27;
+  color:#E2E8F0;
   display:flex;align-items:center;justify-content:center;
   cursor:pointer;
 }
-.ns-head button svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.ns-head h2{font-size:21px;font-weight:800;color:#fff;letter-spacing:.2px}
+.ns-head button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.ns-head h2{flex:1;font-size:19px;font-weight:800;color:#F3F6FA;letter-spacing:.15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ns-body{
-  padding:16px 16px 104px;
+  padding:18px 16px 104px;
   display:flex;
   flex-direction:column;
-  gap:20px;
+  gap:13px;
   max-width:540px;
   width:100%;
   margin:0 auto;
 }
-.ns-sec-title{
-  font-size:11px;
-  font-weight:800;
-  letter-spacing:1.6px;
-  color:#9AA6B8;
-  text-transform:uppercase;
-  margin-bottom:10px;
-  padding-left:4px;
-}
-.ns-stack{display:flex;flex-direction:column;gap:12px}
 .ns-card{
+  background:#12161D;
+  border:1.5px solid #2B3340;
+  border-radius:12px;
+  padding:13px 16px;
   display:flex;
-  align-items:center;
-  gap:14px;
-  background:#121720;
-  border:1px solid #242E3C;
-  border-radius:26px;
-  padding:12px 18px;
-  min-height:68px;
+  flex-direction:column;
+  justify-content:center;
+  min-height:66px;
 }
 .ns-card:focus-within{
   border-color:var(--accent,#FF7A00);
   box-shadow:0 0 0 2px rgba(255,122,0,.16);
 }
-.ns-ico{
-  width:28px;height:28px;min-width:28px;
-  display:flex;align-items:center;justify-content:center;
-  flex-shrink:0;
+.ns-card label{
+  font-size:15.5px;
+  font-weight:600;
+  color:#CBD5E1;
+  line-height:1.25;
+  margin-bottom:3px;
 }
-.ns-ico svg{width:22px;height:22px;fill:none;stroke:#CBD5E1;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ns-ico.orange svg{stroke:var(--accent,#FF7A00)}
-.ns-ico.red svg{stroke:#EF4444}
-.ns-field{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.ns-field label{
-  font-size:12px;
-  font-weight:700;
-  color:#94A3B8;
-  line-height:1.2;
-}
-.ns-field input, .ns-field select{
+.ns-card input{
   width:100%;
   background:transparent;
   border:0;
   outline:0;
   color:#FFFFFF;
-  font-size:15.5px;
-  font-weight:600;
-  padding:2px 0;
+  font-size:14.5px;
+  font-weight:500;
+  padding:1px 0;
   user-select:text;
   -webkit-user-select:text;
 }
-.ns-field input::placeholder{color:#526074;font-weight:500}
-.ns-field select option{background:#121720;color:#FFFFFF}
+.ns-card input::placeholder{color:#64748B}
 .ns-row-2{
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:12px;
+  margin-top:2px;
 }
 .ns-pill-select{
-  background:#121720;
-  border:1px solid #242E3C;
-  border-radius:26px;
-  padding:12px 18px;
+  background:#12161D;
+  border:1.5px solid #2B3340;
+  border-radius:12px;
+  padding:9px 14px 11px;
   display:flex;
   flex-direction:column;
-  gap:4px;
   position:relative;
 }
 .ns-pill-select:focus-within{
@@ -763,52 +744,53 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
   box-shadow:0 0 0 2px rgba(255,122,0,.16);
 }
 .ns-pill-select label{
-  font-size:11.5px;
-  font-weight:700;
+  font-size:12px;
+  font-weight:600;
   color:#94A3B8;
+  margin-bottom:2px;
 }
 .ns-pill-select select{
   width:100%;
   background:transparent;
   border:0;
   outline:0;
-  color:#FFFFFF;
-  font-size:15.5px;
-  font-weight:800;
+  color:#F3F6FA;
+  font-size:16px;
+  font-weight:700;
   appearance:none;
   -webkit-appearance:none;
-  padding-right:22px;
+  padding-right:24px;
   cursor:pointer;
 }
-.ns-pill-select select option{background:#121720;color:#FFFFFF}
+.ns-pill-select select option{background:#12161D;color:#FFFFFF}
 .ns-pill-select::after{
   content:"▾";
   position:absolute;
-  right:18px;
-  bottom:12px;
+  right:14px;
+  bottom:11px;
   color:#CBD5E1;
-  font-size:14px;
+  font-size:15px;
   pointer-events:none;
 }
 .ns-fab{
   position:fixed;
   right:20px;
   bottom:24px;
-  width:60px;
-  height:60px;
-  border-radius:18px;
-  border:0;
-  background:linear-gradient(135deg,#FF9124 0%,var(--accent,#FF7A00) 100%);
-  color:#090C10;
+  width:62px;
+  height:62px;
+  border-radius:20px;
+  border:1.5px solid rgba(255,122,0,.45);
+  background:linear-gradient(145deg,#241910 0%,#16120E 100%);
+  color:var(--accent,#FF7A00);
   display:flex;
   align-items:center;
   justify-content:center;
   cursor:pointer;
-  box-shadow:0 10px 26px rgba(255,122,0,.42);
+  box-shadow:0 10px 26px rgba(0,0,0,.55), 0 0 0 1px rgba(255,122,0,.18);
   z-index:10;
 }
 .ns-fab:active{transform:scale(.94)}
-.ns-fab svg{width:26px;height:26px;fill:#090C10}
+.ns-fab svg{width:24px;height:24px;fill:var(--accent,#FF7A00)}
 
 /* PREMIUM TOAST NOTIFICATION */
 #toast{
@@ -858,19 +840,17 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 
 <div id="notifOverlay"><div class="notif-sheet"><div class="notif-head"><div class="notif-bell-ico">🔔</div><h3>Notifications<small>Latest updates & live matches</small></h3><button id="notifCloseBtn" onclick="document.getElementById('notifOverlay').classList.remove('open')">✕</button></div><div class="notif-list" id="notifList"></div></div></div>
 <div id="settingsOverlay"><div class="set-head"><button class="set-back" id="settingsBackBtn"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Settings</h2></div><div class="set-body">
-<div class="set-label">PLAYLIST</div>
-<div class="set-row" id="addPlRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><span>Add New Playlist</span><span class="arrow">›</span></div>
+<div class="set-label">GENERAL</div>
+<div class="set-row" id="networkStreamRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></div><span>Network Stream</span><span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span></div>
+<div class="set-row" id="addPlRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><span>Add New Playlist</span><span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span></div>
 <div class="set-expand" id="addPlBox"><input class="set-input" id="newPlName" placeholder="Playlist Name"><input class="set-input" id="newPlUrl" placeholder="M3U URL - https://.../playlist.m3u"><button class="set-btn" id="addPlBtn">+ Add Playlist</button></div>
-<div class="set-row" id="myPlRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div><span>My Playlists</span><span class="arrow">›</span></div>
+<div class="set-row" id="myPlRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div><span>My Playlists</span><span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span></div>
 <div class="set-expand" id="myPlBox"><div id="myPlList"></div></div>
-<div class="set-label">PLAYER</div>
-<div class="set-row" id="networkStreamRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></div><span>Network Stream</span><span class="arrow">›</span></div>
-
 <div class="set-row"><div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg></div><span>TV Mode</span><button class="toggle" id="tvModeToggle"></button></div>
 <div class="set-row"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 2h12v4a6 6 0 01-12 0V2z"/><path d="M6 4H3v2a5 5 0 005 5M18 4h3v2a5 5 0 01-5 5"/><path d="M12 12v4"/><path d="M8 20h8"/><path d="M10 16h4v4h-4z"/></svg></div><span>Events Mode</span><button class="toggle" id="eventsModeToggle"></button></div>
 <div class="set-label">APP</div>
 <div class="set-row" id="checkUpdateRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg></div><span>Check for Update</span></div>
-<div class="set-row" id="settingsDownloadBtn"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/></svg></div><span>Download App</span><span class="arrow">›</span></div>
+<div class="set-row" id="settingsDownloadBtn"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/></svg></div><span>Download App</span><span class="arrow" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;background:rgba(255,122,0,.14);border:1px solid rgba(255,122,0,.32);color:var(--accent)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
 <div class="set-row" id="teleRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M9.04 15.31l-.38 5.32c.54 0 .78-.23 1.06-.5l2.55-2.44 5.28 3.87c.97.53 1.66.25 1.92-.9L24 3.6c.1-.9-.32-1.38-1.1-1.12L1.5 10.2c-.9.35-.88 1.45.14 1.72l5.48 1.71 12.66-8.04c.6-.36 1.14-.17.7.23L9.04 15.31z"/></svg></div><span>Telegram</span></div>
 <div class="set-row" id="whatsappRow" style="display:none"><div class="ico"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></div><span>WhatsApp</span></div>
 <div class="set-row" id="aboutRow"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r="1" fill="#fff" stroke="none"/></svg></div><span>About</span><span class="arrow">›</span></div>
@@ -879,78 +859,48 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 <div id="networkStreamOverlay">
   <div class="ns-head">
     <button id="nsBackBtn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
-    <h2>Network Stream</h2>
+    <h2>Network Stream (Video) Player</h2>
+    <button id="nsHistoryBtn" aria-label="History"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></button>
   </div>
   <div class="ns-body">
-    <div>
-      <div class="ns-sec-title">STREAM URL</div>
-      <div class="ns-card">
-        <div class="ns-ico orange"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></div>
-        <div class="ns-field">
-          <label for="directUrl">Media Stream URL</label>
-          <input id="directUrl" placeholder="https://example.com/stream.mpd" autocomplete="off">
-        </div>
-      </div>
+    <div class="ns-card">
+      <label for="directUrl">Media Stream URL</label>
+      <input id="directUrl" placeholder="https://example.com/stream.mpd" autocomplete="off">
     </div>
-
-    <div>
-      <div class="ns-sec-title">HEADERS &amp; DRM</div>
-      <div class="ns-stack">
-        <div class="ns-card">
-          <div class="ns-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="#CBD5E1"/><circle cx="15" cy="14" r="1" fill="#CBD5E1"/><circle cx="14" cy="9" r="1" fill="#CBD5E1"/></svg></div>
-          <div class="ns-field">
-            <label for="directCookie">Cookie Value</label>
-            <input id="directCookie" placeholder="Optional" autocomplete="off">
-          </div>
-        </div>
-
-        <div class="ns-card">
-          <div class="ns-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 000 18M12 3a14 14 0 010 18"/></svg></div>
-          <div class="ns-field">
-            <label for="directReferer">Referer Value</label>
-            <input id="directReferer" placeholder="Optional" autocomplete="off">
-          </div>
-        </div>
-
-        <div class="ns-card">
-          <div class="ns-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg></div>
-          <div class="ns-field">
-            <label for="directOrigin">Origin Value</label>
-            <input id="directOrigin" placeholder="Optional" autocomplete="off">
-          </div>
-        </div>
-
-        <div class="ns-card">
-          <div class="ns-ico red"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M17 6l3 3M14 9l2 2"/></svg></div>
-          <div class="ns-field">
-            <label for="directDrmInput">DRM License URL or KID:KEY</label>
-            <input id="directDrmInput" placeholder="Optional" autocomplete="off">
-          </div>
-        </div>
-      </div>
+    <div class="ns-card">
+      <label for="directCookie">Cookie Value</label>
+      <input id="directCookie" placeholder="Optional" autocomplete="off">
     </div>
-
-    <div>
-      <div class="ns-sec-title">OPTIONS</div>
-      <div class="ns-row-2">
-        <div class="ns-pill-select">
-          <label for="directUA">UserAgent</label>
-          <select id="directUA">
-            <option value="">Default</option>
-            <option value="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36">Desktop Chrome</option>
-            <option value="Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Mobile Safari/537.36">Android Mobile</option>
-            <option value="ExoPlayerLib/2.18.7">ExoPlayer</option>
-            <option value="VLC/3.0.18">VLC Player</option>
-          </select>
-        </div>
-        <div class="ns-pill-select">
-          <label for="directDrm">DrmScheme</label>
-          <select id="directDrm">
-            <option value="clearkey">clearkey</option>
-            <option value="widevine">widevine</option>
-            <option value="">none</option>
-          </select>
-        </div>
+    <div class="ns-card">
+      <label for="directReferer">Referer Value</label>
+      <input id="directReferer" placeholder="Optional" autocomplete="off">
+    </div>
+    <div class="ns-card">
+      <label for="directOrigin">Origin Value</label>
+      <input id="directOrigin" placeholder="Optional" autocomplete="off">
+    </div>
+    <div class="ns-card">
+      <label for="directDrmInput">DRM License URL</label>
+      <input id="directDrmInput" placeholder="License URL or KID:KEY (Optional)" autocomplete="off">
+    </div>
+    <div class="ns-row-2">
+      <div class="ns-pill-select">
+        <label for="directUA">UserAgent</label>
+        <select id="directUA">
+          <option value="">Default</option>
+          <option value="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36">Desktop Chrome</option>
+          <option value="Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Mobile Safari/537.36">Android Mobile</option>
+          <option value="ExoPlayerLib/2.18.7">ExoPlayer</option>
+          <option value="VLC/3.0.18">VLC Player</option>
+        </select>
+      </div>
+      <div class="ns-pill-select">
+        <label for="directDrm">DrmScheme</label>
+        <select id="directDrm">
+          <option value="widevine">widevine</option>
+          <option value="clearkey">clearkey</option>
+          <option value="">none</option>
+        </select>
       </div>
     </div>
   </div>
@@ -2270,6 +2220,17 @@ function initApp(){
     };
     const nsBack=document.getElementById('nsBackBtn');
     if(nsBack) nsBack.onclick=closeNetworkStream;
+    const nsHist=document.getElementById('nsHistoryBtn');
+    if(nsHist) nsHist.onclick=()=>{
+      const rec=getRecent();
+      if(rec && rec[0] && rec[0].url){
+        const inp=document.getElementById('directUrl');
+        if(inp) inp.value=rec[0].url;
+        showToast('Loaded last stream from history');
+      }else{
+        showToast('No recent stream in history');
+      }
+    };
     const playDirect=document.getElementById('playDirectBtn');
     if(playDirect) playDirect.onclick=()=>{
       const u=(document.getElementById('directUrl')?.value||'').trim();
