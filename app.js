@@ -1064,7 +1064,10 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 .plm-card:hover{border-color:rgba(255,122,0,.45)}
 
 
-/* Enforced White card chrome + Orange Open Channels / Edit / Delete actions */
+/* Enforced Card Styling: Orange left bracket, Orange play icon, Orange channel count pill */
+.plm-card{
+  border-left: 4px solid #FF7A00 !important;
+}
 .plm-card,
 .plm-card .plm-name,
 .plm-card .plm-url,
@@ -1076,26 +1079,19 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 .plm-card .plm-url {
   color: rgba(255, 255, 255, 0.88) !important;
 }
-.plm-card .plm-pill,
 .plm-card .plm-ico {
   color: #FFFFFF !important;
 }
-.plm-card .plm-open-btn{
-  border-color: rgba(255,122,0,.65) !important;
-  background: rgba(255,122,0,.18) !important;
+.plm-card .plm-pill {
   color: #FF8A1F !important;
+  border-color: rgba(255, 122, 0, .65) !important;
+  background: rgba(255, 122, 0, .16) !important;
 }
-.plm-card .plm-act{
-  border-color: rgba(255,122,0,.55) !important;
-  background: rgba(255,122,0,.14) !important;
-  color: #FF8A1F !important;
+.plm-card .plm-open-btn svg {
+  stroke: #FF7A00 !important;
+  fill: rgba(255, 122, 0, .20) !important;
 }
-.plm-card .plm-act.del{
-  border-color: rgba(255,122,0,.65) !important;
-  background: rgba(255,122,0,.20) !important;
-  color: #FF7A00 !important;
-}
-.plm-card:hover{border-color:#475569}
+.plm-card:hover{border-color:rgba(255,122,0,.55)}
 
 /* PREMIUM TOAST NOTIFICATION */
 #toast{
@@ -1660,7 +1656,7 @@ function switchTab(tab,keepSearch=false){
   if(tab==='events'&&!eventsMode){tab='home';}
   currentTab=tab;
   categoryHomeMode=(tab==='category');
-  if(tab!=='category')currentGroupFilter=null;
+  if(tab!=='category' && currentGroupFilter!=='__playlist__')currentGroupFilter=null;
   if(!keepSearch){
     document.getElementById('search').value='';
     const cb2=document.getElementById('searchCountBar');if(cb2)cb2.style.display='none';
@@ -2710,12 +2706,30 @@ function renderPlaylistsPopup(){
       selectedPlaylistName = plName;
       window._selectedPlaylistKey = primaryKey;
       window._selectedPlaylistNameKey = primaryKey;
+      window._activePlaylistId = p.id || '';
       currentGroupFilter = '__playlist__';
+      cat = '__playlist__';
       closePlaylistsPopup();
       closeSettings();
-      switchTab('home');
+      if(isSearchOpen()){
+        document.getElementById('searchOverlay')?.classList.remove('open');
+        document.body.classList.remove('search-open');
+        const si = document.getElementById('search');
+        if(si) si.value = '';
+      }
+      document.querySelectorAll('.bnav').forEach(b=>b.classList.remove('active'));
+      document.getElementById('navHome')?.classList.add('active');
+      currentTab = 'home';
+      categoryHomeMode = false;
+      const gridEl = document.getElementById('grid');
+      if(gridEl) gridEl.style.display = 'grid';
+      const ms = document.getElementById('matchesSection');
+      if(ms) ms.style.display = 'none';
       window._customPlaylistChannels = window._customPlaylistChannels || {};
-      const existing = Array.isArray(window._customPlaylistChannels[primaryKey]) ? window._customPlaylistChannels[primaryKey] : [];
+      let existing = Array.isArray(window._customPlaylistChannels[primaryKey]) ? window._customPlaylistChannels[primaryKey] : [];
+      if(!existing.length && p.id && Array.isArray(window._customPlaylistChannels['strict:' + p.id])){
+        existing = window._customPlaylistChannels['strict:' + p.id];
+      }
       if(!existing.length){
         isPlaylistLoading = true;
         renderGrid(true);
@@ -2723,11 +2737,12 @@ function renderPlaylistsPopup(){
         const scoped = (list || []).map(ch => ({...ch, source: plName, _plId: p.id, _plKey: primaryKey}));
         window._customPlaylistChannels[primaryKey] = scoped;
         if(p.id) window._customPlaylistChannels['strict:' + p.id] = scoped;
+        existing = scoped;
         isPlaylistLoading = false;
       }
       renderGrid(true);
-      const finalList = window._customPlaylistChannels[primaryKey] || [];
-      if(!finalList.length){
+      renderPlaylistsPopup();
+      if(!existing.length){
         showToast('Playlist channels could not load (CORS/URL)');
       }
     };
