@@ -1095,7 +1095,6 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 <div id="settingsOverlay"><div class="set-head"><button class="set-back" id="settingsBackBtn"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Settings</h2></div><div class="set-body">
 <div class="set-row" id="networkStreamRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></div><span>Network Stream</span><span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span></div>
 <div class="set-row" id="addPlRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><span>Add New Playlist</span><span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span></div>
-<div class="set-expand" id="addPlBox"><div class="ns-pl-fields"><div class="ns-card"><label for="newPlName">Playlist Name</label><input id="newPlName" placeholder="Playlist Name" autocomplete="off"></div><div class="ns-card"><label for="newPlUrl">M3U URL</label><input id="newPlUrl" placeholder="https://.../playlist.m3u" autocomplete="off"></div></div><div class="ns-pl-actions"><button type="button" class="ns-pl-cancel" id="cancelPlBtn">Cancel</button><button type="button" class="ns-pl-submit" id="addPlBtn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>Add Playlist</span></button></div></div>
 <div class="set-row" id="myPlRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div><span>My Playlists</span><span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span></div>
 <div class="set-expand" id="myPlBox"><div id="myPlList"></div></div>
 <div class="set-row"><div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg></div><span>TV Mode</span><button class="toggle" id="tvModeToggle"></button></div>
@@ -2319,14 +2318,25 @@ async function loadAll(){
       CFG.playlists=combined.filter(p=>{const u=String(p?.url||'').trim();if(!u||seen.has(u)) return false; seen.add(u); return true;});
       try{localStorage.setItem('rslive_config',JSON.stringify(CFG))}catch(e){}
       if(!CFG.playlists.length){ isPlaylistLoading=false; renderGrid(); return; }
+      const customUrls = new Set(custom.map(x => normName(x.url)));
       CFG.playlists.forEach(p=>{
+        const isCustomPl = customUrls.has(normName(p.url));
         loadOne(p).then(list=>{
-          for(const ch of list){
-            ch.source=p.name||'TV';
-            if(isGenericGroup(ch.group) && p.cat) ch.group=p.cat;
-            const ex=all.find(y=>y.url===ch.url);
-            if(!ex) all.push(ch);
-            else{ if(isGenericGroup(ex.group)&&!isGenericGroup(ch.group)) ex.group=ch.group; if(!ex.logo&&ch.logo) ex.logo=ch.logo; }
+          const scoped = (list||[]).map(ch=>{
+            const c = {...ch, source: p.name||'TV'};
+            if(isGenericGroup(c.group) && p.cat) c.group = p.cat;
+            return c;
+          });
+          if(isCustomPl){
+            window._customPlaylistChannels = window._customPlaylistChannels || {};
+            const key = normName(p.url || p.name);
+            window._customPlaylistChannels[key] = scoped;
+          }else{
+            for(const ch of scoped){
+              const ex=all.find(y=>y.url===ch.url);
+              if(!ex) all.push(ch);
+              else{ if(isGenericGroup(ex.group)&&!isGenericGroup(ch.group)) ex.group=ch.group; if(!ex.logo&&ch.logo) ex.logo=ch.logo; }
+            }
           }
           _catCache=null;
           isPlaylistLoading=false;
@@ -2436,11 +2446,12 @@ function renderGrid(reset=true){
     if(currentGroupFilter==='__fav__'){list=getFav().map(r=>({...r,logo:r.logo||all.find(x=>x.url===r.url)?.logo||''}));titleLabel='Favorites';}
     else if(currentGroupFilter==='__recent__'){list=getRecent().map(r=>({...r,logo:r.logo||all.find(x=>x.url===r.url)?.logo||''}));titleLabel='Recent';}
     else if(currentGroupFilter==='__playlist__'){
-      const cpObj=getCustomPl().find(x=>normName(x.name)===normName(selectedPlaylistName));
+      const cpList=getCustomPl();
+      const cpObj=cpList.find(x=>normName(x.name)===normName(selectedPlaylistName)) || cpList.find(x=>normName(x.url)===window._selectedPlaylistKey);
       const key=window._selectedPlaylistKey || normName((cpObj && cpObj.url) || selectedPlaylistName);
       const map=window._customPlaylistChannels || {};
       list = Array.isArray(map[key]) ? map[key] : [];
-      titleLabel=selectedPlaylistName;
+      titleLabel=(cpObj && cpObj.name) || selectedPlaylistName;
     }
     else{list=all.filter(c=>normName(cleanGroupName(c.group))===normName(currentGroupFilter));titleLabel=currentGroupFilter;}
     currentFiltered=list;
@@ -2471,7 +2482,7 @@ function renderGrid(reset=true){
 }
 function loadMore(){visibleCount+=60;renderGrid(false)}
 document.getElementById('search').addEventListener('input',()=>{renderGrid(true);renderMatches(false)});
-function openSettings(){renderMyPlList();applyModes();document.getElementById('addPlBox')?.classList.remove('open');document.getElementById('networkStreamBox')?.classList.remove('open');document.getElementById('settingsOverlay').classList.add('open');registerBackHandler('settings',()=>closeSettings())}
+function openSettings(){renderMyPlList();applyModes();document.getElementById('networkStreamBox')?.classList.remove('open');document.getElementById('settingsOverlay').classList.add('open');registerBackHandler('settings',()=>closeSettings())}
 function closeSettings(){document.getElementById('settingsOverlay').classList.remove('open');unregisterBackHandler('settings')}
 function renderMyPlList(){try{const box=document.getElementById('myPlList');if(!box)return;const custom=getCustomPl();if(!custom.length){box.innerHTML='<div style="padding:12px;color:#9a9ab5;font-size:13px;text-align:center;line-height:1.6">No custom playlist<br><span style="font-size:12px">Add New Playlist থেকে Add করো</span></div>';return;}box.innerHTML='';custom.forEach((p)=>{const div=document.createElement('div');div.className='pl-item';const b=document.createElement('b');b.textContent=p.name||p.url;const vb=document.createElement('button');vb.className='view';vb.textContent='View';vb.onclick=async()=>{selectedPlaylistName=p.name||'My Playlist';currentGroupFilter='__playlist__';closeSettings();switchTab('home');window._customPlaylistChannels=window._customPlaylistChannels||{};const key=normName(p.url||selectedPlaylistName);isPlaylistLoading=true;renderGrid(true);const list=await loadOne(p);window._customPlaylistChannels[key]=(list||[]).map(ch=>({...ch,source:selectedPlaylistName}));isPlaylistLoading=false;renderGrid(true);};const eb=document.createElement('button');eb.className='edit';eb.textContent='Edit';eb.onclick=()=>{const old=div.querySelector('.edit-box');if(old){old.remove();return;}const eb2=document.createElement('div');eb2.className='edit-box';const nI=document.createElement('input');nI.className='set-input';nI.value=p.name||'';const uI=document.createElement('input');uI.className='set-input';uI.value=p.url||'';const sB=document.createElement('button');sB.className='set-btn';sB.textContent='Save';sB.onclick=()=>{let cp=getCustomPl();cp=cp.filter(x=>x.url!==p.url);cp.push({name:nI.value.trim()||p.name,url:uI.value.trim()||p.url});saveCustomPl(cp);showToast('Saved');renderMyPlList();window._rsliveLoadAllPromise=null;loadAll();};eb2.append(nI,uI,sB);div.appendChild(eb2);};const db=document.createElement('button');db.className='del';db.textContent='Del';db.onclick=()=>{let cp=getCustomPl().filter(x=>x.url!==p.url);saveCustomPl(cp);showToast('Deleted');renderMyPlList();};div.append(b,vb,eb,db);box.appendChild(div);});}catch(e){}}
 let _editingPlaylistIndex = -1;
@@ -2828,8 +2839,8 @@ function initApp(){
       try{ sessionStorage.removeItem('rslive_autofullscreen'); }catch(e){}
       location.href='player.html?'+p.toString();
     };
-    const cancelPlBtn=document.getElementById('cancelPlBtn');if(cancelPlBtn)cancelPlBtn.onclick=()=>document.getElementById('addPlBox')?.classList.remove('open');
-    const addPlBtn=document.getElementById('addPlBtn');if(addPlBtn)addPlBtn.onclick=()=>{const n=document.getElementById('newPlName').value.trim();const u=document.getElementById('newPlUrl').value.trim();if(!u)return showToast('Paste M3U URL');let cp=getCustomPl();cp.push({name:n||'My Playlist',url:u});saveCustomPl(cp);document.getElementById('newPlName').value='';document.getElementById('newPlUrl').value='';document.getElementById('addPlBox')?.classList.remove('open');showToast('Playlist Added');renderMyPlList();window._rsliveLoadAllPromise=null;loadAll();};
+    const cancelPlBtn=document.getElementById('cancelPlBtn');if(cancelPlBtn)cancelPlBtn.onclick=()=>
+    const addPlBtn=document.getElementById('addPlBtn');if(addPlBtn)addPlBtn.onclick=()=>{const n=document.getElementById('newPlName').value.trim();const u=document.getElementById('newPlUrl').value.trim();if(!u)return showToast('Paste M3U URL');let cp=getCustomPl();cp.push({name:n||'My Playlist',url:u});saveCustomPl(cp);document.getElementById('newPlName').value='';document.getElementById('newPlUrl').value='';showToast('Playlist Added');renderMyPlList();window._rsliveLoadAllPromise=null;loadAll();};
     const checkUpdate=document.getElementById('checkUpdateRow');if(checkUpdate)checkUpdate.onclick=()=>{showToast('Syncing latest config...');_cloudLoaded=false;window._rsliveLoadAllPromise=null;loadAll().then(()=>showToast('Updated ✅'));};
     const teleRow=document.getElementById('teleRow');if(teleRow)teleRow.onclick=()=>window.open(CFG.telegram||'https://t.me/RsLiveGo','_blank');
     const closeAboutOverlay=()=>{
