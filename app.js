@@ -1064,12 +1064,11 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 .plm-card:hover{border-color:rgba(255,122,0,.45)}
 
 
-/* Enforced White Text on Playlist Cards (keeps orange left border shadow & orange action accents) */
+/* Enforced White card chrome + Orange Open Channels / Edit / Delete actions */
 .plm-card,
 .plm-card .plm-name,
 .plm-card .plm-url,
 .plm-card .plm-card-foot,
-.plm-card .plm-act:not(.del),
 .pl-item,
 .pl-item b {
   color: #FFFFFF !important;
@@ -1077,10 +1076,24 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 .plm-card .plm-url {
   color: rgba(255, 255, 255, 0.88) !important;
 }
-.plm-card .plm-open-btn,
 .plm-card .plm-pill,
 .plm-card .plm-ico {
   color: #FFFFFF !important;
+}
+.plm-card .plm-open-btn{
+  border-color: rgba(255,122,0,.65) !important;
+  background: rgba(255,122,0,.18) !important;
+  color: #FF8A1F !important;
+}
+.plm-card .plm-act{
+  border-color: rgba(255,122,0,.55) !important;
+  background: rgba(255,122,0,.14) !important;
+  color: #FF8A1F !important;
+}
+.plm-card .plm-act.del{
+  border-color: rgba(255,122,0,.65) !important;
+  background: rgba(255,122,0,.20) !important;
+  color: #FF7A00 !important;
 }
 .plm-card:hover{border-color:#475569}
 
@@ -2394,6 +2407,7 @@ async function loadAll(){
         loadOne(p).then(list=>{
           const scoped = (list||[]).map(ch=>({...ch, source: p.name||'My Playlist', _plId: p.id, _plKey: key}));
           window._customPlaylistChannels[key] = scoped;
+          if(p.id) window._customPlaylistChannels['strict:' + p.id] = scoped;
           if(currentGroupFilter==='__playlist__' && window._selectedPlaylistKey === key) renderGrid(false);
           renderPlaylistsPopup();
         }).catch(()=>{});
@@ -2530,8 +2544,19 @@ function renderGrid(reset=true){
       const cpObj=selIdx>=0 ? cpList[selIdx] : null;
       const map=window._customPlaylistChannels || {};
       const exactKey=window._selectedPlaylistKey || (cpObj ? getPlaylistKey(cpObj, selIdx) : '');
-      const found=(exactKey && Array.isArray(map[exactKey])) ? map[exactKey] : [];
-      list = found.filter(ch => !ch._plId || !cpObj || ch._plId === cpObj.id);
+      let found=(exactKey && Array.isArray(map[exactKey])) ? map[exactKey] : [];
+      if(!found.length && cpObj && cpObj.id && map['strict:' + cpObj.id]){
+        found = map['strict:' + cpObj.id];
+      }
+      const seenPl = new Set();
+      list = found
+        .filter(ch => ch && ch.url && (!ch._plId || !cpObj || ch._plId === cpObj.id))
+        .filter(ch => {
+          const k = String(ch.url).trim() + '|' + normName(ch.name);
+          if(seenPl.has(k)) return false;
+          seenPl.add(k);
+          return true;
+        });
       titleLabel=(cpObj && cpObj.name) || selectedPlaylistName;
       currentFiltered=list;
       const show=list.slice(0,visibleCount);
@@ -2697,6 +2722,7 @@ function renderPlaylistsPopup(){
         const list = await loadOne(p);
         const scoped = (list || []).map(ch => ({...ch, source: plName, _plId: p.id, _plKey: primaryKey}));
         window._customPlaylistChannels[primaryKey] = scoped;
+        if(p.id) window._customPlaylistChannels['strict:' + p.id] = scoped;
         isPlaylistLoading = false;
       }
       renderGrid(true);
