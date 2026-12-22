@@ -1672,10 +1672,9 @@ async function loadMatches(force=false){
 let currentSportFilter = 'all';
 let currentTimeFilter = 'all';
 
-const ALL_SPORT_SVG = '<svg viewBox="0 0 24 24" width="31" height="31" fill="none"><rect x="1.8" y="3.8" width="20.4" height="13.8" rx="3.2" fill="rgba(255,122,0,0.16)" stroke="#FF7A00" stroke-width="2.1"/><path d="M8 20.6h8M12 17.6v3" stroke="#FF7A00" stroke-width="2.1" stroke-linecap="round"/><path d="M10.2 7.7l5.6 3-5.6 3V7.7z" fill="#FFFFFF"/></svg>';
 function getSportCircleGlyph(key, ico){
   const map = {
-    all: ALL_SPORT_SVG,
+    all: 'ALL',
     cricket: '🏏',
     football: '⚽',
     basketball: '🏀',
@@ -1731,15 +1730,10 @@ function renderSportFilterBar(sourceList){
     btn.setAttribute('data-sport', key);
     const circle = document.createElement('span');
     circle.className = 'sport-circle';
-    const glyphVal = getSportCircleGlyph(key, ico);
-    if (key === 'all') {
-      circle.innerHTML = glyphVal;
-    } else {
-      const glyph = document.createElement('span');
-      glyph.className = 'sport-circle-glyph';
-      glyph.textContent = glyphVal;
-      circle.appendChild(glyph);
-    }
+    const glyph = document.createElement('span');
+    glyph.className = 'sport-circle-glyph' + (key === 'all' ? ' wall-text' : '');
+    glyph.textContent = getSportCircleGlyph(key, ico);
+    circle.appendChild(glyph);
     const lbl = document.createElement('span');
     lbl.className = 'sport-label';
     lbl.textContent = label;
