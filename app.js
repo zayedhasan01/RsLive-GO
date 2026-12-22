@@ -324,19 +324,19 @@ body.search-open #searchCountBar{padding:4px 12px 2px!important;margin:0!importa
   animation:liveDotPulse 1.5s infinite;
 }
 .match-badge.live{
-  background:linear-gradient(135deg,#DC2626 0%,#991B1B 100%);
-  color:#FFFFFF;
-  border-color:rgba(254,202,202,.55);
-  box-shadow:0 2px 12px rgba(220,38,38,.45),inset 0 1px 0 rgba(255,255,255,.22);
-  padding:4.5px 10.5px 4.5px 8px;
-  letter-spacing:.8px;
+  background:rgba(239,68,68,.16);
+  color:#F87171;
+  border-color:rgba(248,113,113,.35);
+  box-shadow:none;
+  padding:4px 10px 4px 8px;
+  letter-spacing:.75px;
 }
 .match-badge.live .live-dot{
-  width:7px;
-  height:7px;
-  min-width:7px;
-  background:#FFFFFF;
-  box-shadow:0 0 6px rgba(255,255,255,.85);
+  width:6.5px;
+  height:6.5px;
+  min-width:6.5px;
+  background:#EF4444;
+  box-shadow:0 0 6px rgba(239,68,68,.65);
 }
 .match-badge.upcoming{background:rgba(16,185,129,.12);color:#34D399;border-color:rgba(16,185,129,.25)}
 .match-badge.soon{background:rgba(244,63,94,.14);color:#FDA4AF;border-color:rgba(244,63,94,.26)}
@@ -1236,7 +1236,7 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 
 <div id="aboutOverlay"><div class="about-head"><button class="set-back" id="aboutBackBtn"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>About</h2></div><div class="about-body"><div class="about-logo"><img id="aboutLogoImg" src="https://i.postimg.cc/8zt8qftS/rslivego.png" alt="Rs Live Go Logo" onerror="this.onerror=null;this.src='https://i.postimg.cc/hvk9Sqqf/rsgo.png';"></div><h1 id="aboutSiteName">RS <i>LIVE</i> GO</h1><div class="ver">Version 1.1</div><div class="about-info"><b>Developed By : Rs Live Team</b><span id="aboutCustomText">App : Rs Live Go</span><span>Dhaka, Bangladesh</span></div><div class="about-thanks"><b>Thanks for using Rs Live Go.</b><p>Join Telegram for updates & support.</p></div><button class="about-btn" id="aboutTeleBtn">Join our Telegram</button><button class="about-btn" id="aboutShareBtn">Share this app</button><div class="about-copy" id="aboutCopyText">© 2026 Rs Live Go. All rights reserved.</div></div></div>
 <a class="tele" id="teleBtn" href="https://t.me/RsLiveGo" target="_blank" rel="noopener"></a>
-<nav id="bottomNav"><button class="bnav active" id="navEvents" onclick="switchTab('events')"><span class="b-ico"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0V4z"/><path d="M8 6H5a3 3 0 003 5M16 6h3a3 3 0 01-3 5"/><path d="M12 13v4M8 20h8M10 17h4"/></svg></span><span class="b-txt">Events</span></button><button class="bnav" id="navHome" onclick="switchTab('home')"><span class="b-ico"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="b-txt">Home</span></button><button class="bnav" id="navCategory" onclick="switchTab('category')"><span class="b-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="b-txt">Categories</span></button></nav>
+<nav id="bottomNav"><button class="bnav active" id="navEvents" onclick="switchTab('events')"><span class="b-ico"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0V4z"/><path d="M8 6H5a3 3 0 003 5M16 6h3a3 3 0 01-3 5"/><path d="M12 13v4M8 20h8M10 17h4"/></svg></span><span class="b-txt">Events</span></button><button class="bnav" id="navHome" onclick="switchTab('home')"><span class="b-ico"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="b-txt">Home</span></button><button class="bnav" id="navCategory" onclick="switchTab('category')"><span class="b-ico"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg></span><span class="b-txt">Categories</span></button></nav>
 `;
 const ABOUT_LOGO_URL='https://i.postimg.cc/8zt8qftS/rslivego.png';
 const APP_DOWNLOAD_URL='https://filetourl.org/f/evvoxkC6';
@@ -2459,8 +2459,7 @@ function renderCategoryHome(q=''){
   const grid=document.getElementById('grid');grid.style.display='grid';grid.replaceChildren();
   const fav=getFav();
   const allCats=[];
-  const ALL_SVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
-  allCats.push({name:'All channels',svgIcon:ALL_SVG,count:all.length,fn:()=>{currentGroupFilter=null;categoryHomeMode=false;cat='All';switchTab('home',true)}});
+  allCats.push({name:'All channels',count:all.length,fn:()=>{currentGroupFilter=null;categoryHomeMode=false;cat='All';switchTab('home',true)}});
   allCats.push({name:'Favorites',count:fav.length||'',fav:true,hide:fav.length===0,fn:()=>{currentGroupFilter='__fav__';categoryHomeMode=false;renderGrid(true)}});
   const order=['Bangla','English','Hindi','Islamic','Kids','Sports'];
   const groups=getGroupCounts();
