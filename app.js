@@ -864,28 +864,28 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
   </div>
   <div class="ns-body">
     <div class="ns-card">
-      <label for="directUrl">Media Stream URL</label>
+      <label for="directUrl">URL</label>
       <input id="directUrl" placeholder="https://example.com/stream.mpd" autocomplete="off">
     </div>
     <div class="ns-card">
-      <label for="directCookie">Cookie Value</label>
+      <label for="directCookie">Cookie</label>
       <input id="directCookie" placeholder="Optional" autocomplete="off">
     </div>
     <div class="ns-card">
-      <label for="directReferer">Referer Value</label>
+      <label for="directReferer">Referer</label>
       <input id="directReferer" placeholder="Optional" autocomplete="off">
     </div>
     <div class="ns-card">
-      <label for="directOrigin">Origin Value</label>
+      <label for="directOrigin">Origin</label>
       <input id="directOrigin" placeholder="Optional" autocomplete="off">
     </div>
     <div class="ns-card">
-      <label for="directDrmInput">DRM License URL</label>
-      <input id="directDrmInput" placeholder="License URL or KID:KEY (Optional)" autocomplete="off">
+      <label for="directDrmInput">DRM License</label>
+      <input id="directDrmInput" placeholder="Optional" autocomplete="off">
     </div>
     <div class="ns-row-2">
       <div class="ns-pill-select">
-        <label for="directUA">UserAgent</label>
+        <label for="directUA">User-Agent</label>
         <select id="directUA">
           <option value="">Default</option>
           <option value="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36">Desktop Chrome</option>
@@ -895,7 +895,7 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
         </select>
       </div>
       <div class="ns-pill-select">
-        <label for="directDrm">DrmScheme</label>
+        <label for="directDrm">DRM Scheme</label>
         <select id="directDrm">
           <option value="widevine">widevine</option>
           <option value="clearkey">clearkey</option>
@@ -2323,7 +2323,6 @@ function initApp(){
     };
     const settingsDownload=document.getElementById('settingsDownloadBtn');
     if(settingsDownload) settingsDownload.onclick=()=>{
-      showToast('⬇ Starting Rs Live Go APK download...');
       try{
         const a=document.createElement('a');
         a.href=APP_DOWNLOAD_URL;
