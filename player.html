@@ -15,12 +15,13 @@
     --chip-active-border: #3B82F6;
     --chip-active-bg: rgba(24, 34, 52, 0.94);
     --red: #EF233C;
+    --accent: #FF7A00;
     --text: #FFFFFF;
     --muted: #CBD5E1;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   html, body {
-    width: 100%; height: 100%;
+    width: 100vw; height: 100vh;
     background: var(--bg);
     color: var(--text);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -28,8 +29,8 @@
   }
   #playerWrap {
     position: relative;
-    width: 100%;
-    height: 100%;
+    width: 100vw;
+    height: 100vh;
     background: #000;
     display: flex;
     align-items: center;
@@ -39,7 +40,7 @@
   video {
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     background: #000;
     transition: object-fit 0.2s ease;
   }
@@ -192,7 +193,7 @@
   }
   .stream-chip.active .chk { display: inline-block; }
 
-  /* Lock Overlay Button (visible when screen locked) */
+  /* Lock Overlay Button */
   #unlockFab {
     display: none;
     position: absolute;
@@ -232,6 +233,10 @@
     border-radius: 999px;
   }
   .tr-btn:active { background: rgba(255,255,255,0.14); transform: scale(0.92); }
+  .tr-btn.disabled-event {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
   .tr-btn svg {
     width: 22px; height: 22px;
     fill: none; stroke: #FFFFFF; stroke-width: 2.1;
@@ -305,6 +310,96 @@
     pointer-events: none;
   }
 
+  /* Channel List Sidebar Drawer */
+  #sidebarBackdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.58);
+    z-index: 65;
+  }
+  #sidebarBackdrop.open { display: block; }
+  #channelSidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: min(330px, 82vw);
+    background: #0D1117;
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+    z-index: 70;
+    transform: translateX(-100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 12px 0 36px rgba(0, 0, 0, 0.72);
+  }
+  #channelSidebar.open { transform: translateX(0); }
+  .sb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: #121720;
+  }
+  .sb-head h3 { font-size: 15px; font-weight: 800; color: #FFF; }
+  .sb-close {
+    width: 32px; height: 32px; border-radius: 9px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: #1A212D; color: #FFF; font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .sb-search-wrap {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    background: #0D1117;
+  }
+  #sbSearch {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: #151B24;
+    color: #FFF;
+    font-size: 13px;
+    outline: none;
+  }
+  #sbList {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sb-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 11px;
+    background: #141A23;
+    border: 1px solid rgba(255,255,255,0.07);
+    cursor: pointer;
+    text-align: left;
+  }
+  .sb-item.active {
+    border-color: var(--accent);
+    background: rgba(255, 122, 0, 0.14);
+  }
+  .sb-item img {
+    width: 34px; height: 34px; min-width: 34px;
+    border-radius: 8px; object-fit: contain; background: #FFF; padding: 2px;
+  }
+  .sb-item-meta { flex: 1; min-width: 0; }
+  .sb-item-name {
+    font-size: 13px; font-weight: 700; color: #F8FAFC;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sb-item-grp {
+    font-size: 10.5px; color: #94A3B8;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
   /* Quality Popup Menu */
   #qualityMenu {
     display: none;
@@ -353,13 +448,6 @@
     transition: opacity 0.2s ease;
   }
   #pToast.show { opacity: 1; }
-
-  @media (max-width: 520px) {
-    .transport-row { gap: 14px; }
-    #playPauseBtn { width: 50px; height: 50px; min-width: 50px; }
-    #chTitle { font-size: 14px; }
-    .stream-chip { height: 32px; font-size: 11.5px; padding: 0 11px; }
-  }
 </style>
 </head>
 <body>
@@ -404,7 +492,7 @@
     <!-- BOTTOM TRANSPORT + RED SEEK BAR -->
     <div class="bottom-section">
       <div class="transport-row">
-        <button class="tr-btn" id="listBtn" title="Servers">
+        <button class="tr-btn" id="listBtn" title="Channel List">
           <svg viewBox="0 0 24 24"><path d="M3 6h14M3 12h10M3 18h6"/><polygon points="15 14 21 17.5 15 21 15 14" fill="#FFF" stroke="none"/></svg>
         </button>
         <button class="tr-btn" id="pipBtn" title="Picture in Picture">
@@ -440,6 +528,19 @@
     </div>
   </div>
 
+  <!-- Channel List Sidebar -->
+  <div id="sidebarBackdrop"></div>
+  <aside id="channelSidebar" aria-label="All Channels">
+    <div class="sb-head">
+      <h3 id="sbTitle">All Channels</h3>
+      <button class="sb-close" id="sbCloseBtn">✕</button>
+    </div>
+    <div class="sb-search-wrap">
+      <input id="sbSearch" placeholder="Search channel..." autocomplete="off">
+    </div>
+    <div id="sbList"></div>
+  </aside>
+
   <div id="qualityMenu"></div>
   <div id="pToast"></div>
 </div>
@@ -449,6 +550,8 @@
   const qs = new URLSearchParams(location.search);
   const initialUrl = (qs.get('url') || '').trim();
   const initialName = qs.get('name') || 'Live Stream';
+  const chSrc = (qs.get('src') || '').trim();
+  const chGroup = (qs.get('group') || '').trim();
   const drmParam = (qs.get('drm') || '').toLowerCase().trim();
   const licenseParam = (qs.get('license') || '').trim();
   const keyIdParam = (qs.get('keyId') || '').trim();
@@ -456,6 +559,8 @@
   const tokenParam = (qs.get('token') || '').trim();
   const headersParam = (qs.get('headers') || '').trim();
   const autoPlay = qs.get('autoplay') !== '0';
+
+  const isLiveEvent = /live sports/i.test(chSrc) || /sports|cricket|football|tennis|basketball|hockey|boxing|wwe/i.test(chGroup) && /live sports/i.test(chSrc);
 
   const video = document.getElementById('video');
   const loader = document.getElementById('loader');
@@ -486,16 +591,43 @@
   const playerWrap = document.getElementById('playerWrap');
   const pToast = document.getElementById('pToast');
 
+  const sidebar = document.getElementById('channelSidebar');
+  const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+  const sbCloseBtn = document.getElementById('sbCloseBtn');
+  const sbSearch = document.getElementById('sbSearch');
+  const sbList = document.getElementById('sbList');
+
   chTitle.textContent = initialName.toUpperCase();
   document.title = initialName + ' - RS LIVE GO';
+
+  // Auto-rotate to landscape + request fullscreen when opening player
+  async function enterLandscapeFullscreen() {
+    try {
+      if (screen.orientation && typeof screen.orientation.lock === 'function') {
+        await screen.orientation.lock('landscape').catch(() => {});
+      }
+    } catch (e) {}
+    try {
+      if (!document.fullscreenElement) {
+        const req = playerWrap.requestFullscreen || playerWrap.webkitRequestFullscreen || playerWrap.msRequestFullscreen;
+        if (req) await req.call(playerWrap).catch(() => {});
+      }
+    } catch (e) {}
+  }
 
   let hls = null;
   let shakaPlayer = null;
   let hideTimer = null;
   let isLocked = false;
   let toastTimer = null;
-  let fitModes = ['contain', 'cover', 'fill'];
+  let fitModes = ['cover', 'contain', 'fill'];
   let fitIdx = 0;
+  let activeUrl = initialUrl;
+
+  if (isLiveEvent) {
+    listBtn.classList.add('disabled-event');
+    listBtn.setAttribute('aria-disabled', 'true');
+  }
 
   // Build stream list from localStorage (match streams) + URL fallback
   let streamList = [];
@@ -517,7 +649,7 @@
 
   if (!streamList.length && initialUrl) {
     streamList = [{
-      label: (qs.get('src') || initialName || 'LIVE FHD').toUpperCase(),
+      label: (chSrc || initialName || 'LIVE FHD').toUpperCase(),
       url: initialUrl,
       drm: drmParam,
       license: licenseParam,
@@ -530,6 +662,90 @@
 
   let activeStreamIdx = Math.max(0, streamList.findIndex(s => s.url === initialUrl));
 
+  // Sidebar channels from localStorage cache (recent + custom playlists)
+  let sidebarChannels = [];
+  function loadSidebarChannels() {
+    const map = new Map();
+    const pushItem = (ch) => {
+      if (!ch || !ch.url) return;
+      if (!map.has(ch.url)) {
+        map.set(ch.url, {
+          name: ch.name || 'Channel',
+          url: ch.url,
+          logo: ch.logo || 'https://i.postimg.cc/hvk9Sqqf/rsgo.png',
+          group: ch.group || ch.source || 'TV'
+        });
+      }
+    };
+    try {
+      const rec = JSON.parse(localStorage.getItem('rslive_recent') || '[]');
+      if (Array.isArray(rec)) rec.forEach(pushItem);
+    } catch (e) {}
+    try {
+      const fav = JSON.parse(localStorage.getItem('rslive_fav') || '[]');
+      if (Array.isArray(fav)) fav.forEach(pushItem);
+    } catch (e) {}
+    if (initialUrl) {
+      pushItem({ name: initialName, url: initialUrl, group: chGroup || chSrc || 'Live' });
+    }
+    sidebarChannels = [...map.values()];
+  }
+
+  function renderSidebarList(q = '') {
+    const query = q.trim().toLowerCase();
+    const items = query
+      ? sidebarChannels.filter(c => c.name.toLowerCase().includes(query) || c.group.toLowerCase().includes(query))
+      : sidebarChannels;
+    sbList.innerHTML = '';
+    if (!items.length) {
+      sbList.innerHTML = '<div style="padding:18px;text-align:center;color:#94A3B8;font-size:12.5px">No channels found</div>';
+      return;
+    }
+    items.forEach(ch => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'sb-item' + (ch.url === activeUrl ? ' active' : '');
+      const img = document.createElement('img');
+      img.src = ch.logo || 'https://i.postimg.cc/hvk9Sqqf/rsgo.png';
+      img.onerror = function() { this.onerror = null; this.src = 'https://i.postimg.cc/hvk9Sqqf/rsgo.png'; };
+      const meta = document.createElement('div');
+      meta.className = 'sb-item-meta';
+      meta.innerHTML = '<div class="sb-item-name"></div><div class="sb-item-grp"></div>';
+      meta.querySelector('.sb-item-name').textContent = ch.name;
+      meta.querySelector('.sb-item-grp').textContent = ch.group;
+      row.append(img, meta);
+      row.onclick = () => {
+        activeUrl = ch.url;
+        chTitle.textContent = ch.name.toUpperCase();
+        closeSidebar();
+        loadStream({
+          label: ch.name.toUpperCase(),
+          url: ch.url,
+          drm: drmParam,
+          license: licenseParam,
+          keyId: keyIdParam,
+          key: keyParam,
+          token: tokenParam,
+          headers: headersParam
+        });
+      };
+      sbList.appendChild(row);
+    });
+  }
+
+  function openSidebar() {
+    loadSidebarChannels();
+    renderSidebarList(sbSearch.value || '');
+    sidebar.classList.add('open');
+    sidebarBackdrop.classList.add('open');
+    clearTimeout(hideTimer);
+  }
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    sidebarBackdrop.classList.remove('open');
+    scheduleHide();
+  }
+
   function showToast(msg) {
     pToast.textContent = msg;
     pToast.classList.add('show');
@@ -539,9 +755,6 @@
 
   function renderChips() {
     streamChips.innerHTML = '';
-    if (streamList.length <= 1) {
-      streamChips.style.display = 'flex';
-    }
     streamList.forEach((s, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -551,6 +764,7 @@
         e.stopPropagation();
         if (idx === activeStreamIdx) return;
         activeStreamIdx = idx;
+        activeUrl = s.url;
         renderChips();
         loadStream(streamList[idx]);
       };
@@ -559,7 +773,7 @@
   }
 
   function scheduleHide() {
-    if (isLocked) return;
+    if (isLocked || sidebar.classList.contains('open')) return;
     controls.classList.remove('hidden');
     clearTimeout(hideTimer);
     if (!video.paused) {
@@ -571,7 +785,7 @@
   }
 
   playerWrap.addEventListener('click', (e) => {
-    if (e.target.closest('button') || e.target.closest('#qualityMenu') || e.target.closest('#seekBarWrap') || e.target.closest('#streamChips')) return;
+    if (e.target.closest('button') || e.target.closest('#qualityMenu') || e.target.closest('#seekBarWrap') || e.target.closest('#streamChips') || e.target.closest('#channelSidebar')) return;
     if (isLocked) {
       unlockFab.classList.add('show');
       setTimeout(() => { if (isLocked) unlockFab.classList.remove('show'); }, 2200);
@@ -585,6 +799,7 @@
   lockBtn.onclick = (e) => {
     e.stopPropagation();
     isLocked = true;
+    closeSidebar();
     controls.classList.add('hidden');
     qualityMenu.classList.remove('open');
     unlockFab.classList.add('show');
@@ -641,11 +856,17 @@
       else showToast('PiP not supported');
     } catch (e) { showToast('PiP unavailable'); }
   };
-  listBtn.onclick = () => {
-    streamChips.scrollIntoView({ behavior: 'smooth', inline: 'center' });
-    showToast(streamList.length + ' server(s) available');
-    scheduleHide();
+
+  // Left icon: Open all channels sidebar (disabled for Live Events matches)
+  listBtn.onclick = (e) => {
+    e.stopPropagation();
+    if (isLiveEvent) return;
+    openSidebar();
   };
+  sbCloseBtn.onclick = closeSidebar;
+  sidebarBackdrop.onclick = closeSidebar;
+  sbSearch.addEventListener('input', () => renderSidebarList(sbSearch.value || ''));
+
   aspectBtn.onclick = () => {
     fitIdx = (fitIdx + 1) % fitModes.length;
     video.style.objectFit = fitModes[fitIdx];
@@ -658,6 +879,7 @@
   };
 
   const goBack = () => {
+    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
     if (history.length > 1) history.back();
     else location.href = 'index.html';
   };
@@ -735,6 +957,7 @@
       loader.classList.add('hide');
       return;
     }
+    activeUrl = s.url;
     loader.classList.remove('hide');
     errorBox.classList.remove('show');
     await destroyPlayers();
@@ -823,6 +1046,7 @@
     }
   }
 
+  enterLandscapeFullscreen();
   renderChips();
   if (streamList.length) loadStream(streamList[activeStreamIdx]);
   else {
