@@ -1,9 +1,3 @@
-Playrrrr.html থেকে চিকন ব্যানার বিজ্ঞাপনটি (320x50 / #adMountSmall এবং bauval.org স্ক্রিপ্ট) সরিয়ে দেওয়া হয়েছে এবং প্লেব্যাক দ্রুত শুরু করার জন্য বেশ কিছু অপ্টিমাইজেশন যুক্ত করা হয়েছে।
-কী কী পরিবর্তন করা হয়েছে
- * চিকন ব্যানার রিমুভ: .ad-box-small, #adMountSmall এবং mountBannerAds()-এর ভেতরের 320x50 ব্যানার লোডিং লজিক বাদ দেওয়া হয়েছে (বাকি 300x250 বক্স অপরিবর্তিত রাখা হয়েছে)।
- * দ্রুত নেটওয়ার্ক ও স্টার্টআপ: CDN, ফন্ট ও কনফিগ ডোমেইনের জন্য dns-prefetch ও preconnect যুক্ত করা হয়েছে, এবং অপ্রয়োজনীয় 300ms বিলম্ব সরানো হয়েছে।
- * HLS ও Shaka টিউনিং: capLevelToPlayerSize, কম টাইমআউট, দ্রুত liveSyncDurationCount এবং Shaka-তে abr.switchInterval কমিয়ে প্রথম ফ্রেম দ্রুত দেখানোর ব্যবস্থা করা হয়েছে।
- * DOM/Observer সাশ্রয়: Smart TV ফোকাস আপডেটে MutationObserver-এর বদলে debounced আপডেট ব্যবহার করা হয়েছে, যাতে লোডিংয়ের সময় মূল থ্রেড হালকা থাকে।
 <!DOCTYPE html>
 <html lang="en">
 <head>
