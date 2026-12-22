@@ -919,40 +919,58 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
   padding:60px 20px;
 }
 .plm-card{
-  background:#1A1F28;
-  border:1px solid #262E3B;
-  border-radius:20px;
-  padding:16px 14px;
+  position:relative;
+  background:linear-gradient(155deg,#171E29 0%,#11161F 100%);
+  border:1px solid #263142;
+  border-left:4px solid var(--accent,#FF7A00);
+  border-radius:18px;
+  padding:15px 15px 13px;
   display:flex;
-  align-items:center;
+  flex-direction:column;
   gap:12px;
+  box-shadow:0 10px 24px rgba(0,0,0,.32);
 }
+.plm-card-top{display:flex;align-items:center;gap:12px;min-width:0}
 .plm-ico{
-  width:56px;height:56px;min-width:56px;
+  width:48px;height:48px;min-width:48px;
   border-radius:14px;
-  background:#242C39;
+  background:rgba(255,122,0,.12);
+  border:1px solid rgba(255,122,0,.32);
   display:flex;align-items:center;justify-content:center;
   color:var(--accent,#FF7A00);
 }
-.plm-ico svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.plm-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
-.plm-name{font-size:17px;font-weight:700;color:#F8FAFC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plm-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.plm-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.plm-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.plm-name{font-size:16.5px;font-weight:800;color:#F8FAFC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plm-pill{
-  display:inline-flex;align-items:center;width:fit-content;
-  padding:4px 11px;border-radius:8px;
-  background:rgba(255,122,0,.14);border:1px solid rgba(255,122,0,.38);
-  color:var(--accent,#FF7A00);font-size:12px;font-weight:700;
+  display:inline-flex;align-items:center;gap:5px;width:fit-content;
+  padding:3px 10px;border-radius:999px;
+  background:rgba(255,122,0,.14);border:1px solid rgba(255,122,0,.35);
+  color:var(--accent,#FF7A00);font-size:11px;font-weight:800;flex-shrink:0;
 }
-.plm-url{font-size:12.5px;color:#9AA6B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:text;-webkit-user-select:text}
+.plm-url{font-size:12px;color:#8D9BB0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:text;-webkit-user-select:text}
+.plm-card-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-top:10px;border-top:1px solid #222B3A;
+}
+.plm-open-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:8px 14px;border-radius:11px;
+  border:1px solid rgba(255,122,0,.45);
+  background:rgba(255,122,0,.15);
+  color:#FF9E44;font-size:12.5px;font-weight:800;cursor:pointer;
+}
+.plm-open-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 .plm-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .plm-act{
-  width:46px;height:46px;border-radius:14px;
-  border:0;background:#28303E;color:#F1F5F9;
-  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  height:36px;padding:0 11px;border-radius:10px;
+  border:1px solid #2C3748;background:#1D2532;color:#E2E8F0;
+  display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer;
 }
 .plm-act:active{transform:scale(.95)}
-.plm-act svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
-.plm-act.del{color:#F87171}
+.plm-act svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.plm-act.del{color:#F87171;border-color:rgba(248,113,113,.28);background:rgba(248,113,113,.08)}
 .plm-fab{
   position:fixed;
   right:20px;
@@ -1595,7 +1613,7 @@ function switchTab(tab,keepSearch=false){
   document.querySelectorAll('.bnav').forEach(b=>b.classList.remove('active'));
   const btn=tab==='events'?document.getElementById('navEvents'):tab==='home'?document.getElementById('navHome'):document.getElementById('navCategory');
   if(btn)btn.classList.add('active');
-  if(tab==='home')cat='All';
+  if(tab==='home'){ cat='All'; }
   const gridEl=document.getElementById('grid');
   if(gridEl)gridEl.style.display=tab==='events'?'none':'grid';
   syncSubPageBar();
@@ -2455,10 +2473,14 @@ function renderGrid(reset=true){
     else if(currentGroupFilter==='__recent__'){list=getRecent().map(r=>({...r,logo:r.logo||all.find(x=>x.url===r.url)?.logo||''}));titleLabel='Recent';}
     else if(currentGroupFilter==='__playlist__'){
       const cpList=getCustomPl();
-      const cpObj=cpList.find(x=>normName(x.name)===normName(selectedPlaylistName)) || cpList.find(x=>normName(x.url)===window._selectedPlaylistKey);
-      const key=window._selectedPlaylistKey || normName((cpObj && cpObj.url) || selectedPlaylistName);
+      const cpObj=cpList.find(x=>normName(x.url)===window._selectedPlaylistKey) || cpList.find(x=>normName(x.name)===normName(selectedPlaylistName));
       const map=window._customPlaylistChannels || {};
-      list = Array.isArray(map[key]) ? map[key] : [];
+      const keys=[window._selectedPlaylistKey, normName(cpObj && cpObj.url), window._selectedPlaylistNameKey, normName(selectedPlaylistName)].filter(Boolean);
+      let found=[];
+      for(const k of keys){
+        if(Array.isArray(map[k]) && map[k].length){ found=map[k]; break; }
+      }
+      list = found.slice();
       titleLabel=(cpObj && cpObj.name) || selectedPlaylistName;
     }
     else{list=all.filter(c=>normName(cleanGroupName(c.group))===normName(currentGroupFilter));titleLabel=currentGroupFilter;}
@@ -2556,70 +2578,96 @@ function renderPlaylistsPopup(){
     const card = document.createElement('div');
     card.className = 'plm-card';
 
+    const top = document.createElement('div');
+    top.className = 'plm-card-top';
+
     const ico = document.createElement('div');
     ico.className = 'plm-ico';
     ico.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 6h11M3 12h11M3 18h7M19 15v6M16 18h6"/></svg>';
 
     const meta = document.createElement('div');
     meta.className = 'plm-meta';
+
+    const titleRow = document.createElement('div');
+    titleRow.className = 'plm-title-row';
+
     const nm = document.createElement('div');
     nm.className = 'plm-name';
     nm.textContent = p.name || 'My Playlist';
-    const _plMap = window._customPlaylistChannels || {}; const chCount = Array.isArray(_plMap[normName(p.url || p.name)]) ? _plMap[normName(p.url || p.name)].length : 0;
+
+    const _plMap = window._customPlaylistChannels || {};
+    const plKeyUrl = normName(p.url || '');
+    const plKeyName = normName(p.name || '');
+    const cachedList = (plKeyUrl && Array.isArray(_plMap[plKeyUrl])) ? _plMap[plKeyUrl] : ((plKeyName && Array.isArray(_plMap[plKeyName])) ? _plMap[plKeyName] : []);
+    const chCount = cachedList.length;
+
     const pill = document.createElement('span');
     pill.className = 'plm-pill';
-    pill.textContent = chCount > 0 ? ('Playlists • ' + chCount + ' ch') : 'Playlists';
+    pill.textContent = chCount > 0 ? (chCount + ' ch') : 'M3U';
+
+    titleRow.append(nm, pill);
+
     const url = document.createElement('div');
     url.className = 'plm-url';
-    url.textContent = p.url || '';
-    meta.append(nm, pill, url);
+    url.textContent = /^data:/i.test(p.url||'') ? 'Uploaded M3U File' : (p.url || '');
 
-    const actions = document.createElement('div');
-    actions.className = 'plm-actions';
+    meta.append(titleRow, url);
+    top.append(ico, meta);
 
-    const homeBtn = document.createElement('button');
-    homeBtn.type = 'button';
-    homeBtn.className = 'plm-act';
-    homeBtn.title = 'Open Channels';
-    homeBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>';
-    homeBtn.onclick = async () => {
-      selectedPlaylistName = p.name || 'My Playlist';
-      window._selectedPlaylistKey = normName(p.url || selectedPlaylistName);
+    const foot = document.createElement('div');
+    foot.className = 'plm-card-foot';
+
+    const openPlaylistChannels = async () => {
+      const plName = p.name || 'My Playlist';
+      const primaryKey = normName(p.url || plName);
+      selectedPlaylistName = plName;
+      window._selectedPlaylistKey = primaryKey;
+      window._selectedPlaylistNameKey = normName(plName);
       currentGroupFilter = '__playlist__';
       closePlaylistsPopup();
       closeSettings();
       switchTab('home');
       window._customPlaylistChannels = window._customPlaylistChannels || {};
-      const key = normName(p.url || selectedPlaylistName);
-      isPlaylistLoading = true;
-      renderGrid(true);
-      const list = await loadOne(p);
-      if(list && list.length){
-        const scoped = list.map(ch => ({...ch, source: selectedPlaylistName}));
-        window._customPlaylistChannels[key] = scoped;
-      }else{
-        window._customPlaylistChannels[key] = [];
+      const existing = Array.isArray(window._customPlaylistChannels[primaryKey]) ? window._customPlaylistChannels[primaryKey] : [];
+      if(!existing.length){
+        isPlaylistLoading = true;
+        renderGrid(true);
+        const list = await loadOne(p);
+        const scoped = (list || []).map(ch => ({...ch, source: plName}));
+        window._customPlaylistChannels[primaryKey] = scoped;
+        if(plName) window._customPlaylistChannels[normName(plName)] = scoped;
+        isPlaylistLoading = false;
       }
-      isPlaylistLoading = false;
       renderGrid(true);
-      if(!list || !list.length){
+      const finalList = window._customPlaylistChannels[primaryKey] || [];
+      if(!finalList.length){
         showToast('Playlist channels could not load (CORS/URL)');
       }
     };
+
+    const openBtn = document.createElement('button');
+    openBtn.type = 'button';
+    openBtn.className = 'plm-open-btn';
+    openBtn.innerHTML = '<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>Open Channels</span>';
+    openBtn.onclick = openPlaylistChannels;
+
+    const actions = document.createElement('div');
+    actions.className = 'plm-actions';
 
     const editBtn = document.createElement('button');
     editBtn.type = 'button';
     editBtn.className = 'plm-act';
     editBtn.title = 'Edit Playlist';
-    editBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
-    editBtn.onclick = () => openPlaylistModal(idx);
+    editBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Edit</span>';
+    editBtn.onclick = (e) => { e.stopPropagation(); openPlaylistModal(idx); };
 
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'plm-act del';
     delBtn.title = 'Delete Playlist';
-    delBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>';
-    delBtn.onclick = () => {
+    delBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg><span>Delete</span>';
+    delBtn.onclick = (e) => {
+      e.stopPropagation();
       const next = getCustomPl().filter((_, i) => i !== idx);
       saveCustomPl(next);
       showToast('Playlist Removed');
@@ -2627,11 +2675,12 @@ function renderPlaylistsPopup(){
       renderMyPlList();
     };
 
-    actions.append(homeBtn, editBtn, delBtn);
-    card.append(ico, meta, actions);
+    actions.append(editBtn, delBtn);
+    foot.append(openBtn, actions);
+    card.append(top, foot);
     card.addEventListener('click', (e) => {
-      if(e.target.closest('.plm-actions')) return;
-      homeBtn.click();
+      if(e.target.closest('.plm-actions') || e.target.closest('.plm-open-btn')) return;
+      openPlaylistChannels();
     });
     listEl.appendChild(card);
   });
