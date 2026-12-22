@@ -1063,6 +1063,26 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 .plm-card{cursor:pointer}
 .plm-card:hover{border-color:rgba(255,122,0,.45)}
 
+
+/* Enforced White Text on Playlist Cards (keeps orange left border shadow & orange action accents) */
+.plm-card,
+.plm-card .plm-name,
+.plm-card .plm-url,
+.plm-card .plm-card-foot,
+.plm-card .plm-act:not(.del),
+.pl-item,
+.pl-item b {
+  color: #FFFFFF !important;
+}
+.plm-card .plm-url {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+.plm-card .plm-open-btn,
+.plm-card .plm-pill,
+.plm-card .plm-ico {
+  color: var(--accent, #FF7A00) !important;
+}
+
 /* PREMIUM TOAST NOTIFICATION */
 #toast{
   position:fixed;
@@ -2765,7 +2785,45 @@ function initApp(){
     const tpJoin=document.getElementById('telePopupJoin');if(tpJoin)tpJoin.onclick=()=>window.open(CFG.telegram||'https://t.me/RsLiveGo','_blank');
     const tvT=document.getElementById('tvModeToggle');if(tvT)tvT.onclick=()=>{tvMode=!tvMode;localStorage.setItem('rslive_tv_mode',tvMode?'1':'0');localStorage.setItem('rslive_tv_mode_user','1');applyModes();renderGrid(true);};
     const evT=document.getElementById('eventsModeToggle');if(evT)evT.onclick=()=>{eventsMode=!eventsMode;localStorage.setItem('rslive_events_mode',eventsMode?'1':'0');localStorage.setItem('rslive_events_mode_user','1');applyModes();if(eventsMode)switchTab('events');else switchTab('home');};
-    const addPlRow=document.getElementById('addPlRow');if(addPlRow)addPlRow.onclick=()=>openPlaylistsPopup(true);
+    const addPlRow=document.getElementById('addPlRow');if(addPlRow)addPlRow.onclick=()=>{
+      let box=document.getElementById('addPlBox');
+      if(!box){
+        const myBox=document.getElementById('myPlBox');
+        if(myBox){
+          box=document.createElement('div');
+          box.id='addPlBox';
+          box.className='set-expand';
+          box.innerHTML='<div class="ns-pl-fields"><div class="ns-card"><label for="newPlName">Playlist Name</label><input id="newPlName" placeholder="Playlist Name" autocomplete="off"></div><div class="ns-card"><label for="newPlUrl">M3U URL</label><input id="newPlUrl" placeholder="https://.../playlist.m3u" autocomplete="off"></div></div><div class="ns-pl-actions"><button type="button" class="ns-pl-cancel" id="cancelPlBtn">Cancel</button><button type="button" class="ns-pl-submit" id="addPlBtn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>Add Playlist</span></button></div>';
+          myBox.parentNode.insertBefore(box,myBox);
+        }
+      }
+      if(box){
+        const willOpen=!box.classList.contains('open');
+        box.classList.toggle('open',willOpen);
+        if(willOpen){
+          const cancelBtn=document.getElementById('cancelPlBtn');
+          if(cancelBtn)cancelBtn.onclick=()=>box.classList.remove('open');
+          const addBtn=document.getElementById('addPlBtn');
+          if(addBtn)addBtn.onclick=()=>{
+            const n=(document.getElementById('newPlName')?.value||'').trim();
+            const u=(document.getElementById('newPlUrl')?.value||'').trim();
+            if(!u)return showToast('Paste M3U URL');
+            let cp=getCustomPl();
+            cp.push({name:n||'My Playlist',url:u});
+            saveCustomPl(cp);
+            document.getElementById('newPlName').value='';
+            document.getElementById('newPlUrl').value='';
+            box.classList.remove('open');
+            showToast('Playlist Added');
+            renderMyPlList();
+            renderPlaylistsPopup();
+            window._rsliveLoadAllPromise=null;
+            loadAll();
+          };
+          setTimeout(()=>document.getElementById('newPlName')?.focus(),60);
+        }
+      }
+    };
     const myPlRow=document.getElementById('myPlRow');if(myPlRow)myPlRow.onclick=()=>openPlaylistsPopup(false);
     const plmBackBtn=document.getElementById('plmBackBtn');if(plmBackBtn)plmBackBtn.onclick=closePlaylistsPopup;
     const plmAddFab=document.getElementById('plmAddFab');
