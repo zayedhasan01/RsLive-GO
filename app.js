@@ -10,11 +10,6 @@
   },true);
 })();
 
-window.addEventListener('beforeinstallprompt', (e)=>{
-  e.preventDefault();
-  window._deferredPrompt = e;
-});
-
 document.getElementById('app').innerHTML=`
 <style>
 :root{
@@ -414,8 +409,6 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 .set-row:active{background:var(--bg-card-2)}
 .set-row .ico{width:34px;height:34px;min-width:34px;border-radius:10px;background:var(--bg-pill);border:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:center;color:var(--accent)!important;flex-shrink:0}
 .set-row .ico svg{width:18px;height:18px;fill:none;stroke:var(--accent)!important;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#adminPanelRow{display:flex!important}
-#adminPanelRow .ico{background:var(--accent-soft)!important;border-color:rgba(255,122,0,.35)!important}
 .set-row span{flex:1;font-size:14.5px;font-weight:600;color:var(--text-primary);line-height:1.3}
 .set-row .arrow{color:var(--text-muted);font-size:18px;flex:none}
 .toggle{width:46px;height:26px;border-radius:999px;background:#1A212B;position:relative;flex-shrink:0;cursor:pointer;border:1px solid var(--border-strong)}
@@ -480,12 +473,6 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 .notif-item p{font-size:12px;color:var(--text-secondary);line-height:1.55;margin-top:4px;white-space:pre-line}
 .notif-item small{display:block;font-size:10px;color:var(--text-muted);margin-top:6px}
 
-#adminOverlay{display:none;position:fixed;inset:0;background:var(--bg-main);z-index:99999;flex-direction:column}
-#adminOverlay.open{display:flex}
-#adminTop{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg-elev);border-bottom:1px solid var(--border-subtle);flex-shrink:0}
-#adminTop b{flex:1;font-size:14.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#adminCloseBtn{border:0;background:var(--live);color:#fff;padding:8px 15px;border-radius:999px;font-weight:800;cursor:pointer;font-size:12px;flex-shrink:0}
-#adminFrame{flex:1;width:100%;border:0;background:#090C10;display:block}
 #searchCountBar{display:none;padding:8px 12px 2px;font-size:12px;color:var(--text-secondary);font-weight:700}
 #searchCountBar b{color:var(--accent)}
 
@@ -679,10 +666,8 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 <div id="telePopup"><div class="tele-card"><button id="telePopupCloseX">✕</button><div class="t-ico"><svg viewBox="0 0 24 24"><path d="M9.04 15.31l-.38 5.32c.54 0 .78-.23 1.06-.5l2.55-2.44 5.28 3.87c.97.53 1.66.25 1.92-.9L24 3.6c.1-.9-.32-1.38-1.1-1.12L1.5 10.2c-.9.35-.88 1.45.14 1.72l5.48 1.71 12.66-8.04c.6-.36 1.14-.17.7.23L9.04 15.31z"/></svg></div><b id="telePopupTitle">Telegram এ জয়েন করো</b><p id="telePopupDesc">নতুন ম্যাচ আর আপডেট সবার আগে পেতে Telegram এ জয়েন করো</p><button class="t-join" id="telePopupJoin">Join Now →</button><button class="t-close" id="telePopupLater">পরে দেখবো</button></div></div>
 
 <div id="notifOverlay"><div class="notif-sheet"><div class="notif-head"><div class="notif-bell-ico">🔔</div><h3>Notifications<small>Latest updates & live matches</small></h3><button id="notifCloseBtn" onclick="document.getElementById('notifOverlay').classList.remove('open')">✕</button></div><div class="notif-list" id="notifList"></div></div></div>
-<div id="adminOverlay"><div id="adminTop"><b>🛡️ Admin Panel</b><button id="adminCloseBtn">✕ Close</button></div><iframe id="adminFrame" allow="clipboard-write"></iframe></div>
 <div id="settingsOverlay"><div class="set-head"><button class="set-back" id="settingsBackBtn"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Settings</h2></div><div class="set-body">
 <div class="set-label">PLAYLIST</div>
-<div class="set-row" id="adminPanelRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 2.5l7.5 3v6.2c0 4.8-3.2 8.3-7.5 9.8-4.3-1.5-7.5-5-7.5-9.8V5.5l7.5-3z"/><path d="M9 11.5l2 2 4-4.5"/></svg></div><span>Admin Panel</span><span class="arrow">›</span></div>
 <div class="set-row" id="addPlRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><span>Add New Playlist</span><span class="arrow">›</span></div>
 <div class="set-expand" id="addPlBox"><input class="set-input" id="newPlName" placeholder="Playlist Name"><input class="set-input" id="newPlUrl" placeholder="M3U URL - https://.../playlist.m3u"><button class="set-btn" id="addPlBtn">+ Add Playlist</button></div>
 <div class="set-row" id="myPlRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div><span>My Playlists</span><span class="arrow">›</span></div>
@@ -694,7 +679,7 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 <div class="set-row"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 2h12v4a6 6 0 01-12 0V2z"/><path d="M6 4H3v2a5 5 0 005 5M18 4h3v2a5 5 0 01-5 5"/><path d="M12 12v4"/><path d="M8 20h8"/><path d="M10 16h4v4h-4z"/></svg></div><span>Events Mode</span><button class="toggle" id="eventsModeToggle"></button></div>
 <div class="set-label">APP</div>
 <div class="set-row" id="checkUpdateRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg></div><span>Check for Update</span></div>
-<div class="set-row" id="settingsInstallBtn"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/></svg></div><span>Install App</span><span class="arrow">›</span></div>
+<div class="set-row" id="settingsDownloadBtn"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/></svg></div><span>Download App</span><span class="arrow">›</span></div>
 <div class="set-row" id="teleRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M9.04 15.31l-.38 5.32c.54 0 .78-.23 1.06-.5l2.55-2.44 5.28 3.87c.97.53 1.66.25 1.92-.9L24 3.6c.1-.9-.32-1.38-1.1-1.12L1.5 10.2c-.9.35-.88 1.45.14 1.72l5.48 1.71 12.66-8.04c.6-.36 1.14-.17.7.23L9.04 15.31z"/></svg></div><span>Telegram</span></div>
 <div class="set-row" id="whatsappRow" style="display:none"><div class="ico"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></div><span>WhatsApp</span></div>
 <div class="set-row" id="aboutRow"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r="1" fill="#fff" stroke="none"/></svg></div><span>About</span><span class="arrow">›</span></div>
@@ -704,7 +689,7 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 <nav id="bottomNav"><button class="bnav active" id="navEvents" onclick="switchTab('events')"><span class="b-ico"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0V4z"/><path d="M8 6H5a3 3 0 003 5M16 6h3a3 3 0 01-3 5"/><path d="M12 13v4M8 20h8M10 17h4"/></svg></span><span class="b-txt">Events</span></button><button class="bnav" id="navHome" onclick="switchTab('home')"><span class="b-ico"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="b-txt">Home</span></button><button class="bnav" id="navCategory" onclick="switchTab('category')"><span class="b-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="b-txt">Categories</span></button></nav>
 `;
 const ABOUT_LOGO_URL='https://i.postimg.cc/8zt8qftS/rslivego.png';
-const ADMIN_PANEL_URL='https://rsgoadmin.bestiptv-pro.workers.dev/';
+const APP_DOWNLOAD_URL='https://filetourl.org/f/evvoxkC6';
 const SITE_URL='https://rslivego.pages.dev';
 const DEFAULT={
   siteName:'RS LIVE GO',
@@ -823,7 +808,7 @@ function applyTheme(){
     const bg=CFG.bgColor||'#090C10';
     let st=document.getElementById('themeStyle');
     if(!st){st=document.createElement('style');st.id='themeStyle';document.head.appendChild(st)}
-    st.textContent=`:root{--accent:${c};--bg-main:${bg}} body,#scrollArea,#settingsOverlay,#aboutOverlay,#adminOverlay{background:${bg}!important} .logo-text .name i{color:${c}!important} .about-body h1 i{color:${c}!important} .toggle.on{border-color:${c}!important;background:${c}!important}`;
+    st.textContent=`:root{--accent:${c};--bg-main:${bg}} body,#scrollArea,#settingsOverlay,#aboutOverlay{background:${bg}!important} .logo-text .name i{color:${c}!important} .about-body h1 i{color:${c}!important} .toggle.on{border-color:${c}!important;background:${c}!important}`;
   }catch(e){}
 }
 
@@ -1069,7 +1054,6 @@ function switchMatchSubPage(page){
 }
 
 function switchTab(tab,keepSearch=false){
-  document.getElementById('adminOverlay')?.classList.remove('open');
   document.getElementById('settingsOverlay')?.classList.remove('open');
   document.getElementById('aboutOverlay')?.classList.remove('open');
   if(isSearchOpen()){
@@ -1783,12 +1767,11 @@ async function loadAll(){
       if(!CFG.playlists.length){ isPlaylistLoading=false; renderGrid(); return; }
       CFG.playlists.forEach(p=>{
         loadOne(p).then(list=>{
-          const byUrl=new Map(all.map(x=>[x.url,x]));
           for(const ch of list){
             ch.source=p.name||'TV';
             if(isGenericGroup(ch.group) && p.cat) ch.group=p.cat;
-            const ex=byUrl.get(ch.url);
-            if(!ex){byUrl.set(ch.url,ch);all.push(ch);}
+            const ex=all.find(y=>y.url===ch.url);
+            if(!ex) all.push(ch);
             else{ if(isGenericGroup(ex.group)&&!isGenericGroup(ch.group)) ex.group=ch.group; if(!ex.logo&&ch.logo) ex.logo=ch.logo; }
           }
           _catCache=null;
@@ -1927,11 +1910,9 @@ function renderGrid(reset=true){
 }
 function loadMore(){visibleCount+=60;renderGrid(false)}
 document.getElementById('search').addEventListener('input',()=>{renderGrid(true);renderMatches(false)});
-function openSettings(){renderMyPlList();applyModes();document.getElementById('addPlBox')?.classList.remove('open');document.getElementById('networkStreamBox')?.classList.remove('open');document.getElementById('settingsOverlay').classList.add('open');updateInstallBtnVisibility();registerBackHandler('settings',()=>closeSettings())}
+function openSettings(){renderMyPlList();applyModes();document.getElementById('addPlBox')?.classList.remove('open');document.getElementById('networkStreamBox')?.classList.remove('open');document.getElementById('settingsOverlay').classList.add('open');registerBackHandler('settings',()=>closeSettings())}
 function closeSettings(){document.getElementById('settingsOverlay').classList.remove('open');unregisterBackHandler('settings')}
 function renderMyPlList(){try{const box=document.getElementById('myPlList');if(!box)return;const custom=getCustomPl();if(!custom.length){box.innerHTML='<div style="padding:12px;color:#9a9ab5;font-size:13px;text-align:center;line-height:1.6">No custom playlist<br><span style="font-size:12px">Add New Playlist থেকে Add করো</span></div>';return;}box.innerHTML='';custom.forEach((p)=>{const div=document.createElement('div');div.className='pl-item';const b=document.createElement('b');b.textContent=p.name||p.url;const vb=document.createElement('button');vb.className='view';vb.textContent='View';vb.onclick=()=>{selectedPlaylistName=p.name;currentGroupFilter='__playlist__';closeSettings();switchTab('home');renderGrid(true);};const eb=document.createElement('button');eb.className='edit';eb.textContent='Edit';eb.onclick=()=>{const old=div.querySelector('.edit-box');if(old){old.remove();return;}const eb2=document.createElement('div');eb2.className='edit-box';const nI=document.createElement('input');nI.className='set-input';nI.value=p.name||'';const uI=document.createElement('input');uI.className='set-input';uI.value=p.url||'';const sB=document.createElement('button');sB.className='set-btn';sB.textContent='Save';sB.onclick=()=>{let cp=getCustomPl();cp=cp.filter(x=>x.url!==p.url);cp.push({name:nI.value.trim()||p.name,url:uI.value.trim()||p.url});saveCustomPl(cp);showToast('Saved');renderMyPlList();window._rsliveLoadAllPromise=null;loadAll();};eb2.append(nI,uI,sB);div.appendChild(eb2);};const db=document.createElement('button');db.className='del';db.textContent='Del';db.onclick=()=>{let cp=getCustomPl().filter(x=>x.url!==p.url);saveCustomPl(cp);showToast('Deleted');renderMyPlList();};div.append(b,vb,eb,db);box.appendChild(div);});}catch(e){}}
-function isAppInstalled(){return window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||window.navigator.standalone===true;}
-function updateInstallBtnVisibility(){const b=document.getElementById('settingsInstallBtn');if(!b)return;if(isAppInstalled()){b.style.display='none';return;}b.style.display='flex';}
 function renderNotis(){
   const list=document.getElementById('notifList');const badge=document.getElementById('notifBadge');const bellBtn=document.getElementById('headerBellBtn');
   let notis=Array.isArray(window._cloudNotis)?window._cloudNotis:[];
@@ -2029,58 +2010,9 @@ function initApp(){
       renderNotis();
       registerBackHandler('notif',closeNotifOverlay);
     };
-    const closeAdminOverlay=()=>{
-      unregisterBackHandler('admin');
-      const overlay=document.getElementById('adminOverlay');
-      const frame=document.getElementById('adminFrame');
-      if(overlay) overlay.classList.remove('open');
-      if(frame) frame.src='about:blank';
-      _cloudLoaded=false;
-      window._rsliveLoadAllPromise=null;
-      loadAll();
-    };
-    const adminRow=document.getElementById('adminPanelRow');
-    if(adminRow) adminRow.onclick=()=>{
-      document.getElementById('settingsOverlay').classList.remove('open');
-      unregisterBackHandler('settings');
-      const overlay=document.getElementById('adminOverlay');
-      const frame=document.getElementById('adminFrame');
-      if(frame) frame.src=ADMIN_PANEL_URL;
-      if(overlay) overlay.classList.add('open');
-      registerBackHandler('admin',closeAdminOverlay);
-    };
-    const adminClose=document.getElementById('adminCloseBtn');
-    if(adminClose) adminClose.onclick=closeAdminOverlay;
-    const triggerNativeInstall=async()=>{
-      if(!window._deferredPrompt) return false;
-      try{
-        const promptEvt=window._deferredPrompt;
-        window._deferredPrompt=null;
-        await promptEvt.prompt();
-        const choice=await promptEvt.userChoice;
-        if(choice&&choice.outcome==='accepted'){
-          showToast('Rs Live Go ইনস্টল হচ্ছে...');
-          updateInstallBtnVisibility();
-        }else{
-          showToast('ইনস্টল বাতিল করা হয়েছে');
-        }
-        return true;
-      }catch(e){
-        return false;
-      }
-    };
-    const settingsInstall=document.getElementById('settingsInstallBtn');
-    if(settingsInstall) settingsInstall.onclick=async()=>{
-      if(isAppInstalled()){
-        showToast('অ্যাপটি ইতিমধ্যে ইনস্টল করা আছে');
-        return;
-      }
-      document.getElementById('settingsOverlay').classList.remove('open');
-      unregisterBackHandler('settings');
-      const triggered=await triggerNativeInstall();
-      if(!triggered){
-        showToast('ব্রাউজারের ⋮ মেনু থেকে Add to Home Screen চাপুন');
-      }
+    const settingsDownload=document.getElementById('settingsDownloadBtn');
+    if(settingsDownload) settingsDownload.onclick=()=>{
+      window.open(APP_DOWNLOAD_URL,'_blank','noopener,noreferrer');
     };
   }catch(e){}
 }
@@ -2117,16 +2049,6 @@ try{
     if(_handlingPopState) return;
     _handlingPopState = true;
     try{
-      if(document.getElementById('adminOverlay')?.classList.contains('open')){
-        const overlay=document.getElementById('adminOverlay');
-        const frame=document.getElementById('adminFrame');
-        if(overlay) overlay.classList.remove('open');
-        if(frame) frame.src='about:blank';
-        unregisterBackHandler('admin');
-        _cloudLoaded=false;window._rsliveLoadAllPromise=null;loadAll();
-        openSettings();
-        return;
-      }
       if(document.getElementById('aboutOverlay')?.classList.contains('open')){
         document.getElementById('aboutOverlay').classList.remove('open');
         unregisterBackHandler('about');
@@ -2182,6 +2104,6 @@ try{
       setTimeout(()=>{ _handlingPopState = false; }, 50);
     }
   });
-  setInterval(()=>loadMatches(true),120000);
+  setInterval(()=>loadMatches(true),60000);
   setInterval(()=>renderMatches(false),1000);
 }catch(e){}
