@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>RS LIVE GO Player</title>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.11.2/shaka-player.compiled.js"></script>
@@ -22,7 +22,7 @@
   }
   * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   html, body {
-    width: 100vw; height: 100vh;
+    width: 100%; height: 100dvh; min-height: 100vh;
     background: var(--bg);
     color: var(--text);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -30,8 +30,8 @@
   }
   #playerWrap {
     position: relative;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100dvh;
     background: #000;
     display: flex;
     align-items: center;
@@ -630,16 +630,42 @@
   chTitle.textContent = initialName.toUpperCase();
   document.title = initialName + ' - RS LIVE GO';
 
-  async function enterLandscapeFullscreen() {
+  let fsRequestedOnce = false;
+  async function enterLandscapeFullscreen(fromGesture = false) {
     try {
       if (screen.orientation && typeof screen.orientation.lock === 'function') {
         await screen.orientation.lock('landscape').catch(() => {});
       }
     } catch (e) {}
     try {
-      if (!document.fullscreenElement) {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!fsEl && (fromGesture || !fsRequestedOnce)) {
+        fsRequestedOnce = true;
         const req = playerWrap.requestFullscreen || playerWrap.webkitRequestFullscreen || playerWrap.msRequestFullscreen;
         if (req) await req.call(playerWrap).catch(() => {});
+      }
+    } catch (e) {}
+  }
+
+  async function restorePortraitOnExit() {
+    try {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) {
+        const exitFn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+        if (exitFn) await exitFn.call(document).catch(() => {});
+      }
+    } catch (e) {}
+    try {
+      if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+        screen.orientation.unlock();
+      }
+    } catch (e) {}
+    try {
+      if (screen.orientation && typeof screen.orientation.lock === 'function') {
+        await screen.orientation.lock('portrait-primary').catch(() => {});
+        setTimeout(() => {
+          try { screen.orientation.unlock(); } catch (e) {}
+        }, 250);
       }
     } catch (e) {}
   }
@@ -649,7 +675,7 @@
   let hideTimer = null;
   let isLocked = false;
   let toastTimer = null;
-  let fitModes = ['cover', 'contain', 'fill'];
+  let fitModes = ['cover', 'fill', 'contain'];
   let fitIdx = 0;
   let activeUrl = initialUrl;
 
@@ -816,6 +842,12 @@
     }
   }
 
+  playerWrap.addEventListener('pointerdown', () => {
+    if (!document.fullscreenElement && !document.webkitFullscreenElement && !isLocked) {
+      enterLandscapeFullscreen(true);
+    }
+  }, { passive: true });
+
   playerWrap.addEventListener('click', (e) => {
     if (e.target.closest('button') || e.target.closest('#qualityMenu') || e.target.closest('#seekBarWrap') || e.target.closest('#streamChips') || e.target.closest('#channelSidebar')) return;
     if (isLocked) {
@@ -915,11 +947,18 @@
     qualityMenu.classList.toggle('open');
   };
 
-  const goBack = () => {
-    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
-    if (history.length > 1) history.back();
-    else location.href = 'index.html';
+  let isLeaving = false;
+  const goBack = async () => {
+    if (isLeaving) return;
+    isLeaving = true;
+    await destroyPlayers();
+    await restorePortraitOnExit();
+    setTimeout(() => {
+      if (history.length > 1) history.back();
+      else location.href = 'index.html';
+    }, 120);
   };
+  window.addEventListener('pagehide', () => { restorePortraitOnExit(); });
   backBtn.onclick = goBack;
   document.getElementById('errBackBtn').onclick = goBack;
   document.getElementById('errRetryBtn').onclick = () => loadStream(streamList[activeStreamIdx]);
