@@ -415,9 +415,76 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 .toggle:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#7D899C}
 .toggle.on{border-color:var(--accent)!important;background:var(--accent)!important}
 .toggle.on:after{left:23px;background:#090C10!important}
-.set-expand{display:none;padding:4px 2px}.set-expand.open{display:block}
+.set-expand{display:none;padding:6px 2px 10px}.set-expand.open{display:block}
 .set-input{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--border-strong);background:var(--bg-elev);color:#fff;font-size:13.5px;outline:none;margin:4px 0;user-select:text;-webkit-user-select:text}
 .set-btn{width:100%;padding:11px;border:0;border-radius:12px;background:var(--accent)!important;color:#090C10!important;font-weight:800;font-size:13.5px;cursor:pointer;margin-top:4px}
+#addPlBox{
+  background:#090A0C;
+  border:1.5px solid #2A2C32;
+  border-radius:14px;
+  padding:16px 12px 14px;
+  margin-top:4px;
+  margin-bottom:4px;
+}
+#addPlBox .ns-pl-fields{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+#addPlBox .ns-card{
+  min-height:58px;
+  padding:13px 14px;
+  background:#111214;
+  border:1.5px solid #3C3D42;
+  border-radius:8px;
+}
+#addPlBox .ns-card:focus-within{
+  border-color:var(--accent,#FF7A00);
+}
+#addPlBox .ns-card label{
+  background:#090A0C;
+  color:#B8BCC4;
+  font-size:11.5px;
+}
+#addPlBox .ns-card input{
+  font-size:15px;
+}
+#addPlBox .ns-pl-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:14px;
+}
+#addPlBox .ns-pl-cancel{
+  padding:10px 16px;
+  border-radius:999px;
+  border:1px solid #343A46;
+  background:#141820;
+  color:#CBD5E1;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+}
+#addPlBox .ns-pl-submit{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 18px;
+  border-radius:999px;
+  border:1.5px solid #FFFFFF;
+  background:linear-gradient(145deg,#191F28 0%,#0E1218 100%);
+  color:#FF7A00;
+  font-size:13px;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 6px 18px rgba(0,0,0,.45);
+}
+#addPlBox .ns-pl-submit svg{
+  width:15px;
+  height:15px;
+  fill:#FF7A00;
+}
 .pl-item{display:flex;align-items:center;gap:6px;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:12px;padding:10px 12px;margin-top:6px;flex-wrap:wrap}
 .pl-item b{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;color:#fff}
 .pl-item button{border:0;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0}
@@ -844,10 +911,9 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 
 <div id="notifOverlay"><div class="notif-sheet"><div class="notif-head"><div class="notif-bell-ico">🔔</div><h3>Notifications<small>Latest updates & live matches</small></h3><button id="notifCloseBtn" onclick="document.getElementById('notifOverlay').classList.remove('open')">✕</button></div><div class="notif-list" id="notifList"></div></div></div>
 <div id="settingsOverlay"><div class="set-head"><button class="set-back" id="settingsBackBtn"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Settings</h2></div><div class="set-body">
-<div class="set-label">GENERAL</div>
 <div class="set-row" id="networkStreamRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></div><span>Network Stream</span><span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span></div>
 <div class="set-row" id="addPlRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><span>Add New Playlist</span><span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span></div>
-<div class="set-expand" id="addPlBox"><input class="set-input" id="newPlName" placeholder="Playlist Name"><input class="set-input" id="newPlUrl" placeholder="M3U URL - https://.../playlist.m3u"><button class="set-btn" id="addPlBtn">+ Add Playlist</button></div>
+<div class="set-expand" id="addPlBox"><div class="ns-pl-fields"><div class="ns-card"><label for="newPlName">Playlist Name</label><input id="newPlName" placeholder="Playlist Name" autocomplete="off"></div><div class="ns-card"><label for="newPlUrl">M3U URL</label><input id="newPlUrl" placeholder="https://.../playlist.m3u" autocomplete="off"></div></div><div class="ns-pl-actions"><button type="button" class="ns-pl-cancel" id="cancelPlBtn">Cancel</button><button type="button" class="ns-pl-submit" id="addPlBtn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>Add Playlist</span></button></div></div>
 <div class="set-row" id="myPlRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div><span>My Playlists</span><span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span></div>
 <div class="set-expand" id="myPlBox"><div id="myPlList"></div></div>
 <div class="set-row"><div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg></div><span>TV Mode</span><button class="toggle" id="tvModeToggle"></button></div>
@@ -2299,7 +2365,8 @@ function initApp(){
       try{ sessionStorage.removeItem('rslive_autofullscreen'); }catch(e){}
       location.href='player.html?'+p.toString();
     };
-    const addPlBtn=document.getElementById('addPlBtn');if(addPlBtn)addPlBtn.onclick=()=>{const n=document.getElementById('newPlName').value.trim();const u=document.getElementById('newPlUrl').value.trim();if(!u)return showToast('Paste M3U URL');let cp=getCustomPl();cp.push({name:n||'My Playlist',url:u});saveCustomPl(cp);document.getElementById('newPlName').value='';document.getElementById('newPlUrl').value='';showToast('Playlist Added');renderMyPlList();window._rsliveLoadAllPromise=null;loadAll();};
+    const cancelPlBtn=document.getElementById('cancelPlBtn');if(cancelPlBtn)cancelPlBtn.onclick=()=>document.getElementById('addPlBox')?.classList.remove('open');
+    const addPlBtn=document.getElementById('addPlBtn');if(addPlBtn)addPlBtn.onclick=()=>{const n=document.getElementById('newPlName').value.trim();const u=document.getElementById('newPlUrl').value.trim();if(!u)return showToast('Paste M3U URL');let cp=getCustomPl();cp.push({name:n||'My Playlist',url:u});saveCustomPl(cp);document.getElementById('newPlName').value='';document.getElementById('newPlUrl').value='';document.getElementById('addPlBox')?.classList.remove('open');showToast('Playlist Added');renderMyPlList();window._rsliveLoadAllPromise=null;loadAll();};
     const checkUpdate=document.getElementById('checkUpdateRow');if(checkUpdate)checkUpdate.onclick=()=>{showToast('Syncing latest config...');_cloudLoaded=false;window._rsliveLoadAllPromise=null;loadAll().then(()=>showToast('Updated ✅'));};
     const teleRow=document.getElementById('teleRow');if(teleRow)teleRow.onclick=()=>window.open(CFG.telegram||'https://t.me/RsLiveGo','_blank');
     const closeAboutOverlay=()=>{
