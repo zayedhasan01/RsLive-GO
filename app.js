@@ -922,7 +922,7 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
   position:relative;
   background:linear-gradient(155deg,#171E29 0%,#11161F 100%);
   border:1px solid #263142;
-  border-left:4px solid var(--accent,#FF7A00);
+  border-left:4px solid #E2E8F0;
   border-radius:18px;
   padding:15px 15px 13px;
   display:flex;
@@ -934,10 +934,10 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 .plm-ico{
   width:48px;height:48px;min-width:48px;
   border-radius:14px;
-  background:rgba(255,122,0,.12);
-  border:1px solid rgba(255,122,0,.32);
+  background:#1D2532;
+  border:1px solid #344154;
   display:flex;align-items:center;justify-content:center;
-  color:var(--accent,#FF7A00);
+  color:#F8FAFC;
 }
 .plm-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .plm-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
@@ -946,8 +946,8 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 .plm-pill{
   display:inline-flex;align-items:center;gap:5px;width:fit-content;
   padding:3px 10px;border-radius:999px;
-  background:rgba(255,122,0,.14);border:1px solid rgba(255,122,0,.35);
-  color:var(--accent,#FF7A00);font-size:11px;font-weight:800;flex-shrink:0;
+  background:#1D2532;border:1px solid #38465A;
+  color:#F8FAFC;font-size:11px;font-weight:800;flex-shrink:0;
 }
 .plm-url{font-size:12px;color:#8D9BB0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:text;-webkit-user-select:text}
 .plm-card-foot{
@@ -957,9 +957,9 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 .plm-open-btn{
   display:inline-flex;align-items:center;gap:7px;
   padding:8px 14px;border-radius:11px;
-  border:1px solid rgba(255,122,0,.45);
-  background:rgba(255,122,0,.15);
-  color:#FF9E44;font-size:12.5px;font-weight:800;cursor:pointer;
+  border:1px solid #3B495E;
+  background:#1C2430;
+  color:#F8FAFC;font-size:12.5px;font-weight:800;cursor:pointer;
 }
 .plm-open-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 .plm-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
@@ -1080,8 +1080,9 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 .plm-card .plm-open-btn,
 .plm-card .plm-pill,
 .plm-card .plm-ico {
-  color: var(--accent, #FF7A00) !important;
+  color: #FFFFFF !important;
 }
+.plm-card:hover{border-color:#475569}
 
 /* PREMIUM TOAST NOTIFICATION */
 #toast{
@@ -1565,8 +1566,30 @@ function isFav(u){return getFav().some(x=>x.url===u)}
 function toggleFav(ch){try{let f=getFav();if(f.some(x=>x.url===ch.url))f=f.filter(x=>x.url!==ch.url);else f.unshift({url:ch.url,name:ch.name,logo:ch.logo||'',source:ch.source||'',group:ch.group||''});localStorage.setItem('rslive_fav',JSON.stringify(f));return true}catch(e){return false}}
 function getRecent(){try{return JSON.parse(localStorage.getItem('rslive_recent')||'[]')}catch(e){return[]}}
 function saveRecent(ch){try{let r=getRecent().filter(x=>x.url!==ch.url);r.unshift({url:ch.url,name:ch.name,logo:ch.logo||'',source:ch.source||'',group:ch.group||''});localStorage.setItem('rslive_recent',JSON.stringify(r.slice(0,50)))}catch(e){}}
-function getCustomPl(){try{return JSON.parse(localStorage.getItem('rslive_custom_playlists')||'[]')}catch(e){return[]}}
-function saveCustomPl(l){localStorage.setItem('rslive_custom_playlists',JSON.stringify(l))}
+function getCustomPl(){
+  try{
+    const arr = JSON.parse(localStorage.getItem('rslive_custom_playlists')||'[]');
+    if(!Array.isArray(arr)) return [];
+    let mutated = false;
+    const out = arr.map((p, i) => {
+      if(!p || typeof p !== 'object') return p;
+      if(!p.id){ mutated = true; return {...p, id: 'pl_' + Date.now().toString(36) + '_' + i + '_' + Math.random().toString(36).slice(2,6)}; }
+      return p;
+    });
+    if(mutated) localStorage.setItem('rslive_custom_playlists', JSON.stringify(out));
+    return out;
+  }catch(e){return[]}
+}
+function saveCustomPl(l){
+  const list = Array.isArray(l) ? l.map((p, i) => ({...p, id: (p && p.id) || ('pl_' + Date.now().toString(36) + '_' + i + '_' + Math.random().toString(36).slice(2,6))})) : [];
+  localStorage.setItem('rslive_custom_playlists', JSON.stringify(list));
+}
+function getPlaylistKey(p, idx){
+  if(p && p.id) return 'id:' + String(p.id).toLowerCase();
+  const u = String((p && p.url) || '').trim().toLowerCase();
+  const n = String((p && p.name) || '').trim().toLowerCase();
+  return 'pl:' + (idx != null ? idx : 0) + ':' + u + ':' + n;
+}
 
 let _backNavStack = [];
 let _handlingPopState = false;
@@ -2364,15 +2387,14 @@ async function loadAll(){
         renderGrid();
         renderMatches(false);
       };
-      custom.forEach(p=>{
-        const key = normName(p.url || p.name);
+      custom.forEach((p, idx)=>{
+        const key = getPlaylistKey(p, idx);
         window._customPlaylistChannels = window._customPlaylistChannels || {};
         if(Array.isArray(window._customPlaylistChannels[key]) && window._customPlaylistChannels[key].length) return;
         loadOne(p).then(list=>{
-          const scoped = (list||[]).map(ch=>({...ch, source: p.name||'My Playlist'}));
+          const scoped = (list||[]).map(ch=>({...ch, source: p.name||'My Playlist', _plId: p.id, _plKey: key}));
           window._customPlaylistChannels[key] = scoped;
-          if(p.name) window._customPlaylistChannels[normName(p.name)] = scoped;
-          if(currentGroupFilter==='__playlist__') renderGrid(false);
+          if(currentGroupFilter==='__playlist__' && window._selectedPlaylistKey === key) renderGrid(false);
           renderPlaylistsPopup();
         }).catch(()=>{});
       });
@@ -2504,14 +2526,12 @@ function renderGrid(reset=true){
     else if(currentGroupFilter==='__recent__'){list=getRecent().map(r=>({...r,logo:r.logo||all.find(x=>x.url===r.url)?.logo||''}));titleLabel='Recent';}
     else if(currentGroupFilter==='__playlist__'){
       const cpList=getCustomPl();
-      const cpObj=cpList.find(x=>normName(x.url)===window._selectedPlaylistKey) || cpList.find(x=>normName(x.name)===normName(selectedPlaylistName));
+      const selIdx=cpList.findIndex((x,i)=>getPlaylistKey(x,i)===window._selectedPlaylistKey);
+      const cpObj=selIdx>=0 ? cpList[selIdx] : null;
       const map=window._customPlaylistChannels || {};
-      const keys=[window._selectedPlaylistKey, normName(cpObj && cpObj.url), window._selectedPlaylistNameKey, normName(selectedPlaylistName)].filter(Boolean);
-      let found=[];
-      for(const k of keys){
-        if(Array.isArray(map[k])){ found=map[k]; break; }
-      }
-      list = Array.isArray(found) ? found.slice() : [];
+      const exactKey=window._selectedPlaylistKey || (cpObj ? getPlaylistKey(cpObj, selIdx) : '');
+      const found=(exactKey && Array.isArray(map[exactKey])) ? map[exactKey] : [];
+      list = found.filter(ch => !ch._plId || !cpObj || ch._plId === cpObj.id);
       titleLabel=(cpObj && cpObj.name) || selectedPlaylistName;
       currentFiltered=list;
       const show=list.slice(0,visibleCount);
@@ -2640,9 +2660,8 @@ function renderPlaylistsPopup(){
     nm.textContent = p.name || 'My Playlist';
 
     const _plMap = window._customPlaylistChannels || {};
-    const plKeyUrl = normName(p.url || '');
-    const plKeyName = normName(p.name || '');
-    const cachedList = (plKeyUrl && Array.isArray(_plMap[plKeyUrl])) ? _plMap[plKeyUrl] : ((plKeyName && Array.isArray(_plMap[plKeyName])) ? _plMap[plKeyName] : []);
+    const primaryKey = getPlaylistKey(p, idx);
+    const cachedList = Array.isArray(_plMap[primaryKey]) ? _plMap[primaryKey] : [];
     const chCount = cachedList.length;
 
     const pill = document.createElement('span');
@@ -2663,10 +2682,9 @@ function renderPlaylistsPopup(){
 
     const openPlaylistChannels = async () => {
       const plName = p.name || 'My Playlist';
-      const primaryKey = normName(p.url || plName);
       selectedPlaylistName = plName;
       window._selectedPlaylistKey = primaryKey;
-      window._selectedPlaylistNameKey = normName(plName);
+      window._selectedPlaylistNameKey = primaryKey;
       currentGroupFilter = '__playlist__';
       closePlaylistsPopup();
       closeSettings();
@@ -2677,9 +2695,8 @@ function renderPlaylistsPopup(){
         isPlaylistLoading = true;
         renderGrid(true);
         const list = await loadOne(p);
-        const scoped = (list || []).map(ch => ({...ch, source: plName}));
+        const scoped = (list || []).map(ch => ({...ch, source: plName, _plId: p.id, _plKey: primaryKey}));
         window._customPlaylistChannels[primaryKey] = scoped;
-        if(plName) window._customPlaylistChannels[normName(plName)] = scoped;
         isPlaylistLoading = false;
       }
       renderGrid(true);
@@ -2850,19 +2867,21 @@ function initApp(){
         u=cp[_editingPlaylistIndex].url;
       }
       if(!u) return showToast('Paste M3U URL or choose a file');
-      const entry={name:n||_pendingUploadedName||'My Playlist',url:u};
+      const existingId = (_editingPlaylistIndex>=0 && cp[_editingPlaylistIndex] && cp[_editingPlaylistIndex].id) ? cp[_editingPlaylistIndex].id : ('pl_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,6));
+      const entry={id:existingId,name:n||_pendingUploadedName||'My Playlist',url:u};
+      let targetIdx = _editingPlaylistIndex;
       if(_editingPlaylistIndex>=0 && cp[_editingPlaylistIndex]){ cp[_editingPlaylistIndex]=entry; showToast('Playlist Updated'); }
-      else{ cp.push(entry); showToast('Playlist Added'); }
+      else{ cp.push(entry); targetIdx = cp.length - 1; showToast('Playlist Added'); }
       saveCustomPl(cp);
+      const targetKey = getPlaylistKey(entry, targetIdx);
       closePlaylistModal();
       renderPlaylistsPopup();
       renderMyPlList();
       loadOne(entry).then(list=>{
         window._customPlaylistChannels=window._customPlaylistChannels||{};
-        const key=normName(entry.url||entry.name);
-        window._customPlaylistChannels[key]=(list||[]).map(ch=>({...ch,source:entry.name}));
+        window._customPlaylistChannels[targetKey]=(list||[]).map(ch=>({...ch,source:entry.name,_plId:entry.id,_plKey:targetKey}));
         renderPlaylistsPopup();
-        if(currentGroupFilter==='__playlist__' && normName(selectedPlaylistName)===normName(entry.name)) renderGrid(true);
+        if(currentGroupFilter==='__playlist__' && window._selectedPlaylistKey===targetKey) renderGrid(true);
       }).catch(()=>{});
     };
     const closeNetworkStream=()=>{
