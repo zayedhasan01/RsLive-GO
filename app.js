@@ -2029,13 +2029,13 @@ async function loadAll(){
 function getGroupCounts(){const map=new Map();all.forEach(c=>{const g=cleanGroupName(c.group);const k=normName(g);if(!map.has(k))map.set(k,{name:g,count:0});map.get(k).count++});return [...map.values()].sort((a,b)=>b.count-a.count)}
 function getGroupCountByName(name){return all.filter(c=>normName(cleanGroupName(c.group))===normName(name)).length}
 function matchesCat(c,category){return normName(category)==='all'?true:normName(c.source)===normName(category)}
-function makeCatCard(name,count,isFavFlag,onClick,hideCount,logo){const box=document.createElement('div');box.className='cat-box';box.tabIndex=0;if(logo){const im=document.createElement('img');im.src=logo;im.alt=name;im.style.cssText='width:34px;height:34px;min-width:34px;border-radius:9px;object-fit:contain;background:#FFFFFF;border:1px solid #DCE2EA;padding:2px;flex-shrink:0';im.onerror=function(){this.onerror=null;this.src=DEFAULT_CAT_LOGO};box.append(im);}const n=document.createElement('span');n.className='cat-name'+(isFavFlag?' fav':'');n.textContent=name;const ct=document.createElement('span');ct.className='cat-count';ct.textContent=(hideCount||count==null||count==='')?'':String(count);box.append(n,ct);box.addEventListener('click',()=>{pushBackState('cat_channels');onClick()});return box}
+function makeCatCard(name,count,isFavFlag,onClick,hideCount,logo,svgIcon){const box=document.createElement('div');box.className='cat-box';box.tabIndex=0;if(svgIcon){const ic=document.createElement('span');ic.style.cssText='width:34px;height:34px;min-width:34px;border-radius:9px;background:rgba(255,122,0,.14);border:1px solid rgba(255,122,0,.35);display:flex;align-items:center;justify-content:center;color:var(--accent,#FF7A00);flex-shrink:0';ic.innerHTML=svgIcon;box.append(ic);}else if(logo){const im=document.createElement('img');im.src=logo;im.alt=name;im.style.cssText='width:34px;height:34px;min-width:34px;border-radius:9px;object-fit:contain;background:#FFFFFF;border:1px solid #DCE2EA;padding:2px;flex-shrink:0';im.onerror=function(){this.onerror=null;this.src=DEFAULT_CAT_LOGO};box.append(im);}const n=document.createElement('span');n.className='cat-name'+(isFavFlag?' fav':'');n.textContent=name;const ct=document.createElement('span');ct.className='cat-count';ct.textContent=(hideCount||count==null||count==='')?'':String(count);box.append(n,ct);box.addEventListener('click',()=>{pushBackState('cat_channels');onClick()});return box}
 function renderCategoryHome(q=''){
   const grid=document.getElementById('grid');grid.style.display='grid';grid.replaceChildren();
   const fav=getFav();
   const allCats=[];
-  const VSG_TV_LOGO='https://i.postimg.cc/hvk9Sqqf/rsgo.png';
-  allCats.push({name:'All channels',logo:VSG_TV_LOGO,count:all.length,fn:()=>{currentGroupFilter=null;categoryHomeMode=false;cat='All';switchTab('home',true)}});
+  const ALL_SVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+  allCats.push({name:'All channels',svgIcon:ALL_SVG,count:all.length,fn:()=>{currentGroupFilter=null;categoryHomeMode=false;cat='All';switchTab('home',true)}});
   allCats.push({name:'Favorites',count:fav.length||'',fav:true,hide:fav.length===0,fn:()=>{currentGroupFilter='__fav__';categoryHomeMode=false;renderGrid(true)}});
   const order=['Bangla','English','Hindi','Islamic','Kids','Sports'];
   const groups=getGroupCounts();
@@ -2045,9 +2045,9 @@ function renderCategoryHome(q=''){
   const filtered=q?allCats.filter(c=>c.name.toLowerCase().trim().includes(q)):allCats;
   if(!filtered.length){
     grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:30px 10px;color:#9a9ab5">No category found</div>';
-    allCats.forEach(c=>grid.appendChild(makeCatCard(c.name,c.count,c.fav,c.fn,c.hide,c.logo)));
+    allCats.forEach(c=>grid.appendChild(makeCatCard(c.name,c.count,c.fav,c.fn,c.hide,c.logo,c.svgIcon)));
   }else{
-    filtered.forEach(c=>grid.appendChild(makeCatCard(c.name,c.count,c.fav,c.fn,c.hide,c.logo)));
+    filtered.forEach(c=>grid.appendChild(makeCatCard(c.name,c.count,c.fav,c.fn,c.hide,c.logo,c.svgIcon)));
   }
   document.getElementById('loadMoreWrap').style.display='none';
 }
@@ -2296,13 +2296,7 @@ function initApp(){
       if(keyId) p.set('keyId',keyId);
       if(key) p.set('key',key);
       if(Object.keys(headersObj).length) p.set('headers',JSON.stringify(headersObj));
-      try{
-        sessionStorage.setItem('rslive_autofullscreen','1');
-        const el=document.documentElement;
-        const req=el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen||el.msRequestFullscreen;
-        if(req) req.call(el).catch(()=>{});
-        if(screen.orientation && screen.orientation.lock){ screen.orientation.lock('landscape').catch(()=>{}); }
-      }catch(e){}
+      try{ sessionStorage.removeItem('rslive_autofullscreen'); }catch(e){}
       location.href='player.html?'+p.toString();
     };
     const addPlBtn=document.getElementById('addPlBtn');if(addPlBtn)addPlBtn.onclick=()=>{const n=document.getElementById('newPlName').value.trim();const u=document.getElementById('newPlUrl').value.trim();if(!u)return showToast('Paste M3U URL');let cp=getCustomPl();cp.push({name:n||'My Playlist',url:u});saveCustomPl(cp);document.getElementById('newPlName').value='';document.getElementById('newPlUrl').value='';showToast('Playlist Added');renderMyPlList();window._rsliveLoadAllPromise=null;loadAll();};
