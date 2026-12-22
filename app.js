@@ -1656,7 +1656,15 @@ function switchTab(tab,keepSearch=false){
   if(tab==='events'&&!eventsMode){tab='home';}
   currentTab=tab;
   categoryHomeMode=(tab==='category');
-  if(tab!=='category' && currentGroupFilter!=='__playlist__')currentGroupFilter=null;
+  if(tab==='home'){
+    currentGroupFilter=null;
+    cat='All';
+    window._selectedPlaylistKey=null;
+    window._selectedPlaylistNameKey=null;
+    window._activePlaylistId='';
+  }else if(tab!=='category' && currentGroupFilter!=='__playlist__'){
+    currentGroupFilter=null;
+  }
   if(!keepSearch){
     document.getElementById('search').value='';
     const cb2=document.getElementById('searchCountBar');if(cb2)cb2.style.display='none';
@@ -2403,6 +2411,13 @@ async function loadAll(){
         loadOne(p).then(list=>{
           const scoped = (list||[]).map(ch=>({...ch, source: p.name||'My Playlist', _plId: p.id, _plKey: key}));
           window._customPlaylistChannels[key] = scoped;
+          for(const ch of scoped){
+            const ex=all.find(y=>y.url===ch.url);
+            if(!ex) all.push(ch);
+            else{ if(isGenericGroup(ex.group)&&!isGenericGroup(ch.group)) ex.group=ch.group; if(!ex.logo&&ch.logo) ex.logo=ch.logo; }
+          }
+          _catCache=null;
+          if(!currentGroupFilter && currentTab==='home') renderGrid(false);
           if(p.id) window._customPlaylistChannels['strict:' + p.id] = scoped;
           if(currentGroupFilter==='__playlist__' && window._selectedPlaylistKey === key) renderGrid(false);
           renderPlaylistsPopup();
@@ -2421,12 +2436,11 @@ async function loadAll(){
             const key = normName(p.url || p.name);
             window._customPlaylistChannels[key] = scoped;
             if(p.name) window._customPlaylistChannels[normName(p.name)] = scoped;
-          }else{
-            for(const ch of scoped){
-              const ex=all.find(y=>y.url===ch.url);
-              if(!ex) all.push(ch);
-              else{ if(isGenericGroup(ex.group)&&!isGenericGroup(ch.group)) ex.group=ch.group; if(!ex.logo&&ch.logo) ex.logo=ch.logo; }
-            }
+          }
+          for(const ch of scoped){
+            const ex=all.find(y=>y.url===ch.url);
+            if(!ex) all.push(ch);
+            else{ if(isGenericGroup(ex.group)&&!isGenericGroup(ch.group)) ex.group=ch.group; if(!ex.logo&&ch.logo) ex.logo=ch.logo; }
           }
           doneOne();
         }).catch(()=>{ doneOne(); });
@@ -2586,8 +2600,8 @@ function renderGrid(reset=true){
   if(currentTab==='events'){grid.style.display='none';grid.replaceChildren();if(wrap)wrap.style.display='none';if(feat)feat.style.display='none';return}
   if(currentTab==='category'&&categoryHomeMode){renderCategoryHome();return}
   grid.style.display='grid';if(reset)visibleCount=60;
-  const effCat=currentTab==='home'?'All':cat;
-  currentFiltered=all.filter(c=>matchesCat(c,effCat));
+  const effCat='All';
+  currentFiltered=all;
   const show=currentFiltered.slice(0,visibleCount);
   grid.replaceChildren();
   show.forEach((c,i)=>grid.appendChild(makeChannelCard(c,i)));
