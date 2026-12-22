@@ -847,21 +847,21 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
   position:fixed;
   right:20px;
   bottom:24px;
-  width:64px;
-  height:64px;
-  border-radius:20px;
-  border:1.5px solid rgba(255,122,0,.5);
-  background:linear-gradient(145deg,#241910 0%,#16120E 100%);
-  color:var(--accent,#FF7A00);
+  width:62px;
+  height:62px;
+  border-radius:999px;
+  border:0;
+  background:var(--accent,#FF7A00);
+  color:#FFFFFF;
   display:flex;
   align-items:center;
   justify-content:center;
   cursor:pointer;
-  box-shadow:0 10px 26px rgba(0,0,0,.55), 0 0 0 1px rgba(255,122,0,.22);
+  box-shadow:0 10px 26px rgba(255,122,0,.42), 0 4px 12px rgba(0,0,0,.5);
   z-index:10;
 }
 .ns-fab:active{transform:scale(.95)}
-.ns-fab svg{width:24px;height:24px;fill:var(--accent,#FF7A00)}
+.ns-fab svg{width:24px;height:24px;fill:#FFFFFF;margin-left:2px}
 
 
 /* PLAYLISTS POPUP OVERLAY (Reference: 1000033687.jpg & 1000033688.jpg) */
@@ -932,7 +932,7 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
   border-radius:14px;
   background:#242C39;
   display:flex;align-items:center;justify-content:center;
-  color:#60A5FA;
+  color:var(--accent,#FF7A00);
 }
 .plm-ico svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .plm-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
@@ -940,8 +940,8 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 .plm-pill{
   display:inline-flex;align-items:center;width:fit-content;
   padding:4px 11px;border-radius:8px;
-  background:#132A38;border:1px solid #1E495E;
-  color:#38BDF8;font-size:12px;font-weight:700;
+  background:rgba(255,122,0,.14);border:1px solid rgba(255,122,0,.38);
+  color:var(--accent,#FF7A00);font-size:12px;font-weight:700;
 }
 .plm-url{font-size:12.5px;color:#9AA6B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:text;-webkit-user-select:text}
 .plm-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
@@ -958,13 +958,13 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
   right:20px;
   bottom:24px;
   width:60px;height:60px;
-  border-radius:18px;
+  border-radius:999px;
   border:0;
-  background:#38BDF8;
-  color:#081018;
+  background:var(--accent,#FF7A00);
+  color:#FFFFFF;
   display:flex;align-items:center;justify-content:center;
   cursor:pointer;
-  box-shadow:0 10px 26px rgba(0,0,0,.5);
+  box-shadow:0 10px 26px rgba(255,122,0,.42), 0 4px 12px rgba(0,0,0,.5);
   z-index:10;
 }
 .plm-fab svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
@@ -2192,13 +2192,18 @@ async function getPlaylistsFromSW(){
 async function loadOne(p){
   if(!p||typeof p.url!=='string'||!p.url.trim())return[];
   const playlistUrl=p.url.trim();
-  const tf=async(u)=>{const r=await fetchWithTimeout(u,6500);const body=await r.text();const parsed=parse(body);if(!parsed.length)throw new Error('Empty');return parsed};
+  const tf=async(u)=>{const r=await fetchWithTimeout(u,9000);const body=await r.text();const parsed=parse(body);if(!parsed.length)throw new Error('Empty');return parsed};
+  const proxies=[
+    (CFG.proxyUrl||PROXY_BASE_FALLBACK)+encodeURIComponent(playlistUrl),
+    'https://corsproxy.io/?'+encodeURIComponent(playlistUrl)
+  ];
   if(p.useProxy){
-    try{const proxy=(CFG.proxyUrl||PROXY_BASE_FALLBACK)+encodeURIComponent(playlistUrl);return await tf(proxy)}catch(e){}
+    for(const pr of proxies){ try{return await tf(pr)}catch(e){} }
     try{return await tf(playlistUrl)}catch(e){return[]}
   }
   try{return await tf(playlistUrl)}catch(e){}
-  try{const proxy=(CFG.proxyUrl||PROXY_BASE_FALLBACK)+encodeURIComponent(playlistUrl);return await tf(proxy)}catch(e){return[]}
+  for(const pr of proxies){ try{return await tf(pr)}catch(e){} }
+  return [];
 }
 function parse(t){
   const lines=t.split(/\r?\n/);const out=[];let ch=null;
@@ -2353,7 +2358,14 @@ function renderGrid(reset=true){
     let titleLabel='Category';
     if(currentGroupFilter==='__fav__'){list=getFav().map(r=>({...r,logo:r.logo||all.find(x=>x.url===r.url)?.logo||''}));titleLabel='Favorites';}
     else if(currentGroupFilter==='__recent__'){list=getRecent().map(r=>({...r,logo:r.logo||all.find(x=>x.url===r.url)?.logo||''}));titleLabel='Recent';}
-    else if(currentGroupFilter==='__playlist__'){list=all.filter(c=>normName(c.source)===normName(selectedPlaylistName));titleLabel=selectedPlaylistName;}
+    else if(currentGroupFilter==='__playlist__'){
+      list=all.filter(c=>normName(c.source)===normName(selectedPlaylistName));
+      if(!list.length){
+        const cpObj=getCustomPl().find(x=>normName(x.name)===normName(selectedPlaylistName));
+        if(cpObj && cpObj.url) list=all.filter(c=>c.url===cpObj.url);
+      }
+      titleLabel=selectedPlaylistName;
+    }
     else{list=all.filter(c=>normName(cleanGroupName(c.group))===normName(currentGroupFilter));titleLabel=currentGroupFilter;}
     currentFiltered=list;
     const show=list.slice(0,visibleCount);
@@ -2434,9 +2446,10 @@ function renderPlaylistsPopup(){
     const nm = document.createElement('div');
     nm.className = 'plm-name';
     nm.textContent = p.name || 'My Playlist';
+    const chCount = all.filter(c => normName(c.source) === normName(p.name)).length;
     const pill = document.createElement('span');
     pill.className = 'plm-pill';
-    pill.textContent = 'Playlists';
+    pill.textContent = chCount > 0 ? ('Playlists • ' + chCount + ' ch') : 'Playlists';
     const url = document.createElement('div');
     url.className = 'plm-url';
     url.textContent = p.url || '';
@@ -2450,13 +2463,30 @@ function renderPlaylistsPopup(){
     homeBtn.className = 'plm-act';
     homeBtn.title = 'Open Channels';
     homeBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>';
-    homeBtn.onclick = () => {
-      selectedPlaylistName = p.name;
+    homeBtn.onclick = async () => {
+      selectedPlaylistName = p.name || 'My Playlist';
       currentGroupFilter = '__playlist__';
       closePlaylistsPopup();
       closeSettings();
       switchTab('home');
+      isPlaylistLoading = true;
       renderGrid(true);
+      const list = await loadOne(p);
+      if(list && list.length){
+        for(const ch of list){
+          ch.source = selectedPlaylistName;
+          if(isGenericGroup(ch.group) && p.cat) ch.group = p.cat;
+          const ex = all.find(y => y.url === ch.url);
+          if(!ex) all.push(ch);
+          else { ex.source = selectedPlaylistName; if(!ex.logo && ch.logo) ex.logo = ch.logo; }
+        }
+        _catCache = null;
+      }
+      isPlaylistLoading = false;
+      renderGrid(true);
+      if(!all.some(c => normName(c.source) === normName(selectedPlaylistName))){
+        showToast('Playlist channels could not load (CORS/URL)');
+      }
     };
 
     const editBtn = document.createElement('button');
@@ -2585,6 +2615,16 @@ function initApp(){
       renderMyPlList();
       window._rsliveLoadAllPromise=null;
       loadAll();
+      loadOne(entry).then(list=>{
+        if(list&&list.length){
+          for(const ch of list){
+            ch.source=entry.name;
+            if(!all.some(y=>y.url===ch.url)) all.push(ch);
+          }
+          renderPlaylistsPopup();
+          if(currentGroupFilter==='__playlist__') renderGrid(true);
+        }
+      }).catch(()=>{});
     };
     const closeNetworkStream=()=>{
       document.getElementById('networkStreamOverlay')?.classList.remove('open');
