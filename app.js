@@ -648,12 +648,12 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 }
 
 
-/* PREMIUM NETWORK STREAM OVERLAY (Matching Screenshot 1000033661 + Orange Theme) */
+/* NETWORK STREAM OVERLAY (Exact Match to Screenshot 1000033661_2.jpg) */
 #networkStreamOverlay{
   display:none;
   position:fixed;
   inset:0;
-  background:#090C10;
+  background:#090A0C;
   z-index:3500;
   flex-direction:column;
   overflow-y:auto;
@@ -666,64 +666,65 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
   padding:14px 16px;
   position:sticky;
   top:0;
-  background:#11151C;
-  border-bottom:1px solid #1E2530;
+  background:#1C1D20;
+  border-bottom:1px solid #26272B;
   z-index:5;
 }
 .ns-head button{
-  width:38px;height:38px;min-width:38px;
-  border-radius:10px;
-  border:1px solid #26303E;
-  background:#181E27;
-  color:#E2E8F0;
+  width:36px;height:36px;min-width:36px;
+  border-radius:999px;
+  border:0;
+  background:transparent;
+  color:#E5E7EB;
   display:flex;align-items:center;justify-content:center;
   cursor:pointer;
 }
-.ns-head button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
-.ns-head h2{flex:1;font-size:19px;font-weight:800;color:#F3F6FA;letter-spacing:.15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ns-head button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.ns-head h2{flex:1;font-size:20px;font-weight:700;color:#F3F4F6;letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ns-body{
-  padding:18px 16px 104px;
+  padding:22px 16px 110px;
   display:flex;
   flex-direction:column;
-  gap:13px;
+  gap:18px;
   max-width:540px;
   width:100%;
   margin:0 auto;
 }
 .ns-card{
-  background:#12161D;
-  border:1.5px solid #2B3340;
-  border-radius:12px;
-  padding:13px 16px;
+  position:relative;
+  background:#111214;
+  border:1.5px solid #3C3D42;
+  border-radius:8px;
+  padding:16px 16px 15px;
   display:flex;
-  flex-direction:column;
-  justify-content:center;
+  align-items:center;
   min-height:66px;
 }
-.ns-card:focus-within{
-  border-color:var(--accent,#FF7A00);
-  box-shadow:0 0 0 2px rgba(255,122,0,.16);
-}
+.ns-card:focus-within{border-color:#9CA3AF}
 .ns-card label{
-  font-size:15.5px;
-  font-weight:600;
-  color:#CBD5E1;
-  line-height:1.25;
-  margin-bottom:3px;
+  position:absolute;
+  top:-9px;
+  left:12px;
+  background:#090A0C;
+  padding:0 5px;
+  font-size:12px;
+  font-weight:500;
+  color:#B8BCC4;
+  line-height:1;
 }
 .ns-card input{
   width:100%;
   background:transparent;
   border:0;
   outline:0;
-  color:#FFFFFF;
-  font-size:14.5px;
-  font-weight:500;
-  padding:1px 0;
+  color:#F3F4F6;
+  font-size:17px;
+  font-weight:400;
+  padding:0;
   user-select:text;
   -webkit-user-select:text;
 }
-.ns-card input::placeholder{color:#64748B}
+.ns-card input::placeholder{color:#E5E7EB;opacity:.92}
 .ns-row-2{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -731,66 +732,69 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
   margin-top:2px;
 }
 .ns-pill-select{
-  background:#12161D;
-  border:1.5px solid #2B3340;
-  border-radius:12px;
-  padding:9px 14px 11px;
-  display:flex;
-  flex-direction:column;
   position:relative;
+  background:#111214;
+  border:1.5px solid #3C3D42;
+  border-radius:8px;
+  padding:14px 36px 12px 14px;
+  display:flex;
+  align-items:center;
+  min-height:60px;
 }
-.ns-pill-select:focus-within{
-  border-color:var(--accent,#FF7A00);
-  box-shadow:0 0 0 2px rgba(255,122,0,.16);
-}
+.ns-pill-select:focus-within{border-color:#9CA3AF}
 .ns-pill-select label{
+  position:absolute;
+  top:-9px;
+  left:12px;
+  background:#090A0C;
+  padding:0 5px;
   font-size:12px;
-  font-weight:600;
-  color:#94A3B8;
-  margin-bottom:2px;
+  font-weight:500;
+  color:#B8BCC4;
+  line-height:1;
 }
 .ns-pill-select select{
   width:100%;
   background:transparent;
   border:0;
   outline:0;
-  color:#F3F6FA;
-  font-size:16px;
-  font-weight:700;
+  color:#F3F4F6;
+  font-size:17px;
+  font-weight:500;
   appearance:none;
   -webkit-appearance:none;
-  padding-right:24px;
   cursor:pointer;
 }
-.ns-pill-select select option{background:#12161D;color:#FFFFFF}
+.ns-pill-select select option{background:#141518;color:#FFFFFF}
 .ns-pill-select::after{
   content:"▾";
   position:absolute;
   right:14px;
-  bottom:11px;
-  color:#CBD5E1;
-  font-size:15px;
+  top:50%;
+  transform:translateY(-50%);
+  color:#A1A6B0;
+  font-size:16px;
   pointer-events:none;
 }
 .ns-fab{
   position:fixed;
   right:20px;
   bottom:24px;
-  width:62px;
-  height:62px;
+  width:64px;
+  height:64px;
   border-radius:20px;
-  border:1.5px solid rgba(255,122,0,.45);
-  background:linear-gradient(145deg,#241910 0%,#16120E 100%);
-  color:var(--accent,#FF7A00);
+  border:0;
+  background:#2B2D32;
+  color:#79C2F2;
   display:flex;
   align-items:center;
   justify-content:center;
   cursor:pointer;
-  box-shadow:0 10px 26px rgba(0,0,0,.55), 0 0 0 1px rgba(255,122,0,.18);
+  box-shadow:0 8px 22px rgba(0,0,0,.55);
   z-index:10;
 }
-.ns-fab:active{transform:scale(.94)}
-.ns-fab svg{width:24px;height:24px;fill:var(--accent,#FF7A00)}
+.ns-fab:active{transform:scale(.95)}
+.ns-fab svg{width:24px;height:24px;fill:#79C2F2}
 
 /* PREMIUM TOAST NOTIFICATION */
 #toast{
@@ -864,28 +868,23 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
   </div>
   <div class="ns-body">
     <div class="ns-card">
-      <label for="directUrl">URL</label>
-      <input id="directUrl" placeholder="https://example.com/stream.mpd" autocomplete="off">
+      <input id="directUrl" placeholder="Media Stream URL" autocomplete="off">
     </div>
     <div class="ns-card">
-      <label for="directCookie">Cookie</label>
-      <input id="directCookie" placeholder="Optional" autocomplete="off">
+      <input id="directCookie" placeholder="Cookie Value" autocomplete="off">
     </div>
     <div class="ns-card">
-      <label for="directReferer">Referer</label>
-      <input id="directReferer" placeholder="Optional" autocomplete="off">
+      <input id="directReferer" placeholder="Referer Value" autocomplete="off">
     </div>
     <div class="ns-card">
-      <label for="directOrigin">Origin</label>
-      <input id="directOrigin" placeholder="Optional" autocomplete="off">
+      <input id="directOrigin" placeholder="Origin Value" autocomplete="off">
     </div>
     <div class="ns-card">
-      <label for="directDrmInput">DRM License</label>
-      <input id="directDrmInput" placeholder="Optional" autocomplete="off">
+      <input id="directDrmInput" placeholder="DRM License URL" autocomplete="off">
     </div>
     <div class="ns-row-2">
       <div class="ns-pill-select">
-        <label for="directUA">User-Agent</label>
+        <label for="directUA">UserAgent</label>
         <select id="directUA">
           <option value="">Default</option>
           <option value="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36">Desktop Chrome</option>
@@ -895,7 +894,7 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
         </select>
       </div>
       <div class="ns-pill-select">
-        <label for="directDrm">DRM Scheme</label>
+        <label for="directDrm">DrmScheme</label>
         <select id="directDrm">
           <option value="widevine">widevine</option>
           <option value="clearkey">clearkey</option>
