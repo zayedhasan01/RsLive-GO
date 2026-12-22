@@ -647,6 +647,197 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
   border-color:#2A3546!important;
 }
 
+
+/* PREMIUM NETWORK STREAM OVERLAY (Matching Reference + Orange Theme) */
+#networkStreamOverlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:var(--bg-main,#090C10);
+  z-index:3500;
+  flex-direction:column;
+  overflow-y:auto;
+}
+#networkStreamOverlay.open{display:flex}
+.ns-head{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:14px 16px;
+  position:sticky;
+  top:0;
+  background:rgba(9,12,16,.96);
+  border-bottom:1px solid #171D25;
+  z-index:5;
+}
+.ns-head button{
+  width:38px;height:38px;min-width:38px;
+  border-radius:12px;
+  border:1px solid var(--border-subtle,#222A35);
+  background:var(--bg-elev,#11161D);
+  color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+}
+.ns-head button svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ns-head h2{font-size:21px;font-weight:800;color:#fff;letter-spacing:.2px}
+.ns-body{
+  padding:16px 16px 104px;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  max-width:540px;
+  width:100%;
+  margin:0 auto;
+}
+.ns-sec-title{
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1.6px;
+  color:#9AA6B8;
+  text-transform:uppercase;
+  margin-bottom:10px;
+  padding-left:4px;
+}
+.ns-stack{display:flex;flex-direction:column;gap:12px}
+.ns-card{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  background:#121720;
+  border:1px solid #242E3C;
+  border-radius:26px;
+  padding:12px 18px;
+  min-height:68px;
+}
+.ns-card:focus-within{
+  border-color:var(--accent,#FF7A00);
+  box-shadow:0 0 0 2px rgba(255,122,0,.16);
+}
+.ns-ico{
+  width:28px;height:28px;min-width:28px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.ns-ico svg{width:22px;height:22px;fill:none;stroke:#CBD5E1;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ns-ico.orange svg{stroke:var(--accent,#FF7A00)}
+.ns-ico.red svg{stroke:#EF4444}
+.ns-field{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ns-field label{
+  font-size:12px;
+  font-weight:700;
+  color:#94A3B8;
+  line-height:1.2;
+}
+.ns-field input, .ns-field select{
+  width:100%;
+  background:transparent;
+  border:0;
+  outline:0;
+  color:#FFFFFF;
+  font-size:15.5px;
+  font-weight:600;
+  padding:2px 0;
+  user-select:text;
+  -webkit-user-select:text;
+}
+.ns-field input::placeholder{color:#526074;font-weight:500}
+.ns-field select option{background:#121720;color:#FFFFFF}
+.ns-row-2{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.ns-pill-select{
+  background:#121720;
+  border:1px solid #242E3C;
+  border-radius:26px;
+  padding:12px 18px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  position:relative;
+}
+.ns-pill-select:focus-within{
+  border-color:var(--accent,#FF7A00);
+  box-shadow:0 0 0 2px rgba(255,122,0,.16);
+}
+.ns-pill-select label{
+  font-size:11.5px;
+  font-weight:700;
+  color:#94A3B8;
+}
+.ns-pill-select select{
+  width:100%;
+  background:transparent;
+  border:0;
+  outline:0;
+  color:#FFFFFF;
+  font-size:15.5px;
+  font-weight:800;
+  appearance:none;
+  -webkit-appearance:none;
+  padding-right:22px;
+  cursor:pointer;
+}
+.ns-pill-select select option{background:#121720;color:#FFFFFF}
+.ns-pill-select::after{
+  content:"▾";
+  position:absolute;
+  right:18px;
+  bottom:12px;
+  color:#CBD5E1;
+  font-size:14px;
+  pointer-events:none;
+}
+.ns-fab{
+  position:fixed;
+  right:20px;
+  bottom:24px;
+  width:60px;
+  height:60px;
+  border-radius:18px;
+  border:0;
+  background:linear-gradient(135deg,#FF9124 0%,var(--accent,#FF7A00) 100%);
+  color:#090C10;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  box-shadow:0 10px 26px rgba(255,122,0,.42);
+  z-index:10;
+}
+.ns-fab:active{transform:scale(.94)}
+.ns-fab svg{width:26px;height:26px;fill:#090C10}
+
+/* PREMIUM TOAST NOTIFICATION */
+#toast{
+  position:fixed;
+  left:50%;
+  bottom:92px;
+  transform:translateX(-50%);
+  background:linear-gradient(145deg,#18202B 0%,#10151D 100%);
+  border:1px solid rgba(255,122,0,.45);
+  box-shadow:0 10px 28px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.04);
+  color:#F8FAFC;
+  padding:11px 18px;
+  border-radius:14px;
+  font-size:12.5px;
+  font-weight:700;
+  letter-spacing:.2px;
+  z-index:99999;
+  opacity:0;
+  pointer-events:none;
+  white-space:nowrap;
+  max-width:92vw;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+#toast.show{opacity:1}
+
 </style>
 <div id="searchOverlay"><button id="searchBack"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><div id="searchPill"><input id="search" placeholder="Search Channel..." autocomplete="off"><button id="searchClear"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div></div>
 <div id="searchCountBar"><span id="searchCount"></span></div>
@@ -674,19 +865,7 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 <div class="set-expand" id="myPlBox"><div id="myPlList"></div></div>
 <div class="set-label">PLAYER</div>
 <div class="set-row" id="networkStreamRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></div><span>Network Stream</span><span class="arrow">›</span></div>
-<div class="set-expand" id="networkStreamBox">
-  <input class="set-input" id="directUrl" placeholder="Stream URL (.m3u8 / .mpd) - https://...">
-  <select class="set-input" id="directDrm" style="color:#F3F6FA;background:#11161D">
-    <option value="">No DRM (Normal / HLS)</option>
-    <option value="clearkey">ClearKey (DRM MPD)</option>
-    <option value="widevine">Widevine (DRM MPD)</option>
-  </select>
-  <input class="set-input" id="directKeyId" placeholder="Key ID (or keyId:key) - Optional for ClearKey">
-  <input class="set-input" id="directKey" placeholder="Key - Optional for ClearKey">
-  <input class="set-input" id="directLicense" placeholder="License URL - Optional for Widevine / ClearKey">
-  <input class="set-input" id="directToken" placeholder="Token / Headers - Optional">
-  <button class="set-btn" id="playDirectBtn">▶ Play Now</button>
-</div>
+
 <div class="set-row"><div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg></div><span>TV Mode</span><button class="toggle" id="tvModeToggle"></button></div>
 <div class="set-row"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 2h12v4a6 6 0 01-12 0V2z"/><path d="M6 4H3v2a5 5 0 005 5M18 4h3v2a5 5 0 01-5 5"/><path d="M12 12v4"/><path d="M8 20h8"/><path d="M10 16h4v4h-4z"/></svg></div><span>Events Mode</span><button class="toggle" id="eventsModeToggle"></button></div>
 <div class="set-label">APP</div>
@@ -696,6 +875,90 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 <div class="set-row" id="whatsappRow" style="display:none"><div class="ico"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></div><span>WhatsApp</span></div>
 <div class="set-row" id="aboutRow"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r="1" fill="#fff" stroke="none"/></svg></div><span>About</span><span class="arrow">›</span></div>
 </div></div>
+
+<div id="networkStreamOverlay">
+  <div class="ns-head">
+    <button id="nsBackBtn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+    <h2>Network Stream</h2>
+  </div>
+  <div class="ns-body">
+    <div>
+      <div class="ns-sec-title">STREAM URL</div>
+      <div class="ns-card">
+        <div class="ns-ico orange"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></div>
+        <div class="ns-field">
+          <label for="directUrl">Media Stream URL</label>
+          <input id="directUrl" placeholder="https://example.com/stream.mpd" autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="ns-sec-title">HEADERS &amp; DRM</div>
+      <div class="ns-stack">
+        <div class="ns-card">
+          <div class="ns-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="#CBD5E1"/><circle cx="15" cy="14" r="1" fill="#CBD5E1"/><circle cx="14" cy="9" r="1" fill="#CBD5E1"/></svg></div>
+          <div class="ns-field">
+            <label for="directCookie">Cookie Value</label>
+            <input id="directCookie" placeholder="Optional" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="ns-card">
+          <div class="ns-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 000 18M12 3a14 14 0 010 18"/></svg></div>
+          <div class="ns-field">
+            <label for="directReferer">Referer Value</label>
+            <input id="directReferer" placeholder="Optional" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="ns-card">
+          <div class="ns-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg></div>
+          <div class="ns-field">
+            <label for="directOrigin">Origin Value</label>
+            <input id="directOrigin" placeholder="Optional" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="ns-card">
+          <div class="ns-ico red"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M17 6l3 3M14 9l2 2"/></svg></div>
+          <div class="ns-field">
+            <label for="directDrmInput">DRM License URL or KID:KEY</label>
+            <input id="directDrmInput" placeholder="Optional" autocomplete="off">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="ns-sec-title">OPTIONS</div>
+      <div class="ns-row-2">
+        <div class="ns-pill-select">
+          <label for="directUA">UserAgent</label>
+          <select id="directUA">
+            <option value="">Default</option>
+            <option value="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36">Desktop Chrome</option>
+            <option value="Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Mobile Safari/537.36">Android Mobile</option>
+            <option value="ExoPlayerLib/2.18.7">ExoPlayer</option>
+            <option value="VLC/3.0.18">VLC Player</option>
+          </select>
+        </div>
+        <div class="ns-pill-select">
+          <label for="directDrm">DrmScheme</label>
+          <select id="directDrm">
+            <option value="clearkey">clearkey</option>
+            <option value="widevine">widevine</option>
+            <option value="">none</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="ns-fab" id="playDirectBtn" aria-label="Play Stream">
+    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+  </button>
+</div>
+
 <div id="aboutOverlay"><div class="about-head"><button class="set-back" id="aboutBackBtn"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>About</h2></div><div class="about-body"><div class="about-logo"><img id="aboutLogoImg" src="https://i.postimg.cc/8zt8qftS/rslivego.png" alt="Rs Live Go Logo" onerror="this.onerror=null;this.src='https://i.postimg.cc/hvk9Sqqf/rsgo.png';"></div><h1 id="aboutSiteName">RS <i>LIVE</i> GO</h1><div class="ver">Version 1.1</div><div class="about-info"><b>Developed By : Rs Live Team</b><span id="aboutCustomText">App : Rs Live Go</span><span>Dhaka, Bangladesh</span></div><div class="about-thanks"><b>Thanks for using Rs Live Go.</b><p>Join Telegram for updates & support.</p></div><button class="about-btn" id="aboutTeleBtn">Join our Telegram</button><button class="about-btn" id="aboutShareBtn">Share this app</button><div class="about-copy" id="aboutCopyText">© 2026 Rs Live Go. All rights reserved.</div></div></div>
 <a class="tele" id="teleBtn" href="https://t.me/RsLiveGo" target="_blank" rel="noopener"></a>
 <nav id="bottomNav"><button class="bnav active" id="navEvents" onclick="switchTab('events')"><span class="b-ico"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0V4z"/><path d="M8 6H5a3 3 0 003 5M16 6h3a3 3 0 01-3 5"/><path d="M12 13v4M8 20h8M10 17h4"/></svg></span><span class="b-txt">Events</span></button><button class="bnav" id="navHome" onclick="switchTab('home')"><span class="b-ico"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="b-txt">Home</span></button><button class="bnav" id="navCategory" onclick="switchTab('category')"><span class="b-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="b-txt">Categories</span></button></nav>
@@ -1994,39 +2257,65 @@ function initApp(){
     const evT=document.getElementById('eventsModeToggle');if(evT)evT.onclick=()=>{eventsMode=!eventsMode;localStorage.setItem('rslive_events_mode',eventsMode?'1':'0');localStorage.setItem('rslive_events_mode_user','1');applyModes();if(eventsMode)switchTab('events');else switchTab('home');};
     const addPlRow=document.getElementById('addPlRow');if(addPlRow)addPlRow.onclick=()=>document.getElementById('addPlBox').classList.toggle('open');
     const myPlRow=document.getElementById('myPlRow');if(myPlRow)myPlRow.onclick=()=>{document.getElementById('myPlBox').classList.toggle('open');renderMyPlList();};
-    const netRow=document.getElementById('networkStreamRow');if(netRow)netRow.onclick=()=>document.getElementById('networkStreamBox').classList.toggle('open');
-    const playDirect=document.getElementById('playDirectBtn');if(playDirect)playDirect.onclick=()=>{
-  const u=document.getElementById('directUrl').value.trim();
-  if(!u) return showToast('Paste link first');
-  let drm=(document.getElementById('directDrm')?.value||'').trim();
-  let keyId=(document.getElementById('directKeyId')?.value||'').trim();
-  let key=(document.getElementById('directKey')?.value||'').trim();
-  const license=(document.getElementById('directLicense')?.value||'').trim();
-  const token=(document.getElementById('directToken')?.value||'').trim();
-  if(keyId && keyId.includes(':') && !key){
-    const parts=keyId.split(':');
-    keyId=parts[0].trim();
-    key=parts[1].trim();
-  }
-  if(!drm && (keyId || key || license)){
-    drm=(keyId && key)?'clearkey':'widevine';
-  }
-  const p=new URLSearchParams({
-    url:u,
-    name:'Network Stream',
-    fs:'1',
-    autoplay:CFG.autoPlay===false?'0':'1',
-    quality:String(CFG.quality||'auto'),
-    water:CFG.waterMark===false?'0':'1',
-    waterText:CFG.waterText||'RS LIVE GO'
-  });
-  if(drm) p.set('drm',drm);
-  if(license) p.set('license',license);
-  if(keyId) p.set('keyId',keyId);
-  if(key) p.set('key',key);
-  if(token) p.set('token',token);
-  location.href='player.html?'+p.toString();
-};
+    const closeNetworkStream=()=>{
+      document.getElementById('networkStreamOverlay')?.classList.remove('open');
+      unregisterBackHandler('network_stream');
+    };
+    const netRow=document.getElementById('networkStreamRow');
+    if(netRow) netRow.onclick=()=>{
+      document.getElementById('settingsOverlay')?.classList.remove('open');
+      unregisterBackHandler('settings');
+      document.getElementById('networkStreamOverlay')?.classList.add('open');
+      registerBackHandler('network_stream',closeNetworkStream);
+    };
+    const nsBack=document.getElementById('nsBackBtn');
+    if(nsBack) nsBack.onclick=closeNetworkStream;
+    const playDirect=document.getElementById('playDirectBtn');
+    if(playDirect) playDirect.onclick=()=>{
+      const u=(document.getElementById('directUrl')?.value||'').trim();
+      if(!u) return showToast('Please enter a stream URL');
+      const cookie=(document.getElementById('directCookie')?.value||'').trim();
+      const referer=(document.getElementById('directReferer')?.value||'').trim();
+      const origin=(document.getElementById('directOrigin')?.value||'').trim();
+      const drmRaw=(document.getElementById('directDrmInput')?.value||'').trim();
+      const ua=(document.getElementById('directUA')?.value||'').trim();
+      let drm=(document.getElementById('directDrm')?.value||'').trim();
+
+      let keyId='', key='', license='';
+      if(drmRaw){
+        if(/^https?:\/\//i.test(drmRaw)){
+          license=drmRaw;
+          if(!drm) drm='widevine';
+        }else if(drmRaw.includes(':')){
+          const parts=drmRaw.split(':');
+          keyId=(parts[0]||'').trim();
+          key=(parts[1]||'').trim();
+          if(!drm) drm='clearkey';
+        }
+      }
+
+      const headersObj={};
+      if(cookie) headersObj['Cookie']=cookie;
+      if(referer) headersObj['Referer']=referer;
+      if(origin) headersObj['Origin']=origin;
+      if(ua) headersObj['User-Agent']=ua;
+
+      const p=new URLSearchParams({
+        url:u,
+        name:'Network Stream',
+        fs:'1',
+        autoplay:CFG.autoPlay===false?'0':'1',
+        quality:String(CFG.quality||'auto'),
+        water:CFG.waterMark===false?'0':'1',
+        waterText:CFG.waterText||'RS LIVE GO'
+      });
+      if(drm) p.set('drm',drm);
+      if(license) p.set('license',license);
+      if(keyId) p.set('keyId',keyId);
+      if(key) p.set('key',key);
+      if(Object.keys(headersObj).length) p.set('headers',JSON.stringify(headersObj));
+      location.href='player.html?'+p.toString();
+    };
     const addPlBtn=document.getElementById('addPlBtn');if(addPlBtn)addPlBtn.onclick=()=>{const n=document.getElementById('newPlName').value.trim();const u=document.getElementById('newPlUrl').value.trim();if(!u)return showToast('Paste M3U URL');let cp=getCustomPl();cp.push({name:n||'My Playlist',url:u});saveCustomPl(cp);document.getElementById('newPlName').value='';document.getElementById('newPlUrl').value='';showToast('Playlist Added');renderMyPlList();window._rsliveLoadAllPromise=null;loadAll();};
     const checkUpdate=document.getElementById('checkUpdateRow');if(checkUpdate)checkUpdate.onclick=()=>{showToast('Syncing latest config...');_cloudLoaded=false;window._rsliveLoadAllPromise=null;loadAll().then(()=>showToast('Updated ✅'));};
     const teleRow=document.getElementById('teleRow');if(teleRow)teleRow.onclick=()=>window.open(CFG.telegram||'https://t.me/RsLiveGo','_blank');
@@ -2055,7 +2344,7 @@ function initApp(){
     };
     const settingsDownload=document.getElementById('settingsDownloadBtn');
     if(settingsDownload) settingsDownload.onclick=()=>{
-      showToast('অ্যাপ ডাউনলোড শুরু হচ্ছে...');
+      showToast('⬇ Starting Rs Live Go APK download...');
       try{
         const a=document.createElement('a');
         a.href=APP_DOWNLOAD_URL;
@@ -2104,6 +2393,12 @@ try{
     if(_handlingPopState) return;
     _handlingPopState = true;
     try{
+      if(document.getElementById('networkStreamOverlay')?.classList.contains('open')){
+        document.getElementById('networkStreamOverlay').classList.remove('open');
+        unregisterBackHandler('network_stream');
+        openSettings();
+        return;
+      }
       if(document.getElementById('aboutOverlay')?.classList.contains('open')){
         document.getElementById('aboutOverlay').classList.remove('open');
         unregisterBackHandler('about');
