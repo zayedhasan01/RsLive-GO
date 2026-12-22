@@ -1132,7 +1132,6 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 <div id="notifOverlay"><div class="notif-sheet"><div class="notif-head"><div class="notif-bell-ico">🔔</div><h3>Notifications<small>Latest updates & live matches</small></h3><button id="notifCloseBtn" onclick="document.getElementById('notifOverlay').classList.remove('open')">✕</button></div><div class="notif-list" id="notifList"></div></div></div>
 <div id="settingsOverlay"><div class="set-head"><button class="set-back" id="settingsBackBtn"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Settings</h2></div><div class="set-body">
 <div class="set-row" id="networkStreamRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></div><span>Network Stream</span><span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span></div>
-<div class="set-row" id="addPlRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><span>Add New Playlist</span><span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span></div>
 <div class="set-row" id="myPlRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div><span>My Playlists</span><span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span></div>
 <div class="set-expand" id="myPlBox"><div id="myPlList"></div></div>
 <div class="set-row"><div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg></div><span>TV Mode</span><button class="toggle" id="tvModeToggle"></button></div>
@@ -2352,7 +2351,7 @@ async function loadAll(){
       const base=await getPlaylistsFromSW();
       const custom=getCustomPl();
       const customUrls = new Set(custom.map(x => normName(x.url)));
-      const combined=[...base,...custom];
+      const combined=[...base];
       const seen=new Set();
       CFG.playlists=combined.filter(p=>{const u=String(p?.url||'').trim();if(!u||seen.has(u)) return false; seen.add(u); return true;});
       try{localStorage.setItem('rslive_config',JSON.stringify(CFG))}catch(e){}
@@ -2365,6 +2364,18 @@ async function loadAll(){
         renderGrid();
         renderMatches(false);
       };
+      custom.forEach(p=>{
+        const key = normName(p.url || p.name);
+        window._customPlaylistChannels = window._customPlaylistChannels || {};
+        if(Array.isArray(window._customPlaylistChannels[key]) && window._customPlaylistChannels[key].length) return;
+        loadOne(p).then(list=>{
+          const scoped = (list||[]).map(ch=>({...ch, source: p.name||'My Playlist'}));
+          window._customPlaylistChannels[key] = scoped;
+          if(p.name) window._customPlaylistChannels[normName(p.name)] = scoped;
+          if(currentGroupFilter==='__playlist__') renderGrid(false);
+          renderPlaylistsPopup();
+        }).catch(()=>{});
+      });
       CFG.playlists.forEach(p=>{
         const isCustomPl = customUrls.has(normName(p.url));
         loadOne(p).then(list=>{
@@ -2498,10 +2509,23 @@ function renderGrid(reset=true){
       const keys=[window._selectedPlaylistKey, normName(cpObj && cpObj.url), window._selectedPlaylistNameKey, normName(selectedPlaylistName)].filter(Boolean);
       let found=[];
       for(const k of keys){
-        if(Array.isArray(map[k]) && map[k].length){ found=map[k]; break; }
+        if(Array.isArray(map[k])){ found=map[k]; break; }
       }
-      list = found.slice();
+      list = Array.isArray(found) ? found.slice() : [];
       titleLabel=(cpObj && cpObj.name) || selectedPlaylistName;
+      currentFiltered=list;
+      const show=list.slice(0,visibleCount);
+      grid.replaceChildren();
+      if(!show.length){
+        const em=document.createElement('div');
+        em.style.cssText='grid-column:1/-1;text-align:center;color:#9a9ab5;padding:24px 12px;font-size:13px;line-height:1.6';
+        em.textContent=isPlaylistLoading ? 'Loading playlist channels...' : 'এই প্লে-লিস্টে কোনো চ্যানেল পাওয়া যায়নি';
+        grid.appendChild(em);
+      }else show.forEach((c,i)=>grid.appendChild(makeChannelCard(c,i)));
+      const btn=document.getElementById('loadMoreBtn');
+      if(list.length>visibleCount){wrap.style.display='block';btn.textContent='Load More ('+visibleCount+'/'+list.length+') ↓'}else wrap.style.display='none';
+      if(feat)feat.style.display='none';
+      return;
     }
     else{list=all.filter(c=>normName(cleanGroupName(c.group))===normName(currentGroupFilter));titleLabel=currentGroupFilter;}
     currentFiltered=list;
@@ -2534,7 +2558,7 @@ function loadMore(){visibleCount+=60;renderGrid(false)}
 document.getElementById('search').addEventListener('input',()=>{renderGrid(true);renderMatches(false)});
 function openSettings(){renderMyPlList();applyModes();document.getElementById('networkStreamBox')?.classList.remove('open');document.getElementById('settingsOverlay').classList.add('open');registerBackHandler('settings',()=>closeSettings())}
 function closeSettings(){document.getElementById('settingsOverlay').classList.remove('open');unregisterBackHandler('settings')}
-function renderMyPlList(){try{const box=document.getElementById('myPlList');if(!box)return;const custom=getCustomPl();if(!custom.length){box.innerHTML='<div style="padding:12px;color:#9a9ab5;font-size:13px;text-align:center;line-height:1.6">No custom playlist<br><span style="font-size:12px">Add New Playlist থেকে Add করো</span></div>';return;}box.innerHTML='';custom.forEach((p)=>{const div=document.createElement('div');div.className='pl-item';const b=document.createElement('b');b.textContent=p.name||p.url;const vb=document.createElement('button');vb.className='view';vb.textContent='View';vb.onclick=async()=>{selectedPlaylistName=p.name||'My Playlist';currentGroupFilter='__playlist__';closeSettings();switchTab('home');window._customPlaylistChannels=window._customPlaylistChannels||{};const key=normName(p.url||selectedPlaylistName);isPlaylistLoading=true;renderGrid(true);const list=await loadOne(p);window._customPlaylistChannels[key]=(list||[]).map(ch=>({...ch,source:selectedPlaylistName}));isPlaylistLoading=false;renderGrid(true);};const eb=document.createElement('button');eb.className='edit';eb.textContent='Edit';eb.onclick=()=>{const old=div.querySelector('.edit-box');if(old){old.remove();return;}const eb2=document.createElement('div');eb2.className='edit-box';const nI=document.createElement('input');nI.className='set-input';nI.value=p.name||'';const uI=document.createElement('input');uI.className='set-input';uI.value=p.url||'';const sB=document.createElement('button');sB.className='set-btn';sB.textContent='Save';sB.onclick=()=>{let cp=getCustomPl();cp=cp.filter(x=>x.url!==p.url);cp.push({name:nI.value.trim()||p.name,url:uI.value.trim()||p.url});saveCustomPl(cp);showToast('Saved');renderMyPlList();window._rsliveLoadAllPromise=null;loadAll();};eb2.append(nI,uI,sB);div.appendChild(eb2);};const db=document.createElement('button');db.className='del';db.textContent='Del';db.onclick=()=>{let cp=getCustomPl().filter(x=>x.url!==p.url);saveCustomPl(cp);showToast('Deleted');renderMyPlList();};div.append(b,vb,eb,db);box.appendChild(div);});}catch(e){}}
+function renderMyPlList(){try{const box=document.getElementById('myPlList');if(!box)return;const custom=getCustomPl();if(!custom.length){box.innerHTML='<div style="padding:12px;color:#9a9ab5;font-size:13px;text-align:center;line-height:1.6">No custom playlist<br><span style="font-size:12px">Add New Playlist থেকে Add করো</span></div>';return;}box.innerHTML='';custom.forEach((p)=>{const div=document.createElement('div');div.className='pl-item';const b=document.createElement('b');b.textContent=p.name||p.url;const vb=document.createElement('button');vb.className='view';vb.textContent='View';vb.onclick=async()=>{const plName=p.name||'My Playlist';const key=normName(p.url||plName);selectedPlaylistName=plName;window._selectedPlaylistKey=key;window._selectedPlaylistNameKey=normName(plName);currentGroupFilter='__playlist__';closeSettings();switchTab('home');window._customPlaylistChannels=window._customPlaylistChannels||{};const existing=Array.isArray(window._customPlaylistChannels[key])?window._customPlaylistChannels[key]:[];if(!existing.length){isPlaylistLoading=true;renderGrid(true);const list=await loadOne(p);const scoped=(list||[]).map(ch=>({...ch,source:plName}));window._customPlaylistChannels[key]=scoped;window._customPlaylistChannels[normName(plName)]=scoped;isPlaylistLoading=false;}renderGrid(true);};const eb=document.createElement('button');eb.className='edit';eb.textContent='Edit';eb.onclick=()=>{const old=div.querySelector('.edit-box');if(old){old.remove();return;}const eb2=document.createElement('div');eb2.className='edit-box';const nI=document.createElement('input');nI.className='set-input';nI.value=p.name||'';const uI=document.createElement('input');uI.className='set-input';uI.value=p.url||'';const sB=document.createElement('button');sB.className='set-btn';sB.textContent='Save';sB.onclick=()=>{let cp=getCustomPl();cp=cp.filter(x=>x.url!==p.url);cp.push({name:nI.value.trim()||p.name,url:uI.value.trim()||p.url});saveCustomPl(cp);showToast('Saved');renderMyPlList();window._rsliveLoadAllPromise=null;loadAll();};eb2.append(nI,uI,sB);div.appendChild(eb2);};const db=document.createElement('button');db.className='del';db.textContent='Del';db.onclick=()=>{let cp=getCustomPl().filter(x=>x.url!==p.url);saveCustomPl(cp);showToast('Deleted');renderMyPlList();};div.append(b,vb,eb,db);box.appendChild(div);});}catch(e){}}
 let _editingPlaylistIndex = -1;
 let _pendingUploadedM3U = '';
 let _pendingUploadedName = '';
@@ -2785,45 +2809,6 @@ function initApp(){
     const tpJoin=document.getElementById('telePopupJoin');if(tpJoin)tpJoin.onclick=()=>window.open(CFG.telegram||'https://t.me/RsLiveGo','_blank');
     const tvT=document.getElementById('tvModeToggle');if(tvT)tvT.onclick=()=>{tvMode=!tvMode;localStorage.setItem('rslive_tv_mode',tvMode?'1':'0');localStorage.setItem('rslive_tv_mode_user','1');applyModes();renderGrid(true);};
     const evT=document.getElementById('eventsModeToggle');if(evT)evT.onclick=()=>{eventsMode=!eventsMode;localStorage.setItem('rslive_events_mode',eventsMode?'1':'0');localStorage.setItem('rslive_events_mode_user','1');applyModes();if(eventsMode)switchTab('events');else switchTab('home');};
-    const addPlRow=document.getElementById('addPlRow');if(addPlRow)addPlRow.onclick=()=>{
-      let box=document.getElementById('addPlBox');
-      if(!box){
-        const myBox=document.getElementById('myPlBox');
-        if(myBox){
-          box=document.createElement('div');
-          box.id='addPlBox';
-          box.className='set-expand';
-          box.innerHTML='<div class="ns-pl-fields"><div class="ns-card"><label for="newPlName">Playlist Name</label><input id="newPlName" placeholder="Playlist Name" autocomplete="off"></div><div class="ns-card"><label for="newPlUrl">M3U URL</label><input id="newPlUrl" placeholder="https://.../playlist.m3u" autocomplete="off"></div></div><div class="ns-pl-actions"><button type="button" class="ns-pl-cancel" id="cancelPlBtn">Cancel</button><button type="button" class="ns-pl-submit" id="addPlBtn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>Add Playlist</span></button></div>';
-          myBox.parentNode.insertBefore(box,myBox);
-        }
-      }
-      if(box){
-        const willOpen=!box.classList.contains('open');
-        box.classList.toggle('open',willOpen);
-        if(willOpen){
-          const cancelBtn=document.getElementById('cancelPlBtn');
-          if(cancelBtn)cancelBtn.onclick=()=>box.classList.remove('open');
-          const addBtn=document.getElementById('addPlBtn');
-          if(addBtn)addBtn.onclick=()=>{
-            const n=(document.getElementById('newPlName')?.value||'').trim();
-            const u=(document.getElementById('newPlUrl')?.value||'').trim();
-            if(!u)return showToast('Paste M3U URL');
-            let cp=getCustomPl();
-            cp.push({name:n||'My Playlist',url:u});
-            saveCustomPl(cp);
-            document.getElementById('newPlName').value='';
-            document.getElementById('newPlUrl').value='';
-            box.classList.remove('open');
-            showToast('Playlist Added');
-            renderMyPlList();
-            renderPlaylistsPopup();
-            window._rsliveLoadAllPromise=null;
-            loadAll();
-          };
-          setTimeout(()=>document.getElementById('newPlName')?.focus(),60);
-        }
-      }
-    };
     const myPlRow=document.getElementById('myPlRow');if(myPlRow)myPlRow.onclick=()=>openPlaylistsPopup(false);
     const plmBackBtn=document.getElementById('plmBackBtn');if(plmBackBtn)plmBackBtn.onclick=closePlaylistsPopup;
     const plmAddFab=document.getElementById('plmAddFab');
