@@ -674,7 +674,19 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 <div class="set-expand" id="myPlBox"><div id="myPlList"></div></div>
 <div class="set-label">PLAYER</div>
 <div class="set-row" id="networkStreamRow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></div><span>Network Stream</span><span class="arrow">›</span></div>
-<div class="set-expand" id="networkStreamBox"><input class="set-input" id="directUrl" placeholder="Paste channel link - https://.../channel.m3u8"><button class="set-btn" id="playDirectBtn">▶ Play Now</button></div>
+<div class="set-expand" id="networkStreamBox">
+  <input class="set-input" id="directUrl" placeholder="Stream URL (.m3u8 / .mpd) - https://...">
+  <select class="set-input" id="directDrm" style="color:#F3F6FA;background:#11161D">
+    <option value="">No DRM (Normal / HLS)</option>
+    <option value="clearkey">ClearKey (DRM MPD)</option>
+    <option value="widevine">Widevine (DRM MPD)</option>
+  </select>
+  <input class="set-input" id="directKeyId" placeholder="Key ID (or keyId:key) - Optional for ClearKey">
+  <input class="set-input" id="directKey" placeholder="Key - Optional for ClearKey">
+  <input class="set-input" id="directLicense" placeholder="License URL - Optional for Widevine / ClearKey">
+  <input class="set-input" id="directToken" placeholder="Token / Headers - Optional">
+  <button class="set-btn" id="playDirectBtn">▶ Play Now</button>
+</div>
 <div class="set-row"><div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg></div><span>TV Mode</span><button class="toggle" id="tvModeToggle"></button></div>
 <div class="set-row"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 2h12v4a6 6 0 01-12 0V2z"/><path d="M6 4H3v2a5 5 0 005 5M18 4h3v2a5 5 0 01-5 5"/><path d="M12 12v4"/><path d="M8 20h8"/><path d="M10 16h4v4h-4z"/></svg></div><span>Events Mode</span><button class="toggle" id="eventsModeToggle"></button></div>
 <div class="set-label">APP</div>
@@ -1983,7 +1995,38 @@ function initApp(){
     const addPlRow=document.getElementById('addPlRow');if(addPlRow)addPlRow.onclick=()=>document.getElementById('addPlBox').classList.toggle('open');
     const myPlRow=document.getElementById('myPlRow');if(myPlRow)myPlRow.onclick=()=>{document.getElementById('myPlBox').classList.toggle('open');renderMyPlList();};
     const netRow=document.getElementById('networkStreamRow');if(netRow)netRow.onclick=()=>document.getElementById('networkStreamBox').classList.toggle('open');
-    const playDirect=document.getElementById('playDirectBtn');if(playDirect)playDirect.onclick=()=>{const u=document.getElementById('directUrl').value.trim();if(!u)return showToast('Paste link first');location.href='player.html?url='+encodeURIComponent(u)+'&name='+encodeURIComponent('Network Stream')+'&fs=1';};
+    const playDirect=document.getElementById('playDirectBtn');if(playDirect)playDirect.onclick=()=>{
+  const u=document.getElementById('directUrl').value.trim();
+  if(!u) return showToast('Paste link first');
+  let drm=(document.getElementById('directDrm')?.value||'').trim();
+  let keyId=(document.getElementById('directKeyId')?.value||'').trim();
+  let key=(document.getElementById('directKey')?.value||'').trim();
+  const license=(document.getElementById('directLicense')?.value||'').trim();
+  const token=(document.getElementById('directToken')?.value||'').trim();
+  if(keyId && keyId.includes(':') && !key){
+    const parts=keyId.split(':');
+    keyId=parts[0].trim();
+    key=parts[1].trim();
+  }
+  if(!drm && (keyId || key || license)){
+    drm=(keyId && key)?'clearkey':'widevine';
+  }
+  const p=new URLSearchParams({
+    url:u,
+    name:'Network Stream',
+    fs:'1',
+    autoplay:CFG.autoPlay===false?'0':'1',
+    quality:String(CFG.quality||'auto'),
+    water:CFG.waterMark===false?'0':'1',
+    waterText:CFG.waterText||'RS LIVE GO'
+  });
+  if(drm) p.set('drm',drm);
+  if(license) p.set('license',license);
+  if(keyId) p.set('keyId',keyId);
+  if(key) p.set('key',key);
+  if(token) p.set('token',token);
+  location.href='player.html?'+p.toString();
+};
     const addPlBtn=document.getElementById('addPlBtn');if(addPlBtn)addPlBtn.onclick=()=>{const n=document.getElementById('newPlName').value.trim();const u=document.getElementById('newPlUrl').value.trim();if(!u)return showToast('Paste M3U URL');let cp=getCustomPl();cp.push({name:n||'My Playlist',url:u});saveCustomPl(cp);document.getElementById('newPlName').value='';document.getElementById('newPlUrl').value='';showToast('Playlist Added');renderMyPlList();window._rsliveLoadAllPromise=null;loadAll();};
     const checkUpdate=document.getElementById('checkUpdateRow');if(checkUpdate)checkUpdate.onclick=()=>{showToast('Syncing latest config...');_cloudLoaded=false;window._rsliveLoadAllPromise=null;loadAll().then(()=>showToast('Updated ✅'));};
     const teleRow=document.getElementById('teleRow');if(teleRow)teleRow.onclick=()=>window.open(CFG.telegram||'https://t.me/RsLiveGo','_blank');
@@ -2012,7 +2055,19 @@ function initApp(){
     };
     const settingsDownload=document.getElementById('settingsDownloadBtn');
     if(settingsDownload) settingsDownload.onclick=()=>{
-      window.open(APP_DOWNLOAD_URL,'_blank','noopener,noreferrer');
+      showToast('অ্যাপ ডাউনলোড শুরু হচ্ছে...');
+      try{
+        const a=document.createElement('a');
+        a.href=APP_DOWNLOAD_URL;
+        a.target='_blank';
+        a.rel='noopener noreferrer';
+        a.download='RsLiveGo.apk';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(()=>a.remove(),1000);
+      }catch(e){
+        window.open(APP_DOWNLOAD_URL,'_blank','noopener,noreferrer');
+      }
     };
   }catch(e){}
 }
