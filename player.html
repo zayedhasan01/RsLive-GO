@@ -1438,8 +1438,18 @@ function loadShaka(){
   });
   return shakaPromise;
 }
+var stuckTimer=null;
 async function startPlayer(){
   destroyExistingInstances();
+  // অনন্তকাল লোডিং ঘোরা বন্ধ করতে
+  clearTimeout(stuckTimer);
+  stuckTimer=setTimeout(function(){
+    var v=document.querySelector('#player video');
+    if(!playbackStartedForCurrent && v && v.readyState===0){
+      if(matchServerList.length && currentServerIdx<matchServerList.length-1 && !manualServerLocked) triggerNextServerAuto();
+      else { destroyExistingInstances(); showErrorState('Stream is not responding'); }
+    }
+  },25000);
   ensureSuggestVisible();
   if(!streamSource){
     showErrorState('No stream URL provided');
@@ -1508,10 +1518,12 @@ async function startPlayer(){
         return;
       }
     }catch(e){
+      if(!video.isConnected) return;
       if(matchServerList.length && currentServerIdx<matchServerList.length-1 && !manualServerLocked){
         triggerNextServerAuto();
         return;
       }
+      destroyExistingInstances();
     }
   }
 
@@ -1519,6 +1531,7 @@ async function startPlayer(){
   var preferNativeHls=IS_IOS || (!window.Hls || !Hls.isSupported());
   if(!preferNativeHls && !/\.mp4(\?|$)/i.test(streamSource)){
     var proxyIdx=isToffee?0:-1;
+    var mediaRetry=0;
     var hls=new Hls({
       enableWorker:true,
       lowLatencyMode:true,
@@ -1550,6 +1563,8 @@ async function startPlayer(){
     });
     hls.on(Hls.Events.ERROR,function(ev,data){
       if(data && data.fatal){
+        // ভিডিও ডিকোড আটকে গেলে আগে রিকভার করা
+        if(data.type===Hls.ErrorTypes.MEDIA_ERROR && mediaRetry<2){mediaRetry++;hls.recoverMediaError();return;}
         proxyIdx++;
         if(proxyIdx<PROXIES.length){
           hls.loadSource(makeProxyUrl(streamSource,proxyIdx));
