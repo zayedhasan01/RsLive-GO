@@ -443,18 +443,25 @@ function syncViewAllLink(){
 }
 syncViewAllLink();
 
-function goHome(){
-  if(window.history.length>1 && document.referrer){
-    try{
-      var ref=new URL(document.referrer);
-      if(ref.origin===window.location.origin && !/player\.html/i.test(ref.pathname)){
-        window.history.back();
-        return;
-      }
-    }catch(e){}
-  }
-  window.location.href=getReturnPageUrl();
+// পেছনের পেজটি হোম/লিস্ট পেজ কিনা (চ্যানেল বদলালেও মনে থাকে)
+function canGoBackHome(){
+  if(window.history.length<2) return false;
+  if(urlParams.get('hb')==='1') return true;
+  try{
+    var ref=new URL(document.referrer);
+    return ref.origin===window.location.origin && !/player\.html/i.test(ref.pathname);
+  }catch(e){return false;}
 }
+
+function goHome(){
+  if(canGoBackHome()) window.history.back();
+  else window.location.replace(getReturnPageUrl());
+}
+
+(function(){
+  var a=document.getElementById('viewAllLink');
+  if(a) a.addEventListener('click',function(e){e.preventDefault();goHome();});
+})();
 
 function parseHeadersParam(raw){if(!raw) return {};raw=raw.trim();try{if(raw.startsWith('{')) return JSON.parse(raw);var out={};raw.split(/[|&]/).forEach(function(p){var idx=p.indexOf(':')!==-1 ? p.indexOf(':') : p.indexOf('=');if(idx>0){var k=p.slice(0,idx).trim();var val=p.slice(idx+1).trim();if(k&&val) out[k]=val;}});return out;}catch(e){return {};}}
 function parseDrmData(){var raw=cleanParam(urlParams.get('drmData')||urlParams.get('drmdata')||urlParams.get('drm_json')||'');if(!raw) return null;try{return JSON.parse(raw);}catch(e){return null;}}
@@ -1215,7 +1222,10 @@ function renderSuggestList(list,myCat,grid){
     card.append(lw,tx,pl);
     card.addEventListener('click',function(){
       var p2=new URLSearchParams({url:c.url,name:c.name,src:c.src||'',group:c.group||'',from:getReturnPageUrl(),serial:String(idx+1),fs:'1',water:WATER_ON?'1':'0',waterText:WATER_TEXT||'Rs Live Go'});
-      location.href='player.html?'+p2.toString();
+      if(canGoBackHome()) p2.set('hb','1');
+      ['autoplay','quality'].forEach(function(k){if(urlParams.get(k)) p2.set(k,urlParams.get(k));});
+      ['drm','license','keyId','key','token','headers'].forEach(function(k){if(c[k]) p2.set(k,typeof c[k]==='object'?JSON.stringify(c[k]):c[k]);});
+      location.replace('player.html?'+p2.toString()); // হিস্ট্রিতে নতুন এন্ট্রি জমবে না
     });
     grid.appendChild(card);
   });
