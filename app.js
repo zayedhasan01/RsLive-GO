@@ -1297,7 +1297,7 @@ const DEFAULT_CAT_LOGO='https://i.postimg.cc/hvk9Sqqf/rsgo.png';
 const PROXY_BASE_FALLBACK='https://api.allorigins.win/raw?url=';
 const WORKER_BASE='https://rslive.bestiptv-pro.workers.dev/';
 const CONFIG_URL=WORKER_BASE;
-const EXTERNAL_MATCHES_URL='https://admin.tollymad73.workers.dev/api/matches';
+const SPORTS_DATA_URL=WORKER_BASE+'sports';
 
 let saved=null;try{saved=JSON.parse(localStorage.getItem('rslive_config')||'null')}catch(e){}
 if(!saved||!Array.isArray(saved.playlists))saved=null;
@@ -1775,10 +1775,7 @@ function normalizeMatch(r){
   m.streams=streams.filter(s=>s&&(s.stream_url||s.url||s.src)&&String(s.stream_url||s.url||s.src).trim());
   m.url=String((good&&(good.stream_url||good.url||good.src))||r.url||r.stream_url||'').trim();
   if(good){ m.streamReferer=good.referer||''; m.streamUA=good.user_agent||good.userAgent||''; m.streamName=good.channel_name||good.name||''; }
-  m.status=String(r.status||r.state||info.status||'').toUpperCase().trim();
-  if(!m.startTime && (m.status==='LIVE' || m.status==='UPCOMING' || m.status==='SCHEDULED' || m.status==='SOON')){
-    m.startTime = m.status==='LIVE' ? new Date(Date.now()-60000).toISOString() : new Date(Date.now()+3600000).toISOString();
-  }
+  m.status=String(r.status||'').toUpperCase();
   m.hasValidTime=Boolean(m.startTime)&&Number.isFinite(Date.parse(m.startTime));
   m.hasStreams=m.streams.length>0||Boolean(m.url);
   return m;
@@ -1787,14 +1784,11 @@ function getMatchState(m){
   const now=Date.now();
   const s=Date.parse(m.startTime||'');
   const e=Date.parse(m.endTime||'');
-  if(m.status==='LIVE' || m.status==='IS_LIVE') return 'live';
-  if(!Number.isFinite(s)||s<=0){
-    if(m.status==='UPCOMING' || m.status==='SCHEDULED' || m.status==='SOON' || m.status==='TODAY' || m.status==='TOMORROW') return 'upcoming';
-    return 'invalid';
-  }
-  if(Number.isFinite(e)&&e>0&&now>=e && m.status!=='UPCOMING') return 'expired';
+  if(!Number.isFinite(s)||s<=0) return 'invalid';
+  if(m.status==='LIVE'&&m.hasStreams) return 'live';
+  if(Number.isFinite(e)&&e>0&&now>=e) return 'expired';
   if(now<s) return 'upcoming';
-  return (m.hasStreams || m.status==='LIVE') ? 'live' : 'expired';
+  return m.hasStreams ? 'live' : 'expired';
 }
 function getBadgeInfo(m,state){if(state==='live')return{txt:'LIVE',cls:'live'};const t=Date.parse(m.startTime||'');if(!Number.isFinite(t))return{txt:'UPCOMING',cls:'upcoming'};const diff=t-Date.now();const now=new Date();const st=new Date(t);if(diff<=3600000&&diff>=0)return{txt:'STARTING SOON',cls:'soon'};if(now.toDateString()===st.toDateString())return{txt:'TODAY',cls:'today'};const tm=new Date(now);tm.setDate(now.getDate()+1);if(tm.toDateString()===st.toDateString())return{txt:'TOMORROW',cls:'tomorrow'};return{txt:'UPCOMING',cls:'upcoming'}}
 function fmtMatchTime(v){const d=new Date(v);if(!Number.isFinite(d.getTime()))return 'Time Not Set';return d.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})}
@@ -1944,27 +1938,17 @@ function openCh(u,n,s,g,serial){
 }
 let _autoMatchesCache=[];
 async function fetchAutoMatches(){
-  const endpoints=[
-    EXTERNAL_MATCHES_URL+'?t='+Date.now(),
-    WORKER_BASE+'matches?t='+Date.now(),
-    WORKER_BASE+'api/matches?t='+Date.now()
-  ];
-  for(const url of endpoints){
-    try{
-      const r=await fetchWithTimeout(url,8000);
-      const d=await r.json();
-      const rawList=Array.isArray(d)?d:(d.matches||d.data||d.events||d.items||d.results||[]);
-      const normalized=rawList.map(normalizeMatch).filter(Boolean);
-      if(normalized.length){
-        _autoMatchesCache=normalized;
-        return _autoMatchesCache;
-      }
-    }catch(e){}
-  }
-  if(Array.isArray(window._workerAutoMatches) && window._workerAutoMatches.length){
-    _autoMatchesCache=window._workerAutoMatches.map(normalizeMatch).filter(Boolean);
-  }
-  return _autoMatchesCache;
+  try{
+    if(Array.isArray(window._workerAutoMatches) && window._workerAutoMatches.length){
+      _autoMatchesCache=window._workerAutoMatches.map(normalizeMatch).filter(Boolean);
+      return _autoMatchesCache;
+    }
+    const r=await fetchWithTimeout(SPORTS_DATA_URL+'?t='+Date.now(),8000);
+    const d=await r.json();
+    const rawList=Array.isArray(d)?d:(d.matches||d.data||[]);
+    _autoMatchesCache=rawList.map(normalizeMatch).filter(Boolean);
+    return _autoMatchesCache;
+  }catch(e){ return _autoMatchesCache; }
 }
 let matchesLoading=false,matchesLoadingPromise=null;
 async function loadMatches(force=false){
@@ -2253,7 +2237,7 @@ function renderMatches(forceRebuild = false){
     const card=document.createElement('article');
     card.className='match-card'+(state==='live'?' is-live':'');
     card.tabIndex=0;
-    card.addEventListener('click',()=>{if(state==='live'){if(m.url)openMatch(m,idx);else showToast('Stream link not available');}} );
+    card.addEventListener('click',()=>{if(state==='live'&&m.url)openMatch(m,idx)});
     const top=document.createElement('div');
     top.className='match-top';
     const topLeft=document.createElement('div');
