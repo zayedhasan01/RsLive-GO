@@ -1385,7 +1385,7 @@ function bindVideoEvents(v){
     ensureSuggestVisible();
   });
   v.addEventListener('loadeddata',function(){
-    if(v.paused && (urlParams.get('autoplay')||'1')!=='0'){
+    if(v.paused && !playbackStartedForCurrent && (urlParams.get('autoplay')||'1')!=='0'){
       v.play().catch(function(){});
     }
     hideLoader();
@@ -1400,7 +1400,7 @@ function bindVideoEvents(v){
     }
   });
   v.addEventListener('canplay',function(){
-    if(v.paused && (urlParams.get('autoplay')||'1')!=='0'){
+    if(v.paused && !playbackStartedForCurrent && (urlParams.get('autoplay')||'1')!=='0'){
       v.play().catch(function(){});
     }
     hideLoader();
@@ -1596,7 +1596,7 @@ async function startPlayer(){
       if(AUTOPLAY_ON){tryAutoPlay(video);}else{hideLoader();updatePlayUI(video);showControls();}
     });
     hls.on(Hls.Events.FRAG_LOADED,function(){
-      if(AUTOPLAY_ON && video.paused) video.play().catch(function(){});
+      if(AUTOPLAY_ON && video.paused && !playbackStartedForCurrent) video.play().catch(function(){});
     });
     hls.on(Hls.Events.ERROR,function(ev,data){
       if(data && data.fatal){
