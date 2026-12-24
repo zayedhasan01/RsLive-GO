@@ -2204,8 +2204,8 @@ function renderMatches(forceRebuild = false){
 
   if(!show)return;
 
-  const sig = currentTimeFilter + '|' + currentSportFilter + '|' + matchesLoading + '|' + vis.map(m => (m.name||'') + ':' + getMatchState(m) + ':' + (m.url||'') + ':' + (m.teamALogo||'') + ':' + (m.teamBLogo||'')).join('~');
-  if(!forceRebuild && sig === _lastMatchSig && grid.children.length > 0){
+  const sig = currentTimeFilter + '|' + currentSportFilter + '|' + (matchesLoading && !activeMatches.length) + '|' + JSON.stringify(vis.map(m => [m, getMatchState(m)]));
+  if(sig === _lastMatchSig && grid.children.length > 0){
     updateMatchCountdownsOnly();
     return;
   }
