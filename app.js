@@ -1297,7 +1297,6 @@ const DEFAULT_CAT_LOGO='https://i.postimg.cc/hvk9Sqqf/rsgo.png';
 const PROXY_BASE_FALLBACK='https://api.allorigins.win/raw?url=';
 const WORKER_BASE='https://rslive.bestiptv-pro.workers.dev/';
 const CONFIG_URL=WORKER_BASE;
-const SPORTS_DATA_URL=WORKER_BASE+'sports';
 const EXTERNAL_MATCHES_URL='https://admin.tollymad73.workers.dev/api/matches';
 
 let saved=null;try{saved=JSON.parse(localStorage.getItem('rslive_config')||'null')}catch(e){}
@@ -1939,22 +1938,16 @@ function openCh(u,n,s,g,serial){
 }
 let _autoMatchesCache=[];
 async function fetchAutoMatches(){
-  const endpoints=[
-    EXTERNAL_MATCHES_URL+'?t='+Date.now(),
-    SPORTS_DATA_URL+'?t='+Date.now()
-  ];
-  for(const url of endpoints){
-    try{
-      const r=await fetchWithTimeout(url,8000);
-      const d=await r.json();
-      const rawList=Array.isArray(d)?d:(d.matches||d.data||d.events||d.items||[]);
-      const normalized=rawList.map(normalizeMatch).filter(Boolean);
-      if(normalized.length){
-        _autoMatchesCache=normalized;
-        return _autoMatchesCache;
-      }
-    }catch(e){}
-  }
+  try{
+    const r=await fetchWithTimeout(EXTERNAL_MATCHES_URL+'?t='+Date.now(),8000);
+    const d=await r.json();
+    const rawList=Array.isArray(d)?d:(d.matches||d.data||d.events||d.items||[]);
+    const normalized=rawList.map(normalizeMatch).filter(Boolean);
+    if(normalized.length){
+      _autoMatchesCache=normalized;
+      return _autoMatchesCache;
+    }
+  }catch(e){}
   if(Array.isArray(window._workerAutoMatches) && window._workerAutoMatches.length){
     _autoMatchesCache=window._workerAutoMatches.map(normalizeMatch).filter(Boolean);
   }
