@@ -1526,7 +1526,7 @@ async function startPlayer(){
         player.configure({
           streaming:{
             bufferingGoal:20,
-            rebufferingGoal:4,
+            rebufferingGoal:2,
             jumpLargeGaps:true,
             lowLatencyMode:false
           },
@@ -1577,7 +1577,7 @@ async function startPlayer(){
       maxBufferLength:30,
       maxMaxBufferLength:60,
       maxBufferSize:60*1000*1000,
-      liveSyncDurationCount:4,
+      liveSyncDurationCount:3,
       liveMaxLatencyDurationCount:10,
       startLevel:(selectedQuality===-1 || selectedQuality<=360)?0:-1,
       backBufferLength:15,
