@@ -1295,10 +1295,10 @@ const DEFAULT={
 };
 const DEFAULT_CAT_LOGO='https://i.postimg.cc/hvk9Sqqf/rsgo.png';
 const PROXY_BASE_FALLBACK='https://api.allorigins.win/raw?url=';
-const WORKER_BASE='https://fmatch.sportsplayapi.workers.dev/';
 const WORKER_BASE='https://rslive.bestiptv-pro.workers.dev/';
 const CONFIG_URL=WORKER_BASE;
 const SPORTS_DATA_URL=WORKER_BASE+'sports';
+const EXTRA_SPORTS_DATA_URL='https://fmatch.sportsplayapi.workers.dev/';
 
 let saved=null;try{saved=JSON.parse(localStorage.getItem('rslive_config')||'null')}catch(e){}
 if(!saved||!Array.isArray(saved.playlists))saved=null;
@@ -1940,16 +1940,39 @@ function openCh(u,n,s,g,serial){
 let _autoMatchesCache=[];
 async function fetchAutoMatches(){
   try{
+    const urls = [
+      SPORTS_DATA_URL + '?t=' + Date.now(),
+      EXTRA_SPORTS_DATA_URL + '?t=' + Date.now()
+    ];
+
+    const results = await Promise.allSettled(
+      urls.map(u => fetchWithTimeout(u, 8000).then(r => r.json()))
+    );
+
+    let combined = [];
+
     if(Array.isArray(window._workerAutoMatches) && window._workerAutoMatches.length){
-      _autoMatchesCache=window._workerAutoMatches.map(normalizeMatch).filter(Boolean);
-      return _autoMatchesCache;
+      combined.push(...window._workerAutoMatches);
     }
-    const r=await fetchWithTimeout(SPORTS_DATA_URL+'?t='+Date.now(),8000);
-    const d=await r.json();
-    const rawList=Array.isArray(d)?d:(d.matches||d.data||[]);
-    _autoMatchesCache=rawList.map(normalizeMatch).filter(Boolean);
+
+    results.forEach(res => {
+      if(res.status === 'fulfilled' && res.value){
+        const d = res.value;
+        const rawList = Array.isArray(d) ? d : (d.matches || d.data || d.events || []);
+        if(Array.isArray(rawList)){
+          combined.push(...rawList);
+        }
+      }
+    });
+
+    const normalized = combined.map(normalizeMatch).filter(Boolean);
+    if(normalized.length > 0){
+      _autoMatchesCache = normalized;
+    }
     return _autoMatchesCache;
-  }catch(e){ return _autoMatchesCache; }
+  }catch(e){
+    return _autoMatchesCache;
+  }
 }
 let matchesLoading=false,matchesLoadingPromise=null;
 async function loadMatches(force=false){
