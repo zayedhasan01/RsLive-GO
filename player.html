@@ -354,6 +354,18 @@ video::-webkit-media-controls{display:none!important}
 #player-wrapper #controls #playBtn.is-playing .i-play{display:none}
 #player-wrapper #controls #playBtn.is-playing .i-pause{display:inline}
 #player-wrapper #controls .ctrl-ico{width:20px!important;height:20px!important}
+/* ===== new channel + server cards ===== */
+#suggestGrid .sug-card{flex:0 0 84px;width:84px;height:104px;background:transparent;border:0;border-radius:14px}
+#suggestGrid .sug-card.active{background:rgba(255,122,0,.12)!important}
+#suggestGrid .sug-logo-wrap{width:68px;height:68px;margin:4px auto 0;border-radius:50%;padding:10px;border:3px solid #2A3444}
+#suggestGrid .sug-card.active .sug-logo-wrap{border-color:#FF7A00}
+#suggestGrid .sug-txt p{font-size:11.5px;font-weight:600}
+#suggestGrid.server-mode .srv-card{flex:0 0 176px;min-width:176px;height:64px;border-radius:999px;background:#171E29;border:1px solid #2A3444;flex-direction:row-reverse;gap:10px;padding:0 14px 0 8px}
+#suggestGrid.server-mode .srv-card.active{background:linear-gradient(100deg,#FF7A00,#FF4D2E)!important;border-color:transparent!important}
+#suggestGrid.server-mode .srv-badge{width:46px;height:46px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+#suggestGrid.server-mode .srv-card.active .srv-badge{background:#fff!important;border-color:#fff!important;color:#D9480F!important}
+#suggestGrid.server-mode .srv-card.active .srv-title,#suggestGrid.server-mode .srv-card.active .srv-sub{color:#fff!important}
+#suggestGrid.server-mode .srv-card.active .srv-dot{background:#fff!important}
 </style>
 </head>
 <body>
@@ -1142,7 +1154,7 @@ function scheduleAutoNextServer(){
   clearAutoFailover();
   if(playbackStartedForCurrent || manualServerLocked) return;
   if(!matchServerList || currentServerIdx<0 || currentServerIdx>=matchServerList.length-1) return;
-  countdownSec=5;
+  countdownSec=15;
   updateCountdownText();
   countdownInterval=setInterval(function(){
     if(playbackStartedForCurrent || manualServerLocked){
