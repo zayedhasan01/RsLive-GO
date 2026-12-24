@@ -1575,6 +1575,7 @@ async function startPlayer(){
   if(!preferNativeHls && !/\.mp4(\?|$)/i.test(streamSource)){
     var proxyIdx=isToffee?0:-1;
     var mediaRetry=0;
+    var netRetry=0;
     var hls=new Hls({
       enableWorker:true,
       lowLatencyMode:false,
@@ -1588,8 +1589,8 @@ async function startPlayer(){
       liveMaxLatencyDurationCount:10,
       startLevel:(selectedQuality===-1 || selectedQuality<=360)?0:-1,
       backBufferLength:15,
-      manifestLoadingTimeOut:5000,
-      manifestLoadingMaxRetry:0,
+      manifestLoadingTimeOut:8000,
+      manifestLoadingMaxRetry:1,
       fragLoadingTimeOut:9000
     });
     window._hls=hls;
@@ -1603,12 +1604,15 @@ async function startPlayer(){
       if(AUTOPLAY_ON){tryAutoPlay(video);}else{hideLoader();updatePlayUI(video);showControls();}
     });
     hls.on(Hls.Events.FRAG_LOADED,function(){
+      netRetry=0;mediaRetry=0;
       if(AUTOPLAY_ON && video.paused && !playbackStartedForCurrent) video.play().catch(function(){});
     });
     hls.on(Hls.Events.ERROR,function(ev,data){
       if(data && data.fatal){
         // ভিডিও ডিকোড আটকে গেলে আগে রিকভার করা
         if(data.type===Hls.ErrorTypes.MEDIA_ERROR && mediaRetry<2){mediaRetry++;hls.recoverMediaError();return;}
+        // চলতে চলতে নেট হোঁচট খেলে আগে একই পথে আবার চেষ্টা
+        if(playbackStartedForCurrent && data.type===Hls.ErrorTypes.NETWORK_ERROR && netRetry<3 && !/manifest/i.test(data.details||'')){netRetry++;hls.startLoad();return;}
         proxyIdx++;
         if(proxyIdx<PROXIES.length){
           hls.loadSource(makeProxyUrl(streamSource,proxyIdx));
