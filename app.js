@@ -1607,7 +1607,9 @@ let _handlingPopState = false;
 function registerBackHandler(key, closeFn){
   _backNavStack = _backNavStack.filter(item => item.key !== key);
   _backNavStack.push({ key, closeFn });
-  try{ history.pushState({ rsliveBack: key, ts: Date.now() }, ''); }catch(e){}
+  // ব্যাক চাপার সময় সেটিংস আবার খুললে নতুন এন্ট্রি নয় (ফোন সেটি উপেক্ষা করে)
+  if(_handlingPopState && history.state?.rsliveBack) return;
+  try{ history.pushState({ rsliveBack: key, ts: Date.now() }, '', '#v'); }catch(e){}
 }
 function unregisterBackHandler(key){
   _backNavStack = _backNavStack.filter(item => item.key !== key);
@@ -3202,13 +3204,15 @@ try{
     && !currentGroupFilter && currentTab === (eventsMode ? 'events' : 'home');
   function ensureBackGuard(){
     if(!atRoot() && !history.state?.rsliveBack){
-      try{ history.pushState({ rsliveBack:'guard', ts:Date.now() }, ''); }catch(e){}
+      try{ history.pushState({ rsliveBack:'guard', ts:Date.now() }, '', '#v'); }catch(e){}
     }
   }
   document.addEventListener('click',()=>setTimeout(ensureBackGuard,0),true);
   // নিজে থেকে খোলা পপআপের (যেমন টেলিগ্রাম) জন্যও
   new MutationObserver(ensureBackGuard).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
   ensureBackGuard();
+  // অ্যাপ (WebView) ব্যাক বাটনে এটি ডাকবে: true মানে ওয়েবসাইট নিজে সামলেছে
+  window.handleAppBack=()=>{ if(atRoot()) return false; ensureBackGuard(); history.back(); return true; };
   setInterval(()=>loadMatches(true),60000);
   setInterval(()=>renderMatches(false),1000);
 }catch(e){}
