@@ -1526,7 +1526,7 @@ async function startPlayer(){
         player.configure({
           streaming:{
             bufferingGoal:20,
-            rebufferingGoal:2,
+            rebufferingGoal:1,
             jumpLargeGaps:true,
             lowLatencyMode:false
           },
@@ -1581,7 +1581,8 @@ async function startPlayer(){
       liveMaxLatencyDurationCount:10,
       startLevel:(selectedQuality===-1 || selectedQuality<=360)?0:-1,
       backBufferLength:15,
-      manifestLoadingTimeOut:7000,
+      manifestLoadingTimeOut:5000,
+      manifestLoadingMaxRetry:0,
       fragLoadingTimeOut:9000
     });
     window._hls=hls;
