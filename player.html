@@ -1227,6 +1227,11 @@ function renderMatchServersInSuggest(grid){
   });
 }
 
+function letterLogo(name){
+  var ch=(Array.from(String(name||'').trim())[0]||'TV').toUpperCase().replace(/[<>&]/g,'');
+  return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><text x="32" y="44" font-size="34" font-weight="700" font-family="sans-serif" text-anchor="middle" fill="#1f2937">'+ch+'</text></svg>');
+}
+
 function renderSuggestList(list,myCat,grid){
   ensureSuggestVisible();
   if(!grid) return;
@@ -1242,8 +1247,8 @@ function renderSuggestList(list,myCat,grid){
     lw.className='sug-logo-wrap';
     var img=document.createElement('img');
     img.loading='lazy';
-    img.src=c.logo||DEFAULT_LOGO;
-    img.onerror=function(){this.onerror=null;this.src=DEFAULT_LOGO;};
+    img.onerror=function(){this.onerror=null;this.src=letterLogo(c.name);};
+    img.src=c.logo||letterLogo(c.name);
     lw.appendChild(img);
     var tx=document.createElement('div');
     tx.className='sug-txt';
@@ -1294,12 +1299,6 @@ async function loadSuggestions(){
     titleEl.textContent='More '+label;
   }
   try{
-    var cached=null;
-    try{cached=JSON.parse(localStorage.getItem('rslive_suggest_cache')||'null');}catch(e){}
-    if(cached && cached.t && (Date.now()-cached.t)<3600000 && cached.list && cached.list.length){
-      renderSuggestList(cached.list,myCat,grid);
-      return;
-    }
     let plUrls=[];
     try{
       var cfg=JSON.parse(localStorage.getItem('rslive_config')||'null');
@@ -1310,6 +1309,14 @@ async function loadSuggestions(){
       var cd=await cr.json();
       if(cd && Array.isArray(cd.playlists)) plUrls=cd.playlists.map(function(p){return p.url;}).filter(Boolean);
     }
+    var plKey=plUrls.join('|');
+    var cached=null;
+    try{cached=JSON.parse(localStorage.getItem('rslive_suggest_cache')||'null');}catch(e){}
+    // প্লেলিস্ট বদলালে পুরনো ক্যাশ বাতিল
+    if(cached && cached.k===plKey && (Date.now()-cached.t)<3600000 && cached.list && cached.list.length){
+      renderSuggestList(cached.list,myCat,grid);
+      return;
+    }
     var allCh=[];
     var fetches=plUrls.slice(0,3).map(function(u){
       return fetch(u).then(function(r){return r.ok?r.text():'';}).then(function(txt){return txt?parseM3U(txt,u):[];}).catch(function(){return [];});
@@ -1317,7 +1324,7 @@ async function loadSuggestions(){
     var results=await Promise.all(fetches);
     results.forEach(function(arr){allCh=allCh.concat(arr);});
     if(allCh.length){
-      try{localStorage.setItem('rslive_suggest_cache',JSON.stringify({t:Date.now(),list:allCh.slice(0,300)}));}catch(e){}
+      try{localStorage.setItem('rslive_suggest_cache',JSON.stringify({t:Date.now(),k:plKey,list:allCh.slice(0,300)}));}catch(e){}
       renderSuggestList(allCh,myCat,grid);
     }
   }catch(e){}
