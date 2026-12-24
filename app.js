@@ -399,6 +399,8 @@ body.view-compact .card p{font-size:12px;text-align:left;-webkit-line-clamp:1}
 /* SETTINGS OVERLAY */
 #settingsOverlay{display:none;position:fixed;inset:0;background:var(--bg-main);z-index:2000;flex-direction:column;overflow-y:auto}
 #settingsOverlay.open{display:flex}
+#settingsOverlay .set-head,#aboutOverlay .about-head{position:sticky;top:0;z-index:5;background:var(--bg-main);flex-shrink:0}
+.match-action.watch-live{background:#E11D2E!important;border-color:#FF6B6B!important;color:#fff!important;font-weight:800;box-shadow:0 0 14px rgba(239,68,68,.55)}
 .set-head{display:flex;align-items:center;gap:12px;padding:14px;position:sticky;top:0;background:rgba(9,12,16,.96);border-bottom:1px solid #171D25;z-index:2}
 .set-back{width:38px;height:38px;min-width:38px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-elev);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .set-back svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -2286,8 +2288,8 @@ function renderMatches(forceRebuild = false){
     tm.textContent='Start: '+fmtMatchTime(m.startTime);
     if(state==='live'){
       const b=document.createElement('button');
-      b.className='match-action';
-      b.textContent='Watch Live';
+      b.className='match-action watch-live';
+      b.textContent='▶ Watch Live';
       b.disabled=!m.url;
       if(!b.disabled)b.addEventListener('click',e=>{e.stopPropagation();openMatch(m,idx)});
       bot.append(tm,b);
@@ -3184,14 +3186,29 @@ try{
         return;
       }
       // বন্ধ হয়ে যাওয়া পপআপের পুরনো হিস্ট্রি এন্ট্রি নিজে থেকেই পার হয়ে যাবে
-      if(history.state && history.state.rsliveBack){
-        _handlingPopState = false;
-        history.back();
+      if(!eventsMode && currentTab !== 'home'){
+        switchTab('home');
+        return;
       }
+      // বন্ধ করার কিছু নেই: পুরনো এন্ট্রি পার হয়ে স্বাভাবিকভাবে বের হবে
+      _handlingPopState = false;
+      history.back();
     }finally{
-      setTimeout(()=>{ _handlingPopState = false; }, 50);
+      setTimeout(()=>{ _handlingPopState = false; ensureBackGuard(); }, 50);
     }
   });
+  // মূল পেজে না থাকলে ব্যাক বাটনের জন্য একটি হিস্ট্রি এন্ট্রি রাখা
+  const atRoot=()=>!document.querySelector('[id$="Overlay"].open, #telePopup.open, #plModalBackdrop.open')
+    && !currentGroupFilter && currentTab === (eventsMode ? 'events' : 'home');
+  function ensureBackGuard(){
+    if(!atRoot() && !history.state?.rsliveBack){
+      try{ history.pushState({ rsliveBack:'guard', ts:Date.now() }, ''); }catch(e){}
+    }
+  }
+  document.addEventListener('click',()=>setTimeout(ensureBackGuard,0),true);
+  // নিজে থেকে খোলা পপআপের (যেমন টেলিগ্রাম) জন্যও
+  new MutationObserver(ensureBackGuard).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+  ensureBackGuard();
   setInterval(()=>loadMatches(true),60000);
   setInterval(()=>renderMatches(false),1000);
 }catch(e){}
