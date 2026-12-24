@@ -1525,10 +1525,10 @@ async function startPlayer(){
         window._shaka=player;
         player.configure({
           streaming:{
-            bufferingGoal:2,
-            rebufferingGoal:1,
+            bufferingGoal:20,
+            rebufferingGoal:4,
             jumpLargeGaps:true,
-            lowLatencyMode:true
+            lowLatencyMode:false
           },
           abr:{
             enabled:selectedQuality===-1,
@@ -1570,15 +1570,15 @@ async function startPlayer(){
     var mediaRetry=0;
     var hls=new Hls({
       enableWorker:true,
-      lowLatencyMode:true,
+      lowLatencyMode:false,
       startFragPrefetch:true,
       testBandwidth:false,
       abrEwmaDefaultEstimate:2500000,
-      maxBufferLength:6,
-      maxMaxBufferLength:12,
-      maxBufferSize:12*1000*1000,
-      liveSyncDurationCount:2,
-      liveMaxLatencyDurationCount:4,
+      maxBufferLength:30,
+      maxMaxBufferLength:60,
+      maxBufferSize:60*1000*1000,
+      liveSyncDurationCount:4,
+      liveMaxLatencyDurationCount:10,
       startLevel:(selectedQuality===-1 || selectedQuality<=360)?0:-1,
       backBufferLength:15,
       manifestLoadingTimeOut:7000,
