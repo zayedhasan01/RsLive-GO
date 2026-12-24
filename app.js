@@ -2018,7 +2018,7 @@ async function loadMatches(force=false){
           }
         }
       });
-      allMatches=merged;
+      if(merged.length || !allMatches.length) allMatches=merged; // নেট সমস্যায় আগের লিস্ট মুছবে না
     }catch(e){}
     finally{ matchesLoading=false; renderMatches(false); matchesLoadingPromise=null; }
   })();
@@ -3085,6 +3085,7 @@ try{
   window.addEventListener('pagehide',()=>{
     try{sessionStorage.setItem('rslive_view_state',JSON.stringify({
       currentTab,categoryHomeMode,currentGroupFilter,cat,visibleCount,selectedPlaylistName,
+      allMatches,matchSubPage,currentSportFilter,currentTimeFilter,
       plKey:window._selectedPlaylistKey||null,plId:window._activePlaylistId||'',
       top:document.getElementById('scrollArea')?.scrollTop||0,y:window.scrollY
     }));}catch(e){}
@@ -3101,6 +3102,8 @@ try{
   };
   if(saved){
     ({currentTab,categoryHomeMode,currentGroupFilter,cat,visibleCount,selectedPlaylistName}=saved);
+    // আগের ম্যাচ লিস্ট সাথে সাথে দেখাও, নতুন ডেটা পেছনে আসবে
+    if(saved.allMatches?.length){ allMatches=saved.allMatches; ({matchSubPage,currentSportFilter,currentTimeFilter}=saved); }
     window._selectedPlaylistKey=window._selectedPlaylistNameKey=saved.plKey;
     window._activePlaylistId=saved.plId;
     document.querySelectorAll('.bnav').forEach(b=>b.classList.remove('active'));
