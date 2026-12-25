@@ -97,7 +97,7 @@ header{background:rgba(9,12,16,.96);padding:12px 12px 10px;border-bottom:1px sol
 
 /* REFERENCE SPORTS HUB STYLE: CIRCULAR SPORT AVATARS + PILL FILTER ROW */
 #subPageBar{display:none!important}
-body.tab-events #viewBtn{display:none!important;pointer-events:none!important}
+#viewBtn,.ctx-vbtn[data-view="movie"],#ctxViewSwitch{display:none!important;pointer-events:none!important}
 #ctxHeaderBar{display:none!important}
 body.search-open #ctxHeaderBar{display:none!important}
 #ctxBackBtn{display:none;width:36px;height:36px;min-width:36px;border-radius:11px;border:1px solid var(--border-subtle);background:var(--bg-elev);color:#fff;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
@@ -1149,7 +1149,7 @@ body.view-movie .card p{font-size:11px!important;line-height:1.3!important;-webk
 <div id="searchCountBar"><span id="searchCount"></span></div>
 <div id="noticeBar"></div>
 <div class="sticky">
-  <header><div class="header-top"><div class="logo" id="logoTap"><img id="headerLogoImg" src="" alt=""><div class="logo-text"><div class="name" id="siteTitleEl">RS <i>LIVE</i> GO</div><div class="tag" id="taglineEl">LIVE TV • BANGLADESH</div></div></div><div class="top-actions"><button class="icon-btn" id="searchBtn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button><button class="icon-btn" id="viewBtn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button><button class="icon-btn" id="headerBellBtn"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="notifBadge">0</span></button><button class="icon-btn" id="settingsBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l-.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33h0a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51h0a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v0a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button></div></div></header>
+  <header><div class="header-top"><div class="logo" id="logoTap"><img id="headerLogoImg" src="" alt=""><div class="logo-text"><div class="name" id="siteTitleEl">RS <i>LIVE</i> GO</div><div class="tag" id="taglineEl">LIVE TV • BANGLADESH</div></div></div><div class="top-actions"><button class="icon-btn" id="searchBtn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button><button class="icon-btn" id="headerBellBtn"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="notifBadge">0</span></button><button class="icon-btn" id="settingsBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l-.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33h0a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51h0a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v0a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button></div></div></header>
   <div id="ctxHeaderBar">
     <button id="ctxBackBtn" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
     <div id="ctxTitle">All Channels</div>
@@ -1556,7 +1556,7 @@ function applyCloudUI(){
 }
 
 let all=[],cat='All',currentTab='events',matchSubPage='live',_catCache=null,visibleCount=60,currentFiltered=[],allMatches=[],categoryHomeMode=false,currentGroupFilter=null,selectedPlaylistName='All',isPlaylistLoading=true;
-const VIEW_MODES=['grid','list','compact','movie'];
+const VIEW_MODES=['grid','list','compact'];
 const VALID_VIEW_SET=new Set(VIEW_MODES);
 function sanitizeView(v){
   const s=String(v||'').toLowerCase().trim();
@@ -1624,46 +1624,31 @@ function getViewContextKey(){
   if(currentTab==='category' && categoryHomeMode) return 'cat_home';
   return 'home_all';
 }
-const DEFAULT_CONTEXT_VIEWS={
-  home_all:'grid',
-  cat_home:'grid',
-  search:'grid'
-};
 function getActiveViewForContext(){
   if(tvMode) return 'list';
   const key=getViewContextKey();
-  const isFullMovieCtx=key.startsWith('grp:') && isMovieCategoryKey(key.slice(4));
+  if(key==='cat_home') return 'grid';
+  if(key==='home_all') return sanitizeView(currentView);
+  if(key.startsWith('grp:') && isMovieCategoryKey(key.slice(4))) return 'grid';
   if(categoryViews && Object.prototype.hasOwnProperty.call(categoryViews,key)){
-    const savedV=sanitizeView(categoryViews[key]);
-    if(savedV==='movie' && !isFullMovieCtx) return 'grid';
-    return savedV;
+    return sanitizeView(categoryViews[key]);
   }
-  if(isFullMovieCtx){
-    return 'movie';
-  }
-  if(key==='home_all'){
-    const hv=sanitizeView(currentView);
-    return hv==='movie'?'grid':hv;
-  }
-  return sanitizeView(DEFAULT_CONTEXT_VIEWS[key] || 'grid');
+  return sanitizeView(currentView);
 }
 function setActiveViewForContext(nextView){
   const v=sanitizeView(nextView);
   const key=getViewContextKey();
+  if(key==='cat_home') return;
   categoryViews[key]=v;
   try{localStorage.setItem('rslive_category_views',JSON.stringify(categoryViews));}catch(e){}
-  if(key==='home_all'){
-    currentView=v;
-    try{localStorage.setItem('rslive_view',v);}catch(e){}
-  }
+  currentView=v;
+  try{localStorage.setItem('rslive_view',v);}catch(e){}
   applyView(v);
 }
 function applyView(overrideView){
   const key=getViewContextKey();
-  const isFullMovieCtx=key.startsWith('grp:') && isMovieCategoryKey(key.slice(4));
   let v=sanitizeView(overrideView||getActiveViewForContext());
-  if(key==='cat_home' && v!=='grid' && v!=='list') v='grid';
-  if(v==='movie' && !isFullMovieCtx) v='grid';
+  if(key==='cat_home') v='grid';
   document.body.classList.remove('view-grid','view-list','view-compact','view-movie');
   document.body.classList.add('view-'+v);
   document.body.setAttribute('data-view-ctx',key);
@@ -1757,14 +1742,8 @@ function syncCtxHeaderBar(){
   }
   if(titleEl) titleEl.textContent=title;
   if(backBtn) backBtn.style.display=showBack?'flex':'none';
-  const allowed=(key==='cat_home')?['grid','list']:(isFullMovieCtx?VIEW_MODES:['grid','list','compact']);
-  const cur=getActiveViewForContext();
-  bar.querySelectorAll('.ctx-vbtn').forEach(btn=>{
-    const m=btn.getAttribute('data-view');
-    const ok=allowed.includes(m);
-    btn.style.display=ok?'flex':'none';
-    btn.classList.toggle('active', m===cur);
-  });
+  const viewSwitch=document.getElementById('ctxViewSwitch');
+  if(viewSwitch) viewSwitch.style.display='none';
 }
 function syncSubPageBar(){
   const bar=document.getElementById('subPageBar');
@@ -1775,9 +1754,9 @@ function syncSubPageBar(){
   document.body.classList.toggle('tab-category', currentTab==='category' && !currentGroupFilter);
   const vBtn=document.getElementById('viewBtn');
   if(vBtn){
-    vBtn.style.display=isEvTab?'none':'flex';
-    vBtn.disabled=isEvTab;
-    vBtn.setAttribute('aria-disabled', isEvTab?'true':'false');
+    vBtn.style.display='none';
+    vBtn.disabled=true;
+    vBtn.setAttribute('aria-disabled', 'true');
   }
   syncCtxHeaderBar();
   if(!bar)return;
@@ -3049,31 +3028,7 @@ function initApp(){
     };
     const ctxSearchBtn=document.getElementById('ctxSearchBtn');
     if(ctxSearchBtn && searchBtn) ctxSearchBtn.onclick=()=>searchBtn.click();
-    document.querySelectorAll('.ctx-vbtn').forEach(btn=>{
-      btn.onclick=()=>{
-        const mode=btn.getAttribute('data-view');
-        if(!mode || tvMode) return;
-        const key=getViewContextKey();
-        const isFullMovieCtx=key.startsWith('grp:') && isMovieCategoryKey(key.slice(4));
-        if(mode==='movie' && !isFullMovieCtx) return;
-        if(key==='cat_home' && mode!=='grid' && mode!=='list') return;
-        setActiveViewForContext(mode);
-        syncCtxHeaderBar();
-        renderGrid(false);
-      };
-    });
-    const viewBtn=document.getElementById('viewBtn');if(viewBtn)viewBtn.onclick=()=> {
-      if(tvMode || (currentTab==='events' && eventsMode)){return;}
-      const key=getViewContextKey();
-      const isFullMovieCtx=key.startsWith('grp:') && isMovieCategoryKey(key.slice(4));
-      const modes=(key==='cat_home')?['grid','list']:(isFullMovieCtx?VIEW_MODES:['grid','list','compact']);
-      let cur=getActiveViewForContext();
-      if(!modes.includes(cur)) cur='grid';
-      const idx=modes.indexOf(cur);
-      const next=modes[(idx+1)%modes.length];
-      setActiveViewForContext(next);
-      renderGrid(false);
-    };
+
     const settingsBtn=document.getElementById('settingsBtn');if(settingsBtn)settingsBtn.onclick=()=>openSettings();
     const settingsBack=document.getElementById('settingsBackBtn');if(settingsBack)settingsBack.onclick=()=>closeSettings();
     const logoTap=document.getElementById('logoTap');if(logoTap)logoTap.onclick=()=>{
