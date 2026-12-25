@@ -420,17 +420,20 @@ body.view-movie .card p{font-size:11px!important;line-height:1.3!important;-webk
 #settingsOverlay.open{display:flex}
 #settingsOverlay .set-head,#aboutOverlay .about-head{position:sticky;top:0;z-index:5;background:var(--bg-main);flex-shrink:0}
 .match-action.watch-live{background:rgba(239,68,68,.14)!important;border-color:rgba(248,113,113,.34)!important;color:#FCA5A5!important;font-weight:800;box-shadow:none}
-/* EVENTS ALTERNATE CARD VIEW: GLASS */
-body.ev-alt .match-card{background:linear-gradient(135deg,#1D3A6B,#4A2A57);border:1px solid rgba(255,255,255,.22);border-radius:26px;padding:16px}
-body.ev-alt .match-teams{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:14px 10px;margin:10px 0;gap:10px}
-body.ev-alt .team-logo-wrap{width:70px;height:70px;min-width:70px;min-height:70px}
-body.ev-alt .team-fallback{font-size:19px}
-body.ev-alt .match-bottom{border-top:0;padding-top:0;gap:10px}
-body.ev-alt .match-time{background:none;border:0;padding:0;color:#F1F5F9}
-body.ev-alt .match-venue-line{color:#D5DDEA}
-body.ev-alt .match-action{min-height:44px;border-radius:22px;padding:0 18px}
-body.ev-alt .match-action:not(.watch-live){background:#fff!important;color:#111827!important;border-color:#fff!important}
-body.ev-alt .match-action.watch-live{background:#FEE2E2!important;color:#7F1D1D!important;border-color:#FEE2E2!important}
+/* EVENTS ALTERNATE CARD VIEW: SLIM */
+body.ev-alt .match-card{background:#151D2B;border:1px solid #2B3648;border-radius:14px;padding:8px 10px;margin-top:0;min-height:0}
+body.ev-alt .match-top{margin:0;min-height:0;font-size:11px}
+body.ev-alt .match-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin:6px 0;padding:0;background:none;border:0;min-height:0}
+body.ev-alt .match-team{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;text-align:left;min-width:0}
+body.ev-alt .match-team:last-child{flex-direction:row-reverse;text-align:right}
+body.ev-alt .team-logo-wrap{width:32px;height:32px;min-width:32px;min-height:32px;margin:0}
+body.ev-alt .team-fallback{font-size:11px}
+body.ev-alt .match-team b{font-size:12px;line-height:1.25;white-space:normal;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.ev-alt .match-vs .vs-txt{font-size:10px;padding:2px 6px}
+body.ev-alt .match-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:6px 0 0;border-top:1px solid #222B38}
+body.ev-alt .match-time{background:none;border:0;padding:0;font-size:10.5px}
+body.ev-alt .match-venue-line{display:none}
+body.ev-alt .match-action{min-height:34px;padding:0 12px;border-radius:17px;font-size:11.5px}
 .set-head{display:flex;align-items:center;gap:12px;padding:14px;position:sticky;top:0;background:rgba(9,12,16,.96);border-bottom:1px solid #171D25;z-index:2}
 .set-back{width:38px;height:38px;min-width:38px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-elev);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .set-back svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
