@@ -1921,6 +1921,7 @@ function openMatch(m,idx){
   if(drmObj.key) p.set('key',drmObj.key);
   if(drmObj.token) p.set('token',drmObj.token);
   if(drmObj.headers) p.set('headers',drmObj.headers);
+  if(typeof window._saveRsLiveViewState==='function') window._saveRsLiveViewState();
   location.href='player.html?'+p.toString();
 }
 function openCh(u,n,s,g,serial){
@@ -1934,6 +1935,7 @@ function openCh(u,n,s,g,serial){
   if(ch.key)params.set('key',ch.key);
   if(ch.token)params.set('token',ch.token);
   if(ch.headers)params.set('headers',ch.headers);
+  if(typeof window._saveRsLiveViewState==='function') window._saveRsLiveViewState();
   location.href='player.html?'+params.toString();
 }
 let _autoMatchesCache=[];
@@ -2592,7 +2594,7 @@ function renderGrid(reset=true){
     if(!show.length){
       const em=document.createElement('div');
       em.style.cssText='grid-column:1/-1;text-align:center;color:#9a9ab5;padding:12px 10px 4px;font-size:13px;line-height:1.5';
-      em.textContent=currentGroupFilter==='__fav__'?'Long press any channel to add to Favorites':'No channels in this category';
+      em.textContent=currentGroupFilter==='__fav__'?'Long press any channel to add to Favorites':(isPlaylistLoading&&all.length===0?'Loading channels...':'No channels in this category');
       grid.appendChild(em);
     }else show.forEach((c,i)=>grid.appendChild(makeChannelCard(c,i)));
     const btn=document.getElementById('loadMoreBtn');
@@ -3085,15 +3087,26 @@ try{
       }catch(err){}
     }
   });
-  // প্লেয়ার থেকে ব্যাক করলে আগের লিস্টেই থাকবে
-  window.addEventListener('pagehide',()=>{
-    try{sessionStorage.setItem('rslive_view_state',JSON.stringify({
-      currentTab,categoryHomeMode,currentGroupFilter,cat,visibleCount,selectedPlaylistName,
-      allMatches,matchSubPage,currentSportFilter,currentTimeFilter,
-      plKey:window._selectedPlaylistKey||null,plId:window._activePlaylistId||'',
-      top:document.getElementById('scrollArea')?.scrollTop||0,y:window.scrollY
-    }));}catch(e){}
-  });
+  // প্লেয়ার থেকে ব্যাক করলে আগের লিস্টেই থাকবে (Loading/Empty না দেখিয়ে সরাসরি রিস্টোর)
+  function saveViewState(){
+    try{
+      const snapAll=Array.isArray(all)?all.slice(0,600):[];
+      const plMap=window._customPlaylistChannels||{};
+      const snapPl={};
+      Object.keys(plMap).slice(0,10).forEach(k=>{
+        if(Array.isArray(plMap[k])) snapPl[k]=plMap[k].slice(0,300);
+      });
+      sessionStorage.setItem('rslive_view_state',JSON.stringify({
+        currentTab,categoryHomeMode,currentGroupFilter,cat,visibleCount,selectedPlaylistName,
+        allMatches,matchSubPage,currentSportFilter,currentTimeFilter,
+        plKey:window._selectedPlaylistKey||null,plId:window._activePlaylistId||'',
+        top:document.getElementById('scrollArea')?.scrollTop||0,y:window.scrollY,
+        all:snapAll,customPlChannels:snapPl,ts:Date.now()
+      }));
+    }catch(e){}
+  }
+  window._saveRsLiveViewState=saveViewState;
+  window.addEventListener('pagehide',saveViewState);
   let saved=null;
   try{
     if(performance.getEntriesByType('navigation')[0]?.type==='back_forward') saved=JSON.parse(sessionStorage.getItem('rslive_view_state'));
@@ -3101,11 +3114,18 @@ try{
   const showSaved=()=>{
     if(!saved) return;
     renderGrid(false);
-    const sa=document.getElementById('scrollArea'); if(sa) sa.scrollTop=saved.top;
-    window.scrollTo(0,saved.y);
+    const sa=document.getElementById('scrollArea'); if(sa) sa.scrollTop=saved.top||0;
+    window.scrollTo(0,saved.y||0);
   };
   if(saved){
     ({currentTab,categoryHomeMode,currentGroupFilter,cat,visibleCount,selectedPlaylistName}=saved);
+    if(Array.isArray(saved.all)&&saved.all.length){
+      all=saved.all;
+      isPlaylistLoading=false;
+    }
+    if(saved.customPlChannels&&typeof saved.customPlChannels==='object'){
+      window._customPlaylistChannels={...(window._customPlaylistChannels||{}),...saved.customPlChannels};
+    }
     // আগের ম্যাচ লিস্ট সাথে সাথে দেখাও, নতুন ডেটা পেছনে আসবে
     if(saved.allMatches?.length){ allMatches=saved.allMatches; ({matchSubPage,currentSportFilter,currentTimeFilter}=saved); }
     window._selectedPlaylistKey=window._selectedPlaylistNameKey=saved.plKey;
