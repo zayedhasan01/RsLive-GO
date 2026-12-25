@@ -97,7 +97,7 @@ header{background:rgba(9,12,16,.96);padding:12px 12px 10px;border-bottom:1px sol
 
 /* REFERENCE SPORTS HUB STYLE: CIRCULAR SPORT AVATARS + PILL FILTER ROW */
 #subPageBar{display:none!important}
-body.tab-events #viewBtn{display:none!important;pointer-events:none!important}
+body.tab-events #viewBtn{opacity:.55;cursor:default}
 
 .events-hub-bar{
   background:var(--bg-main);
@@ -1607,13 +1607,19 @@ const DEFAULT_CONTEXT_VIEWS={
 function getActiveViewForContext(){
   if(tvMode) return 'list';
   const key=getViewContextKey();
+  const isFullMovieCtx=key.startsWith('grp:') && isMovieCategoryKey(key.slice(4));
   if(categoryViews && Object.prototype.hasOwnProperty.call(categoryViews,key)){
-    return sanitizeView(categoryViews[key]);
+    const savedV=sanitizeView(categoryViews[key]);
+    if(savedV==='movie' && !isFullMovieCtx) return 'grid';
+    return savedV;
   }
-  if(key.startsWith('grp:') && isMovieCategoryKey(key.slice(4))){
+  if(isFullMovieCtx){
     return 'movie';
   }
-  if(key==='home_all') return sanitizeView(currentView);
+  if(key==='home_all'){
+    const hv=sanitizeView(currentView);
+    return hv==='movie'?'grid':hv;
+  }
   return sanitizeView(DEFAULT_CONTEXT_VIEWS[key] || 'grid');
 }
 function setActiveViewForContext(nextView){
@@ -1629,8 +1635,10 @@ function setActiveViewForContext(nextView){
 }
 function applyView(overrideView){
   const key=getViewContextKey();
+  const isFullMovieCtx=key.startsWith('grp:') && isMovieCategoryKey(key.slice(4));
   let v=sanitizeView(overrideView||getActiveViewForContext());
   if(key==='cat_home' && v!=='grid' && v!=='list') v='grid';
+  if(v==='movie' && !isFullMovieCtx) v='grid';
   document.body.classList.remove('view-grid','view-list','view-compact','view-movie');
   document.body.classList.add('view-'+v);
   document.body.setAttribute('data-view-ctx',key);
@@ -1710,10 +1718,10 @@ function syncSubPageBar(){
   document.body.classList.toggle('tab-events', currentTab==='events' && eventsMode);
   const vBtn=document.getElementById('viewBtn');
   if(vBtn){
-    const hideView=(currentTab==='events' && eventsMode);
-    vBtn.style.display=hideView?'none':'flex';
-    vBtn.disabled=hideView;
-    vBtn.setAttribute('aria-disabled', hideView?'true':'false');
+    const isEvTab=(currentTab==='events' && eventsMode);
+    vBtn.style.display='flex';
+    vBtn.disabled=false;
+    vBtn.setAttribute('aria-disabled', isEvTab?'true':'false');
   }
   if(!bar)return;
   bar.classList.toggle('show',isEv);
@@ -2974,9 +2982,10 @@ function initApp(){
     const viewBtn=document.getElementById('viewBtn');if(viewBtn)viewBtn.onclick=()=>{
       if(tvMode || (currentTab==='events' && eventsMode)){return;}
       const key=getViewContextKey();
-      const modes=(key==='cat_home')?['grid','list']:VIEW_MODES;
+      const isFullMovieCtx=key.startsWith('grp:') && isMovieCategoryKey(key.slice(4));
+      const modes=(key==='cat_home')?['grid','list']:(isFullMovieCtx?VIEW_MODES:['grid','list','compact']);
       let cur=getActiveViewForContext();
-      if(key==='cat_home' && cur!=='grid' && cur!=='list') cur='grid';
+      if(!modes.includes(cur)) cur='grid';
       const idx=modes.indexOf(cur);
       const next=modes[(idx+1)%modes.length];
       setActiveViewForContext(next);
