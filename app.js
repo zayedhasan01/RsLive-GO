@@ -441,6 +441,10 @@ body.ev-alt .match-bottom{padding-top:4px}
 body.ev-alt .match-action{min-height:28px!important;height:28px;padding:0 12px!important}
 body.ev-alt .match-countdown{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:6px;height:26px;min-height:0!important;padding:0 10px!important;border-radius:999px}
 body.ev-alt .match-countdown *{margin:0!important;line-height:1!important}
+.match-card,.match-card.is-live{background:linear-gradient(165deg,#151C26 0%,#10151C 100%)!important;border-color:#222C3A!important;border-radius:15px!important}
+.team-logo-wrap{background:#FFFFFF!important;border:1px solid #DCE2EA!important}
+.team-logo-wrap img{background:#FFFFFF}
+.team-logo-wrap .team-fallback{color:#111827!important}
 .set-head{display:flex;align-items:center;gap:12px;padding:14px;position:sticky;top:0;background:rgba(9,12,16,.96);border-bottom:1px solid #171D25;z-index:2}
 .set-back{width:38px;height:38px;min-width:38px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-elev);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .set-back svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
