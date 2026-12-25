@@ -97,6 +97,7 @@ header{background:rgba(9,12,16,.96);padding:12px 12px 10px;border-bottom:1px sol
 
 /* REFERENCE SPORTS HUB STYLE: CIRCULAR SPORT AVATARS + PILL FILTER ROW */
 #subPageBar{display:none!important}
+body.tab-events #viewBtn{display:none!important;pointer-events:none!important}
 
 .events-hub-bar{
   background:var(--bg-main);
@@ -1582,9 +1583,9 @@ let _toastT=null;function showToast(m){
   _toastT=setTimeout(()=>t.classList.remove('show'),2800);
 }
 function isMovieCategoryKey(key){
-  const k=String(key||'').toLowerCase().trim();
+  const k=String(key||'').toLowerCase().trim().replace(/\s+/g,' ');
   if(!k) return false;
-  return /(films|film)/.test(k);
+  return k === 'full movie';
 }
 function getViewContextKey(){
   if(isSearchOpen()) return 'search';
@@ -1705,9 +1706,17 @@ function pushBackState(t){
 
 function syncSubPageBar(){
   const bar=document.getElementById('subPageBar');
+  const isEv=(currentTab==='events')&&eventsMode&&(CFG.showLiveSec!==false)&&!isSearchOpen();
+  document.body.classList.toggle('tab-events', currentTab==='events' && eventsMode);
+  const vBtn=document.getElementById('viewBtn');
+  if(vBtn){
+    const hideView=(currentTab==='events' && eventsMode);
+    vBtn.style.display=hideView?'none':'flex';
+    vBtn.disabled=hideView;
+    vBtn.setAttribute('aria-disabled', hideView?'true':'false');
+  }
   if(!bar)return;
-  const show=(currentTab==='events')&&eventsMode&&(CFG.showLiveSec!==false)&&!isSearchOpen();
-  bar.classList.toggle('show',show);
+  bar.classList.toggle('show',isEv);
   document.getElementById('subPageLive')?.classList.toggle('active',matchSubPage==='live');
   document.getElementById('subPageUpcoming')?.classList.toggle('active',matchSubPage==='upcoming');
 }
@@ -2695,13 +2704,9 @@ function renderGrid(reset=true){
   if(currentTab==='category'&&categoryHomeMode){renderCategoryHome();return}
   grid.style.display='grid';if(reset)visibleCount=60;
   const isMovieItem = c => {
-    const g = String(c.group || '').toLowerCase();
-    const s = String(c.source || '').toLowerCase();
-    const n = String(c.name || '').toLowerCase();
-    if(g.includes('movie') || g.includes('film') || g.includes('vod') || g.includes('cinema') || g.includes('series') || g.includes('drama')) return true;
-    if(s.includes('movie') || s.includes('film') || s.includes('vod')) return true;
-    if(/\(\d{4}\)/.test(n) || /\b(202\d|201\d)\b/.test(n)) return true;
-    return false;
+    const g = String(c.group || '').toLowerCase().replace(/\s+/g,' ').trim();
+    const s = String(c.source || '').toLowerCase().replace(/\s+/g,' ').trim();
+    return g === 'full movie' || s === 'full movie';
   };
   const regularCh = [];
   const movieCh = [];
@@ -2967,7 +2972,7 @@ function initApp(){
     if(searchBack)searchBack.onclick=closeSearchOverlay;
     if(searchClear)searchClear.onclick=()=>{if(searchInput)searchInput.value='';renderGrid(true);renderMatches(true);};
     const viewBtn=document.getElementById('viewBtn');if(viewBtn)viewBtn.onclick=()=>{
-      if(tvMode){return;}
+      if(tvMode || (currentTab==='events' && eventsMode)){return;}
       const key=getViewContextKey();
       const modes=(key==='cat_home')?['grid','list']:VIEW_MODES;
       let cur=getActiveViewForContext();
