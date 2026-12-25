@@ -1119,6 +1119,8 @@ body.view-movie .card p{font-size:12.5px!important;line-height:1.35!important;-w
   text-overflow:ellipsis;
   display:flex;
   align-items:center;
+  justify-content:center;
+  text-align:center;
   gap:8px;
 }
 #toast.show{opacity:1}
@@ -2678,7 +2680,22 @@ function renderGrid(reset=true){
   if(currentTab==='events'){grid.style.display='none';grid.replaceChildren();if(wrap)wrap.style.display='none';if(feat)feat.style.display='none';return}
   if(currentTab==='category'&&categoryHomeMode){renderCategoryHome();return}
   grid.style.display='grid';if(reset)visibleCount=60;
-  currentFiltered=all;
+  const isMovieItem = c => {
+    const g = String(c.group || '').toLowerCase();
+    const s = String(c.source || '').toLowerCase();
+    const n = String(c.name || '').toLowerCase();
+    if(g.includes('movie') || g.includes('film') || g.includes('vod') || g.includes('cinema') || g.includes('series') || g.includes('drama')) return true;
+    if(s.includes('movie') || s.includes('film') || s.includes('vod')) return true;
+    if(/\(\d{4}\)/.test(n) || /\b(202\d|201\d)\b/.test(n)) return true;
+    return false;
+  };
+  const regularCh = [];
+  const movieCh = [];
+  for(const c of all){
+    if(isMovieItem(c)) movieCh.push(c);
+    else regularCh.push(c);
+  }
+  currentFiltered = regularCh.concat(movieCh);
   const show=currentFiltered.slice(0,visibleCount);
   grid.replaceChildren();
   show.forEach((c,i)=>grid.appendChild(makeChannelCard(c,i)));
@@ -2936,14 +2953,12 @@ function initApp(){
     if(searchBack)searchBack.onclick=closeSearchOverlay;
     if(searchClear)searchClear.onclick=()=>{if(searchInput)searchInput.value='';renderGrid(true);renderMatches(true);};
     const viewBtn=document.getElementById('viewBtn');if(viewBtn)viewBtn.onclick=()=>{
-      if(tvMode){showToast('TV Mode is ON (List view)');return;}
+      if(tvMode){return;}
       const cur=getActiveViewForContext();
       const idx=VIEW_MODES.indexOf(cur);
       const next=VIEW_MODES[(idx+1)%VIEW_MODES.length];
       setActiveViewForContext(next);
       renderGrid(false);
-      const label=next==='movie'?'Movie (2-Card)':next==='list'?'List':'Grid';
-      showToast('View: '+label);
     };
     const settingsBtn=document.getElementById('settingsBtn');if(settingsBtn)settingsBtn.onclick=()=>openSettings();
     const settingsBack=document.getElementById('settingsBackBtn');if(settingsBack)settingsBack.onclick=()=>closeSettings();
