@@ -1607,7 +1607,6 @@ let _handlingPopState = false;
 function registerBackHandler(key, closeFn){
   _backNavStack = _backNavStack.filter(item => item.key !== key);
   _backNavStack.push({ key, closeFn });
-  // ব্যাক চাপার সময় সেটিংস আবার খুললে নতুন এন্ট্রি নয় (ফোন সেটি উপেক্ষা করে)
   if(_handlingPopState && history.state?.rsliveBack) return;
   try{ history.pushState({ rsliveBack: key, ts: Date.now() }, '', '#v'); }catch(e){}
 }
@@ -1693,7 +1692,6 @@ function parseSportsTime(s){
   if(!s) return '';
   s = String(s).trim();
   try{
-    // 1) YYYY-MM-DD HH:MM[:SS] [AM|PM]
     const isoAmPm = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
     if(isoAmPm){
       const y = parseInt(isoAmPm[1], 10);
@@ -1708,8 +1706,6 @@ function parseSportsTime(s){
       const dt = new Date(y, mo, d, h, mi, sec);
       if(!isNaN(dt.getTime())) return dt.toISOString();
     }
-
-    // 2) DD/MM/YYYY HH:MM[:SS] [AM|PM]
     const mm = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
     if(mm){
       const d = parseInt(mm[1], 10);
@@ -1724,8 +1720,6 @@ function parseSportsTime(s){
       const dt = new Date(y, mo, d, h, mi, sec);
       if(!isNaN(dt.getTime())) return dt.toISOString();
     }
-
-    // 3) Fallback (ISO / RFC)
     const dt = new Date(s);
     if(!isNaN(dt.getTime())) return dt.toISOString();
   }catch(e){}
@@ -1746,7 +1740,7 @@ function normalizeMatch(r){
   const m={...r};
   const info=r.eventInfo||r.eventinfo||r.info||{};
   m.name=String(r.event_name||info.eventName||info.event_name||r.name||r.title||r.match||'').trim();
-  m.eventTitle=String(info.eventName||info.event_name||r.eventName||info.tournament||info.league||r.tournament||r.league||'').trim();
+  m.eventTitle=String(info.eventName||info.event_name||r.eventName||info.tournament||info.league||r.tournament||info.league||'').trim();
   if(!m.name && !m.eventTitle) return null;
   if(!m.name) m.name=m.eventTitle;
   m.teamA=String(info.teamA||r.teamA||r.team1||r.homeTeam||r.team1_name||'').trim();
@@ -1964,7 +1958,6 @@ async function loadMatches(force=false){
       const isDuplicateMatch=(a,b)=>{
         if(!a||!b) return false;
         if(normName(a.name)&&normName(a.name)===normName(b.name)) return true;
-
         const cleanLogo = u => normalizeLogoSrc(u).split('?')[0].toLowerCase().trim();
         const aLogoA=cleanLogo(a.teamALogo), aLogoB=cleanLogo(a.teamBLogo);
         const bLogoA=cleanLogo(b.teamALogo), bLogoB=cleanLogo(b.teamBLogo);
@@ -1972,16 +1965,12 @@ async function loadMatches(force=false){
           (aLogoA===bLogoA && aLogoB===bLogoB) ||
           (aLogoA===bLogoB && aLogoB===bLogoA)
         );
-
         const ta=Date.parse(a.startTime||''), tb=Date.parse(b.startTime||'');
         const closeTime = Number.isFinite(ta) && Number.isFinite(tb) && Math.abs(ta-tb) <= 2*3600000;
         const sameEvent = normName(a.eventTitle) && normName(a.eventTitle)===normName(b.eventTitle);
         const sameSport = normName(getSportInfo(a).label) === normName(getSportInfo(b).label);
-
         if(sameLogos && (closeTime || sameEvent)) return true;
-        // Same tournament + exact/close start time + same sport => duplicate even if logos/short names differ
         if(sameEvent && closeTime && sameSport) return true;
-        // Check initials match (e.g., Australia vs AUS, New Zealand vs NZ)
         const initMatch = (n1, n2) => {
           const s1 = normName(n1).replace(/[^a-z0-9]/g,'');
           const s2 = normName(n2).replace(/[^a-z0-9]/g,'');
@@ -2000,7 +1989,6 @@ async function loadMatches(force=false){
         if(idx===-1){
           merged.push(m);
         }else{
-          // Prefer entry with full team names, stream URL, and more streams
           const cur=merged[idx];
           const mLen=(String(m.teamA||'').length + String(m.teamB||'').length);
           const cLen=(String(cur.teamA||'').length + String(cur.teamB||'').length);
@@ -2022,13 +2010,12 @@ async function loadMatches(force=false){
           }
         }
       });
-      if(merged.length || !allMatches.length) allMatches=merged; // নেট সমস্যায় আগের লিস্ট মুছবে না
+      if(merged.length || !allMatches.length) allMatches=merged;
     }catch(e){}
     finally{ matchesLoading=false; renderMatches(false); matchesLoadingPromise=null; }
   })();
   return matchesLoadingPromise;
 }
-
 
 let currentSportFilter = 'all';
 let currentTimeFilter = 'all';
@@ -2052,7 +2039,6 @@ function getMatchDayBucket(m){
   const ts = Date.parse(m.startTime || '');
   if(!Number.isFinite(ts)) return 'upcoming';
   const now = new Date();
-  const startStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
   const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).getTime();
   const tomorrowEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 23, 59, 59, 999).getTime();
   if(ts <= todayEnd) return 'today';
@@ -2204,7 +2190,6 @@ function renderMatches(forceRebuild = false){
   const show=(currentTab==='events')&&eventsMode&&(CFG.showLiveSec!==false);
   sec.style.display=show?'block':'none';
   if(he)he.style.display='none';
-
 
   if(!show)return;
 
@@ -2386,8 +2371,10 @@ function parse(t){
 async function loadAll(){
   if(window._rsliveLoadAllPromise) return window._rsliveLoadAllPromise;
   window._rsliveLoadAllPromise=(async()=>{
-    isPlaylistLoading=true; renderGrid();
-    const safetyTimer=setTimeout(()=>{ if(isPlaylistLoading){ isPlaylistLoading=false; renderGrid(); } }, 6500);
+    const hadCachedChannels = all.length > 0;
+    if(!hadCachedChannels) isPlaylistLoading = true;
+    renderGrid(false);
+    const safetyTimer=setTimeout(()=>{ if(isPlaylistLoading){ isPlaylistLoading=false; renderGrid(false); } }, 6500);
     try{
       await loadCloudConfig();
       applyCloudUI();
@@ -2399,13 +2386,13 @@ async function loadAll(){
       const seen=new Set();
       CFG.playlists=combined.filter(p=>{const u=String(p?.url||'').trim();if(!u||seen.has(u)) return false; seen.add(u); return true;});
       try{localStorage.setItem('rslive_config',JSON.stringify(CFG))}catch(e){}
-      if(!CFG.playlists.length){ clearTimeout(safetyTimer); isPlaylistLoading=false; renderGrid(); return; }
+      if(!CFG.playlists.length){ clearTimeout(safetyTimer); isPlaylistLoading=false; renderGrid(false); return; }
       let remaining = CFG.playlists.length;
       const doneOne = () => {
         remaining--;
         if(remaining <= 0){ clearTimeout(safetyTimer); isPlaylistLoading=false; }
         _catCache=null;
-        renderGrid();
+        renderGrid(false);
         renderMatches(false);
       };
       custom.forEach((p, idx)=>{
@@ -2449,7 +2436,7 @@ async function loadAll(){
           doneOne();
         }).catch(()=>{ doneOne(); });
       });
-    }catch(e){ clearTimeout(safetyTimer); isPlaylistLoading=false; renderGrid(); }
+    }catch(e){ clearTimeout(safetyTimer); isPlaylistLoading=false; renderGrid(false); }
     finally{ window._rsliveLoadAllPromise = null; }
   })();
   return window._rsliveLoadAllPromise;
@@ -2526,7 +2513,7 @@ function renderGrid(reset=true){
       updateSearchCount();
       return;
     }
-        const normSearch = s => String(s || '').toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/g, ' ').trim();
+    const normSearch = s => String(s || '').toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/g, ' ').trim();
     const qCompact = q.replace(/[^a-z0-9\u0980-\u09ff]/g, '');
     const qTokens = normSearch(q).split(/\s+/).filter(Boolean);
     const matchesQuery = c => {
@@ -2633,7 +2620,6 @@ function renderGrid(reset=true){
   if(currentTab==='events'){grid.style.display='none';grid.replaceChildren();if(wrap)wrap.style.display='none';if(feat)feat.style.display='none';return}
   if(currentTab==='category'&&categoryHomeMode){renderCategoryHome();return}
   grid.style.display='grid';if(reset)visibleCount=60;
-  const effCat='All';
   currentFiltered=all;
   const show=currentFiltered.slice(0,visibleCount);
   grid.replaceChildren();
@@ -3115,18 +3101,37 @@ try{
       }catch(err){}
     }
   });
-  // প্লেয়ার থেকে ব্যাক করলে আগের লিস্টেই থাকবে
   window.addEventListener('pagehide',()=>{
-    try{sessionStorage.setItem('rslive_view_state',JSON.stringify({
-      currentTab,categoryHomeMode,currentGroupFilter,cat,visibleCount,selectedPlaylistName,
-      allMatches,matchSubPage,currentSportFilter,currentTimeFilter,
-      plKey:window._selectedPlaylistKey||null,plId:window._activePlaylistId||'',
-      top:document.getElementById('scrollArea')?.scrollTop||0,y:window.scrollY
-    }));}catch(e){}
+    try{
+      const slimAll = Array.isArray(all) ? all.slice(0, 600).map(c=>({
+        name:c.name,url:c.url,logo:c.logo||'',source:c.source||'',group:c.group||'',
+        drm:c.drm||'',license:c.license||'',keyId:c.keyId||'',key:c.key||'',token:c.token||'',headers:c.headers||''
+      })) : [];
+      const customCache = {};
+      if(window._customPlaylistChannels && typeof window._customPlaylistChannels==='object'){
+        Object.keys(window._customPlaylistChannels).slice(0, 20).forEach(k=>{
+          const arr = window._customPlaylistChannels[k];
+          if(Array.isArray(arr) && arr.length){
+            customCache[k] = arr.slice(0, 300).map(c=>({
+              name:c.name,url:c.url,logo:c.logo||'',source:c.source||'',group:c.group||'',
+              _plId:c._plId||'',_plKey:c._plKey||''
+            }));
+          }
+        });
+      }
+      sessionStorage.setItem('rslive_view_state',JSON.stringify({
+        currentTab,categoryHomeMode,currentGroupFilter,cat,visibleCount,selectedPlaylistName,
+        allMatches,matchSubPage,currentSportFilter,currentTimeFilter,
+        all:slimAll,customCache,
+        plKey:window._selectedPlaylistKey||null,plId:window._activePlaylistId||'',
+        top:document.getElementById('scrollArea')?.scrollTop||0,y:window.scrollY
+      }));
+    }catch(e){}
   });
   let saved=null;
   try{
     if(performance.getEntriesByType('navigation')[0]?.type==='back_forward') saved=JSON.parse(sessionStorage.getItem('rslive_view_state'));
+    if(!saved) saved=JSON.parse(sessionStorage.getItem('rslive_view_state'));
   }catch(e){}
   const showSaved=()=>{
     if(!saved) return;
@@ -3136,7 +3141,13 @@ try{
   };
   if(saved){
     ({currentTab,categoryHomeMode,currentGroupFilter,cat,visibleCount,selectedPlaylistName}=saved);
-    // আগের ম্যাচ লিস্ট সাথে সাথে দেখাও, নতুন ডেটা পেছনে আসবে
+    if(Array.isArray(saved.all) && saved.all.length){
+      all=saved.all;
+      isPlaylistLoading=false;
+    }
+    if(saved.customCache && typeof saved.customCache==='object'){
+      window._customPlaylistChannels={...(window._customPlaylistChannels||{}),...saved.customCache};
+    }
     if(saved.allMatches?.length){ allMatches=saved.allMatches; ({matchSubPage,currentSportFilter,currentTimeFilter}=saved); }
     window._selectedPlaylistKey=window._selectedPlaylistNameKey=saved.plKey;
     window._activePlaylistId=saved.plId;
@@ -3145,6 +3156,13 @@ try{
     const g=document.getElementById('grid'); if(g) g.style.display=currentTab==='events'?'none':'grid';
     syncSubPageBar(); showSaved(); renderMatches(true);
   }
+  window.addEventListener('pageshow',(e)=>{
+    if(e.persisted && Array.isArray(all) && all.length){
+      isPlaylistLoading=false;
+      renderGrid(false);
+      renderMatches(false);
+    }
+  });
   Promise.resolve(loadAll()).then(showSaved);
   renderNotis();
 
@@ -3217,19 +3235,16 @@ try{
         switchTab('events');
         return;
       }
-      // বন্ধ হয়ে যাওয়া পপআপের পুরনো হিস্ট্রি এন্ট্রি নিজে থেকেই পার হয়ে যাবে
       if(!eventsMode && currentTab !== 'home'){
         switchTab('home');
         return;
       }
-      // বন্ধ করার কিছু নেই: পুরনো এন্ট্রি পার হয়ে স্বাভাবিকভাবে বের হবে
       _handlingPopState = false;
       history.back();
     }finally{
       setTimeout(()=>{ _handlingPopState = false; ensureBackGuard(); }, 50);
     }
   });
-  // মূল পেজে না থাকলে ব্যাক বাটনের জন্য একটি হিস্ট্রি এন্ট্রি রাখা
   const atRoot=()=>!document.querySelector('[id$="Overlay"].open, #telePopup.open, #plModalBackdrop.open')
     && !currentGroupFilter && currentTab === (eventsMode ? 'events' : 'home');
   function ensureBackGuard(){
@@ -3238,10 +3253,8 @@ try{
     }
   }
   document.addEventListener('click',()=>setTimeout(ensureBackGuard,0),true);
-  // নিজে থেকে খোলা পপআপের (যেমন টেলিগ্রাম) জন্যও
   new MutationObserver(ensureBackGuard).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
   ensureBackGuard();
-  // অ্যাপ (WebView) ব্যাক বাটনে এটি ডাকবে: true মানে ওয়েবসাইট নিজে সামলেছে
   window.handleAppBack=()=>{ if(atRoot()) return false; ensureBackGuard(); history.back(); return true; };
   setInterval(()=>loadMatches(true),60000);
   setInterval(()=>renderMatches(false),1000);
