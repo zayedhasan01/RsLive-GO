@@ -420,7 +420,7 @@ body.view-movie .card p{font-size:11px!important;line-height:1.3!important;-webk
 #settingsOverlay.open{display:flex}
 #settingsOverlay .set-head,#aboutOverlay .about-head{position:sticky;top:0;z-index:5;background:var(--bg-main);flex-shrink:0}
 .match-card.is-live .match-badge.live{display:none}
-.match-action.watch-live{background:linear-gradient(135deg,rgba(248,113,113,.22),rgba(251,146,60,.14))!important;border:1px solid rgba(252,165,165,.45)!important;border-radius:999px!important;color:#FECACA!important;font-weight:800;letter-spacing:.3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.match-action.watch-live{background:transparent!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:999px!important;color:#F87171!important;font-weight:800;box-shadow:none}
 .match-action.watch-live:active{transform:scale(.96)}
 /* EVENTS ALTERNATE CARD VIEW: SLIM */
 body.ev-alt .match-card{background:#151D2B;border:1px solid #2B3648;border-radius:14px;padding:8px 10px;margin-top:0;min-height:0}
@@ -436,6 +436,11 @@ body.ev-alt .match-bottom{display:flex;align-items:center;justify-content:space-
 body.ev-alt .match-time{background:none;border:0;padding:0;font-size:10.5px}
 body.ev-alt .match-venue-line{display:none}
 body.ev-alt .match-action{min-height:34px;padding:0 12px;border-radius:17px;font-size:11.5px}
+body.ev-alt .team-logo-wrap{width:42px;height:42px;min-width:42px;min-height:42px}
+body.ev-alt .match-bottom{padding-top:4px}
+body.ev-alt .match-action{min-height:28px!important;height:28px;padding:0 12px!important}
+body.ev-alt .match-countdown{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:6px;height:26px;min-height:0!important;padding:0 10px!important;border-radius:999px}
+body.ev-alt .match-countdown *{margin:0!important;line-height:1!important}
 .set-head{display:flex;align-items:center;gap:12px;padding:14px;position:sticky;top:0;background:rgba(9,12,16,.96);border-bottom:1px solid #171D25;z-index:2}
 .set-back{width:38px;height:38px;min-width:38px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-elev);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .set-back svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
