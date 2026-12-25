@@ -1583,7 +1583,7 @@ let _toastT=null;function showToast(m){
 function isMovieCategoryKey(key){
   const k=String(key||'').toLowerCase().trim();
   if(!k) return false;
-  return /(movie|movies|film|films|vod|cinema|series|drama|natok|web)/.test(k);
+  return /(films|film)/.test(k);
 }
 function getViewContextKey(){
   if(isSearchOpen()) return 'search';
@@ -1627,7 +1627,8 @@ function setActiveViewForContext(nextView){
 }
 function applyView(overrideView){
   const key=getViewContextKey();
-  const v=sanitizeView(overrideView||getActiveViewForContext());
+  let v=sanitizeView(overrideView||getActiveViewForContext());
+  if(key==='cat_home' && v!=='grid' && v!=='list') v='grid';
   document.body.classList.remove('view-grid','view-list','view-compact','view-movie');
   document.body.classList.add('view-'+v);
   document.body.setAttribute('data-view-ctx',key);
@@ -2966,13 +2967,14 @@ function initApp(){
     if(searchClear)searchClear.onclick=()=>{if(searchInput)searchInput.value='';renderGrid(true);renderMatches(true);};
     const viewBtn=document.getElementById('viewBtn');if(viewBtn)viewBtn.onclick=()=>{
       if(tvMode){return;}
-      const cur=getActiveViewForContext();
-      const idx=VIEW_MODES.indexOf(cur);
-      const next=VIEW_MODES[(idx+1)%VIEW_MODES.length];
+      const key=getViewContextKey();
+      const modes=(key==='cat_home')?['grid','list']:VIEW_MODES;
+      let cur=getActiveViewForContext();
+      if(key==='cat_home' && cur!=='grid' && cur!=='list') cur='grid';
+      const idx=modes.indexOf(cur);
+      const next=modes[(idx+1)%modes.length];
       setActiveViewForContext(next);
       renderGrid(false);
-      const labels={grid:'Grid View',list:'List View',compact:'Compact View',movie:'Movie Poster View'};
-      showToast(labels[next]||next);
     };
     const settingsBtn=document.getElementById('settingsBtn');if(settingsBtn)settingsBtn.onclick=()=>openSettings();
     const settingsBack=document.getElementById('settingsBackBtn');if(settingsBack)settingsBack.onclick=()=>closeSettings();
