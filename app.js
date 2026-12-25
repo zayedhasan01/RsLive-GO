@@ -420,20 +420,18 @@ body.view-movie .card p{font-size:11px!important;line-height:1.3!important;-webk
 #settingsOverlay.open{display:flex}
 #settingsOverlay .set-head,#aboutOverlay .about-head{position:sticky;top:0;z-index:5;background:var(--bg-main);flex-shrink:0}
 .match-action.watch-live{background:rgba(239,68,68,.14)!important;border-color:rgba(248,113,113,.34)!important;color:#FCA5A5!important;font-weight:800;box-shadow:none}
-/* EVENTS ALTERNATE CARD VIEW */
-body.ev-alt .match-card{display:grid;grid-template-columns:minmax(0,1fr) 118px;column-gap:10px;align-content:start;border-left:3px solid #334155}
-body.ev-alt .match-card.is-live{border-left-color:#F87171}
-body.ev-alt .match-top{grid-column:1/-1;grid-row:1}
-body.ev-alt .match-teams{grid-column:1;grid-row:2;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:8px}
-body.ev-alt .match-team{flex-direction:row;gap:9px;text-align:left}
+/* EVENTS ALTERNATE CARD VIEW: BIG LOGO */
+body.ev-alt .match-card{background:#151D2B;border-radius:22px;padding:16px}
+body.ev-alt .match-teams{padding:12px 8px 6px;gap:12px}
+body.ev-alt .match-team{gap:8px}
+body.ev-alt .team-logo-wrap{width:64px;height:64px;min-width:64px;min-height:64px}
+body.ev-alt .team-fallback{font-size:18px}
 body.ev-alt .match-team b{font-size:13px}
-body.ev-alt .team-logo-wrap{width:30px;height:30px;min-width:30px;min-height:30px}
-body.ev-alt .match-vs{display:none}
-body.ev-alt .match-bottom{grid-column:2;grid-row:2;flex-direction:column;justify-content:center;align-items:stretch;margin:0;padding:0 0 0 10px;border-top:0;border-left:1px solid #222B38}
-body.ev-alt .match-time{flex:none;white-space:normal;text-align:center;font-size:10px;background:none;border:0;padding:0}
+body.ev-alt .match-vs .vs-txt{font-size:13px;padding:4px 10px}
+body.ev-alt .match-bottom{flex-direction:column;align-items:stretch;border-top:0;padding-top:0}
+body.ev-alt .match-time{flex:none;text-align:center;background:none;border:0;padding:0}
 body.ev-alt .match-countdown{text-align:center}
-body.ev-alt .match-action{padding:7px 8px}
-body.ev-alt .match-venue-line{grid-column:1/-1;grid-row:3;text-align:left;margin-top:8px}
+body.ev-alt .match-action{min-height:44px;width:100%}
 .set-head{display:flex;align-items:center;gap:12px;padding:14px;position:sticky;top:0;background:rgba(9,12,16,.96);border-bottom:1px solid #171D25;z-index:2}
 .set-back{width:38px;height:38px;min-width:38px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-elev);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .set-back svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
