@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RsLive Go - Premium Admin v2.3</title>
+<title>Rs Live Go Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -121,20 +121,20 @@ textarea{min-height:75px;resize:vertical}
   .grid2{grid-template-columns:1fr}
   .card{padding:15px 13px}
 }
+/* ===== Black theme ===== */
+:root{--bg:#000;--card:#0C0C0E;--card2:#141417;--border:#232327}
+html,body{background:#000}
+#login{background:#000}
+#login .box,.sidebar,.topbar,.stat,.card,.user-box{background:#0C0C0E!important;border-color:#232327}
+.topbar{top:0;padding-top:calc(12px + env(safe-area-inset-top))}
 </style>
 </head>
 <body>
 <div class="sync" id="syncBar">☁️ Cloudflare Worker এ সিঙ্ক হচ্ছে...</div>
 <div class="overlay" id="overlay" onclick="toggleSidebar(false)"></div>
-<div id="login"><div class="box">
-<div class="logo">RsLive <i>Go</i></div><div class="tag">PREMIUM ADMIN • V2.3 WORKER SYNC</div>
-<h2 style="font-size:19px">Welcome Back, Boss 👑</h2><p style="font-size:12px;color:var(--dim);margin:6px 0 18px">সবকিছু এখন সরাসরি মেইন সাইটের সাথে কানেক্টেড</p>
-<input id="passInput" type="password" placeholder="Admin Password" onkeydown="if(event.key==='Enter')doLogin()">
-<button class="btn" onclick="doLogin()">Login →</button>
-</div></div>
 <div class="admin">
 <aside class="sidebar" id="sidebar">
-<div class="logo">RsLive <i>Go</i><small>PREMIUM ADMIN • V2.3 WORKER</small></div>
+<div class="logo">Rs <i>Live</i> Go Admin<small>PREMIUM ADMIN • V2.3 WORKER</small></div>
 <div class="menu-label">MAIN MENU</div>
 <button class="nav-btn active" data-tab="dashboard" onclick="showTab('dashboard',this)"><span class="ico">📊</span>Dashboard</button>
 <button class="nav-btn" data-tab="general" onclick="showTab('general',this)"><span class="ico">🌐</span>Website & Modes</button>
@@ -153,14 +153,14 @@ textarea{min-height:75px;resize:vertical}
 <button class="nav-btn" data-tab="settings" onclick="showTab('settings',this)"><span class="ico">⚙️</span>Settings & Backup</button>
 <div class="foot">
 <div class="user-box"><div class="av">A</div><div><b>Admin</b><span>● Connected - Worker Live</span></div></div>
-<button class="nav-btn" onclick="window.open('index.html','_blank')"><span class="ico">🏠</span>View Website</button>
-<button class="nav-btn" style="color:#ff6b6b" onclick="logout()"><span class="ico">🚪</span>Logout</button>
+<button class="nav-btn" onclick="window.open('https://rslivego.pages.dev/','_blank')"><span class="ico">🏠</span>View Website</button>
+
 </div>
 </aside>
 <main class="main">
 <div class="topbar">
 <button class="ham" id="hamBtn" onclick="toggleSidebar()" aria-label="Menu">☰</button>
-<div style="min-width:0;flex:1"><h1>RsLive <span>Go</span> Admin</h1><p id="topSub">Worker Config Live Sync • সব আপডেট সাথে সাথে মেইন সাইটে যাবে</p></div>
+<div style="min-width:0;flex:1"><h1>Rs <span>Live</span> Go Admin</h1><p id="topSub">Worker Config Live Sync • সব আপডেট সাথে সাথে মেইন সাইটে যাবে</p></div>
 <div class="actions"><button class="btn btn2" onclick="loadConfigSmart(true)">↻ Refresh</button><button class="btn" onclick="publishAll('Manual sync')">☁️ Publish All</button></div>
 </div>
 <div class="tab active" id="tab-dashboard">
@@ -256,6 +256,10 @@ textarea{min-height:75px;resize:vertical}
 <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="plProxy" style="width:auto"> Use Proxy</label>
 <button class="btn btn-block" id="addPlBtn" onclick="addPlaylist()">+ Add & Publish ☁️</button>
 <button class="btn btn-block btn2" id="cancelPlBtn" onclick="cancelEditPl()" style="display:none;margin-top:8px">✕ Cancel Edit</button></div>
+<div class="card"><h2>📋 একসাথে অনেক লিস্ট যোগ</h2><p class="desc">প্রতি লাইনে একটি: নাম | লিংক (শুধু লিংকও দেওয়া যাবে)</p>
+<textarea id="plBulk" rows="6" style="width:100%;padding:12px;border-radius:12px;border:1px solid #333;background:#000;color:#fff;margin-bottom:10px" placeholder="Sports | https://name.workers.dev/sports.m3u&#10;https://name.workers.dev/news.m3u"></textarea>
+<label>Category</label><select id="plBulkCat"><option>Sports</option><option>News</option><option>Entertainment</option><option>Movies</option><option>Others</option></select>
+<button class="btn btn-block" onclick="addBulkPlaylists()">+ সব যোগ ও Publish ☁️</button></div>
 <div class="card"><h2>📋 All Playlists <span class="tag" id="plCount">0</span></h2><div id="plList"></div></div>
 </div></div>
 <div class="tab" id="tab-match">
@@ -359,18 +363,17 @@ textarea{min-height:75px;resize:vertical}
 <div class="tab" id="tab-settings">
 <div class="grid2">
 <div class="card"><h2>🔐 Security</h2>
-<label>New Admin Password</label><input id="newPass" type="password" placeholder="Min 4 char">
-<button class="btn btn-block" onclick="changePass()">Change Password</button>
+
 <label style="margin-top:16px">Token Hide / Show</label>
 <button class="btn btn-block btn2" onclick="toggleTokenView()">👁️ Token দেখো / লুকাও</button>
-<button class="btn btn-block btn-red" style="margin-top:8px" onclick="logout()">🚪 Logout</button></div>
+</div>
 <div class="card"><h2>💾 Backup & Reset</h2>
 <button class="btn btn-block btn2" onclick="exportData()">⬇ Export Backup (JSON)</button>
 <button class="btn btn-block btn2" style="margin-top:8px" onclick="document.getElementById('importFile').click()">⬆ Import Backup</button>
 <input type="file" id="importFile" accept=".json" hidden onchange="importData(event)">
 <button class="btn btn-block btn-red" style="margin-top:8px" onclick="resetAll()">🗑 Reset All Data</button></div>
 </div>
-<div class="card"><h2>🔗 Quick Links</h2><div class="row"><button class="btn btn2" onclick="window.open('index.html','_blank')">🏠 Website</button><button class="btn btn2" onclick="window.open('player.html','_blank')">▶ Player</button><button class="btn btn2" onclick="window.open('https://github.com','_blank')">🐙 GitHub</button></div></div>
+<div class="card"><h2>🔗 Quick Links</h2><div class="row"><button class="btn btn2" onclick="window.open('https://rslivego.pages.dev/','_blank')">🏠 Website</button><button class="btn btn2" onclick="window.open('https://rslivego.pages.dev/player.html','_blank')">▶ Player</button><button class="btn btn2" onclick="window.open('https://github.com','_blank')">🐙 GitHub</button></div></div>
 </div>
 </main>
 </div>
@@ -403,19 +406,7 @@ function showTab(id,btn){
   document.getElementById('topSub').textContent=titles[id]||'';
   toggleSidebar(false); window.scrollTo({top:0,behavior:'smooth'});
 }
-function doLogin(){
-  if(document.getElementById('passInput').value===(localStorage.getItem('rslive_admin_pass')||'rslive123')){
-    sessionStorage.setItem('rslive_admin','1');
-    document.getElementById('login').style.display='none';
-    loadConfigSmart(true);
-  }else toast('❌ Wrong Password');
-}
-if(sessionStorage.getItem('rslive_admin')==='1'){
-  document.getElementById('login').style.display='none';
-  setTimeout(()=>loadConfigSmart(false),100);
-}
-function logout(){sessionStorage.removeItem('rslive_admin');location.reload()}
-function changePass(){const p=document.getElementById('newPass').value.trim();if(p.length<4) return toast('Password কমপক্ষে ৪ অক্ষর');localStorage.setItem('rslive_admin_pass',p);toast('Password Changed ✅')}
+setTimeout(()=>loadConfigSmart(false),100);
 function syncWorkerLabel(){
   const wp=document.getElementById('workerStatusPill');
   if(wp) wp.textContent='● '+WORKER_URL;
@@ -428,16 +419,18 @@ function fillKeysUI(){
 fillKeysUI();
 
 function saveWorkerUrl(){
+
   const u=document.getElementById('workerUrl').value.trim()||DEFAULT_WORKER_URL;
   WORKER_URL=u.endsWith('/')?u:u+'/';
   WORKER_PIN=(document.getElementById('workerPin')?.value||'').trim();
   localStorage.setItem('rslive_worker_url',WORKER_URL);
   localStorage.setItem('rslive_worker_pin',WORKER_PIN);
   syncWorkerLabel();
-  toast('Worker Settings Saved ✅');
-  loadConfigSmart(true);
+  location.reload();
 }
 
+let workerLoaded=false;
+const escH=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function loadFromWorker(){
   const r=await fetch(WORKER_URL+'?t='+Date.now(),{cache:'no-store'});
   if(!r.ok) throw new Error('Worker Load Failed '+r.status);
@@ -449,6 +442,7 @@ async function loadFromWorker(){
   if(!Array.isArray(CLOUD.playlists)) CLOUD.playlists=[];
   if(!Array.isArray(CLOUD.notis)) CLOUD.notis=[];
   try{localStorage.setItem('rslive_config',JSON.stringify(CLOUD))}catch(e){}
+  workerLoaded=true;
 }
 
 async function loadConfigSmart(showNotice=true){
@@ -475,6 +469,8 @@ async function loadConfigSmart(showNotice=true){
 }
 
 async function publishAll(msg){
+  // Worker থেকে লোড না হলে পুরনো ডেটা দিয়ে সব মুছে যেতে পারে
+  if(!workerLoaded){alert('সেভ হয়নি। Worker থেকে ডেটা লোড হয়নি, আগে Refresh চাপুন।');return;}
   try{localStorage.setItem('rslive_config',JSON.stringify(CLOUD))}catch(e){}
 
   const bar=document.getElementById('syncBar');
@@ -487,11 +483,14 @@ async function publishAll(msg){
     const wr=await fetch(WORKER_URL,{method:'POST',headers,body:JSON.stringify(CLOUD)});
     const resData=await wr.json().catch(()=>({}));
     if(!wr.ok || resData.ok===false) throw new Error(resData.error||('Worker Save Failed '+wr.status));
+    const chk=await fetch(WORKER_URL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
     bar.style.display='none';
-    toast('✅ Published! মেইন সাইটে আপডেট হয়ে গেছে');
+    const same=chk&&['playlists','matches','notis'].every(k=>(chk[k]||[]).length===(CLOUD[k]||[]).length);
+    if(same) toast('✅ Published! মেইন সাইটে আপডেট হয়ে গেছে');
+    else alert('পাঠানো হয়েছে, কিন্তু Worker-এ এখনো নতুন ডেটা দেখা যাচ্ছে না। একটু পরে Refresh করে মিলিয়ে দেখুন।');
   }catch(e){
     bar.style.display='none';
-    toast('❌ '+e.message);
+    alert('❌ সেভ হয়নি: '+e.message);
   }
 }
 
@@ -573,7 +572,7 @@ function renderRecent(){
   if(!items.length) w.innerHTML='<div class="empty">No activity yet</div>';
   else items.forEach(it=>{
     const d=document.createElement('div');d.className='item';
-    d.innerHTML=`<b>${it.t}</b><small>${it.s}</small><button class="edit" onclick="${it.type==='match'?`startEditMatch(${it.idx});showTab('match',document.querySelector('[data-tab=match]'))`:`showTab('noti',document.querySelector('[data-tab=noti]'))`}">Edit</button><button class="del" onclick="${it.type==='match'?`delMatch(${it.idx})`:`delNoti(${it.idx})`}">🗑️</button>`;
+    d.innerHTML=`<b>${it.t}</b><small>${escH(it.s)}</small><button class="edit" onclick="${it.type==='match'?`startEditMatch(${it.idx});showTab('match',document.querySelector('[data-tab=match]'))`:`showTab('noti',document.querySelector('[data-tab=noti]'))`}">Edit</button><button class="del" onclick="${it.type==='match'?`delMatch(${it.idx})`:`delNoti(${it.idx})`}">🗑️</button>`;
     w.appendChild(d);
   });
 }
@@ -670,6 +669,23 @@ async function addPlaylist(){
   document.getElementById('plName').value='';document.getElementById('plUrl').value='';
   await publishAll('Add playlist: '+n);fillUI();
 }
+async function addBulkPlaylists(){
+  const box=document.getElementById('plBulk'),cat=document.getElementById('plBulkCat').value;
+  CLOUD.playlists=CLOUD.playlists||[];
+  const bad=[];let added=0,dup=0;
+  box.value.split('\n').map(l=>l.trim()).filter(Boolean).forEach(line=>{
+    const m=line.match(/https?:\/\/\S+/i);
+    if(!m){bad.push(line);return;}
+    const url=m[0];
+    if(CLOUD.playlists.some(p=>p.url===url)){dup++;return;}
+    const name=line.slice(0,m.index).replace(/[|,\s-]+$/,'').trim()||('Playlist '+(CLOUD.playlists.length+1));
+    CLOUD.playlists.push({name,url,cat,useProxy:false});added++;
+  });
+  if(!added) return toast('নতুন কোনো লিংক নেই');
+  await publishAll('Add playlists');fillUI();
+  box.value=bad.join('\n');
+  toast(added+'টি যোগ হয়েছে'+(dup?', '+dup+'টি আগেই ছিল':'')+(bad.length?', '+bad.length+'টি লাইনে লিংক নেই':''));
+}
 function startEditPl(i){
   const p=CLOUD.playlists[i];if(!p) return;
   editingPlIdx=i;
@@ -694,7 +710,7 @@ function renderPl(){
   const w=document.getElementById('plList');w.innerHTML='';
   (CLOUD.playlists||[]).forEach((p,i)=>{
     const d=document.createElement('div');d.className='item';
-    d.innerHTML=`<div style="flex:1;min-width:0"><b>${p.name}</b><small>${p.url} • ${p.cat||''}</small></div><button class="edit" onclick="startEditPl(${i})">✏️ Edit</button><button class="del" onclick="delPl(${i})">Delete</button>`;
+    d.innerHTML=`<div style="flex:1;min-width:0"><b>${escH(p.name)}</b><small>${escH(p.url)} • ${escH(p.cat)}</small></div><button class="edit" onclick="startEditPl(${i})">✏️ Edit</button><button class="del" onclick="delPl(${i})">Delete</button>`;
     w.appendChild(d);
   });
   if(!CLOUD.playlists?.length) w.innerHTML='<div class="empty">No playlist yet</div>';
@@ -746,7 +762,7 @@ function buildDrmCardHTML(s,i){
       <label>Key</label><input class="drm-key" placeholder="cdcd5678..." value="${esc(s.key)}">
     </div>
     <label>Token (যদি থাকে)</label><input class="drm-token" placeholder="Bearer token..." value="${esc(s.token)}">
-    <label>Headers (যদি থাকে) Ex: Referer:https://example.com</label><input class="drm-headers" placeholder="Referer:https://example.com" value="${esc(s.headers)}">
+    <label>Headers (শুধু DRM/MPD স্ট্রিমে কাজ করে; Referer ও User-Agent ওয়েবে পাঠানো যায় না)</label><input class="drm-headers" placeholder="X-Custom-Header:value" value="${esc(s.headers)}">
     <button type="button" class="drm-test" onclick="testDrmServer(this)">▶ Test This Server</button>
   </div>`;
 }
@@ -767,7 +783,7 @@ function testDrmServer(btn){
   var url = card.querySelector('.surl').value.trim();
   var name = card.querySelector('.sname').value.trim()||'Test';
   if(!url) return toast('আগে Server URL দাও');
-  var p = 'player.html?url='+encodeURIComponent(url)+'&name='+encodeURIComponent(name);
+  var p = 'https://rslivego.pages.dev/player.html?url='+encodeURIComponent(url)+'&name='+encodeURIComponent(name);
   if(card.querySelector('.drm-check').checked){
     var type = card.querySelector('.drm-type').value;
     var lic = card.querySelector('.drm-license').value.trim();
@@ -814,8 +830,8 @@ function getServersFromForm(){
       license: isDrm ? c.querySelector('.drm-license').value.trim() : '',
       keyId: isDrm ? c.querySelector('.drm-keyid').value.trim() : '',
       key: isDrm ? c.querySelector('.drm-key').value.trim() : '',
-      token: isDrm ? c.querySelector('.drm-token').value.trim() : '',
-      headers: isDrm ? c.querySelector('.drm-headers').value.trim() : ''
+      token: c.querySelector('.drm-token').value.trim(),
+      headers: c.querySelector('.drm-headers').value.trim()
     };
   }).filter(s=>s.stream_url);
 }
