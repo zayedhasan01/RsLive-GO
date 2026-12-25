@@ -2526,22 +2526,42 @@ function renderGrid(reset=true){
       updateSearchCount();
       return;
     }
+        const normSearch = s => String(s || '').toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/g, ' ').trim();
+    const qCompact = q.replace(/[^a-z0-9\u0980-\u09ff]/g, '');
+    const qTokens = normSearch(q).split(/\s+/).filter(Boolean);
+    const matchesQuery = c => {
+      const rawName = String(c.name || '').toLowerCase().trim();
+      if (!rawName) return false;
+      if (rawName.startsWith(q)) return true;
+      const compactName = rawName.replace(/[^a-z0-9\u0980-\u09ff]/g, '');
+      if (qCompact && compactName.startsWith(qCompact)) return true;
+      const words = normSearch(rawName).split(/\s+/).filter(Boolean);
+      if (words.some(w => w.startsWith(q))) return true;
+      if (qTokens.length > 1 && qTokens.every(tok => words.some(w => w.startsWith(tok)) || rawName.includes(tok))) return true;
+      return rawName.includes(q);
+    };
+    const scoreMatch = c => {
+      const rawName = String(c.name || '').toLowerCase().trim();
+      const compactName = rawName.replace(/[^a-z0-9\u0980-\u09ff]/g, '');
+      const words = normSearch(rawName).split(/\s+/).filter(Boolean);
+      if (rawName === q || compactName === qCompact) return 0;
+      if (rawName.startsWith(q) || (qCompact && compactName.startsWith(qCompact))) return 1;
+      if (words.some(w => w.startsWith(q))) return 2;
+      if (qTokens.length > 1 && qTokens.every(tok => words.some(w => w.startsWith(tok)))) return 3;
+      return 4;
+    };
     currentFiltered = all
-      .filter(c => String(c.name || '').toLowerCase().includes(q))
+      .filter(matchesQuery)
       .sort((a, b) => {
-        const aName = String(a.name || '').toLowerCase();
-        const bName = String(b.name || '').toLowerCase();
-        const aStarts = aName.startsWith(q);
-        const bStarts = bName.startsWith(q);
-        if (aStarts && !bStarts) return -1;
-        if (!aStarts && bStarts) return 1;
-        return aName.localeCompare(bName);
+        const sa = scoreMatch(a);
+        const sb = scoreMatch(b);
+        if (sa !== sb) return sa - sb;
+        return String(a.name || '').toLowerCase().localeCompare(String(b.name || '').toLowerCase());
       });
     const show=currentFiltered.slice(0,visibleCount);
     grid.replaceChildren();
     if(!show.length){
-      grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:20px 10px;color:#9a9ab5">No channel found for "<b style=color:#fff>'+q+'</b>"</div>';
-      all.slice(0,20).forEach((c,i)=>grid.appendChild(makeChannelCard(c,i)));
+      grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:28px 12px;color:#9a9ab5">No channel found for "<b style=color:#fff>'+q+'</b>"</div>';
     }else show.forEach((c,i)=>grid.appendChild(makeChannelCard(c,i)));
     const btn=document.getElementById('loadMoreBtn');
     if(currentFiltered.length>visibleCount){wrap.style.display='block';btn.textContent='Load More ('+visibleCount+'/'+currentFiltered.length+') ↓'}else wrap.style.display='none';
