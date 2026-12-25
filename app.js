@@ -98,9 +98,7 @@ header{background:rgba(9,12,16,.96);padding:12px 12px 10px;border-bottom:1px sol
 /* REFERENCE SPORTS HUB STYLE: CIRCULAR SPORT AVATARS + PILL FILTER ROW */
 #subPageBar{display:none!important}
 body.tab-events #viewBtn{display:none!important;pointer-events:none!important}
-body.tab-home header, body.tab-category header{display:none!important}
-#ctxHeaderBar{display:none;align-items:center;gap:10px;padding:10px 12px;background:rgba(9,12,16,.97);border-bottom:1px solid #171D25;min-height:56px}
-body.tab-home #ctxHeaderBar, body.tab-category #ctxHeaderBar{display:flex}
+#ctxHeaderBar{display:none!important}
 body.search-open #ctxHeaderBar{display:none!important}
 #ctxBackBtn{display:none;width:36px;height:36px;min-width:36px;border-radius:11px;border:1px solid var(--border-subtle);background:var(--bg-elev);color:#fff;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 #ctxBackBtn svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
