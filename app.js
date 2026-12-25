@@ -373,6 +373,11 @@ body.view-list #grid{grid-template-columns:1fr!important;gap:9px}
 body.view-list .card{min-height:70px;height:70px;padding:10px 14px}
 body.view-list .card img{width:48px;height:48px;min-width:48px}
 body.view-list .card p{font-size:14px}
+body.view-compact #grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+body.view-compact .card{height:auto!important;min-height:112px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;padding:8px 6px!important;text-align:center!important}
+body.view-compact .card img{width:54px!important;height:54px!important;min-width:54px!important;border-radius:12px!important}
+body.view-compact .card .c-txt{padding:0!important;align-items:center!important;justify-content:center!important;text-align:center!important;width:100%!important}
+body.view-compact .card p{font-size:11.5px!important;line-height:1.25!important;-webkit-line-clamp:2!important;text-align:center!important;width:100%!important}
 body.view-movie #grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}
 body.view-movie .card{height:auto!important;min-height:310px!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;padding:0!important;overflow:hidden!important;border-radius:14px!important}
 body.view-movie .card img{width:100%!important;height:auto!important;min-height:245px!important;max-height:340px!important;min-width:0!important;aspect-ratio:2/3!important;object-fit:contain!important;object-position:center!important;background:#0D1117!important;border:0!important;border-bottom:1px solid var(--border-subtle)!important;border-radius:0!important;padding:0!important}
@@ -1524,11 +1529,10 @@ function applyCloudUI(){
 }
 
 let all=[],cat='All',currentTab='events',matchSubPage='live',_catCache=null,visibleCount=60,currentFiltered=[],allMatches=[],categoryHomeMode=false,currentGroupFilter=null,selectedPlaylistName='All',isPlaylistLoading=true;
-const VIEW_MODES=['grid','list','movie'];
+const VIEW_MODES=['grid','list','compact','movie'];
 const VALID_VIEW_SET=new Set(VIEW_MODES);
 function sanitizeView(v){
   const s=String(v||'').toLowerCase().trim();
-  if(s==='compact') return 'movie';
   return VALID_VIEW_SET.has(s)?s:'grid';
 }
 let currentView=sanitizeView(localStorage.getItem('rslive_view')||'grid');
@@ -1576,6 +1580,11 @@ let _toastT=null;function showToast(m){
   clearTimeout(_toastT);
   _toastT=setTimeout(()=>t.classList.remove('show'),2800);
 }
+function isMovieCategoryKey(key){
+  const k=String(key||'').toLowerCase().trim();
+  if(!k) return false;
+  return /(movie|movies|film|films|vod|cinema|series|drama|natok|web)/.test(k);
+}
 function getViewContextKey(){
   if(isSearchOpen()) return 'search';
   if(currentGroupFilter==='__playlist__'){
@@ -1598,6 +1607,9 @@ function getActiveViewForContext(){
   const key=getViewContextKey();
   if(categoryViews && Object.prototype.hasOwnProperty.call(categoryViews,key)){
     return sanitizeView(categoryViews[key]);
+  }
+  if(key.startsWith('grp:') && isMovieCategoryKey(key.slice(4))){
+    return 'movie';
   }
   if(key==='home_all') return sanitizeView(currentView);
   return sanitizeView(DEFAULT_CONTEXT_VIEWS[key] || 'grid');
@@ -2959,6 +2971,8 @@ function initApp(){
       const next=VIEW_MODES[(idx+1)%VIEW_MODES.length];
       setActiveViewForContext(next);
       renderGrid(false);
+      const labels={grid:'Grid View',list:'List View',compact:'Compact View',movie:'Movie Poster View'};
+      showToast(labels[next]||next);
     };
     const settingsBtn=document.getElementById('settingsBtn');if(settingsBtn)settingsBtn.onclick=()=>openSettings();
     const settingsBack=document.getElementById('settingsBackBtn');if(settingsBack)settingsBack.onclick=()=>closeSettings();
