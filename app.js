@@ -373,11 +373,11 @@ body.view-list #grid{grid-template-columns:1fr!important;gap:9px}
 body.view-list .card{min-height:70px;height:70px;padding:10px 14px}
 body.view-list .card img{width:48px;height:48px;min-width:48px}
 body.view-list .card p{font-size:14px}
-body.view-movie #grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px}
-body.view-movie .card{height:auto!important;min-height:220px!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;padding:0!important;overflow:hidden!important;border-radius:14px!important}
-body.view-movie .card img{width:100%!important;height:176px!important;min-width:0!important;aspect-ratio:2/3!important;object-fit:cover!important;background:#121821!important;border:0!important;border-bottom:1px solid var(--border-subtle)!important;border-radius:0!important;padding:0!important}
-body.view-movie .card .c-txt{padding:9px 10px!important;align-items:center!important;justify-content:flex-start!important}
-body.view-movie .card p{font-size:12.5px!important;line-height:1.3!important;-webkit-line-clamp:2!important}
+body.view-movie #grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}
+body.view-movie .card{height:auto!important;min-height:310px!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;padding:0!important;overflow:hidden!important;border-radius:14px!important}
+body.view-movie .card img{width:100%!important;height:auto!important;min-height:245px!important;max-height:340px!important;min-width:0!important;aspect-ratio:2/3!important;object-fit:contain!important;object-position:center!important;background:#0D1117!important;border:0!important;border-bottom:1px solid var(--border-subtle)!important;border-radius:0!important;padding:0!important}
+body.view-movie .card .c-txt{padding:10px 10px!important;align-items:flex-start!important;justify-content:flex-start!important}
+body.view-movie .card p{font-size:12.5px!important;line-height:1.35!important;-webkit-line-clamp:2!important}
 .fav-pop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;pointer-events:none;z-index:5;background:rgba(0,0,0,.5);border-radius:14px}
 
 .cat-box{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;min-height:66px;height:66px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;cursor:pointer}
@@ -1586,12 +1586,19 @@ function getViewContextKey(){
   if(currentTab==='category' && categoryHomeMode) return 'cat_home';
   return 'home_all';
 }
+const DEFAULT_CONTEXT_VIEWS={
+  home_all:'grid',
+  cat_home:'grid',
+  search:'grid'
+};
 function getActiveViewForContext(){
   if(tvMode) return 'list';
   const key=getViewContextKey();
-  if(categoryViews[key]) return sanitizeView(categoryViews[key]);
+  if(categoryViews && Object.prototype.hasOwnProperty.call(categoryViews,key)){
+    return sanitizeView(categoryViews[key]);
+  }
   if(key==='home_all') return sanitizeView(currentView);
-  return sanitizeView(currentView);
+  return sanitizeView(DEFAULT_CONTEXT_VIEWS[key] || 'grid');
 }
 function setActiveViewForContext(nextView){
   const v=sanitizeView(nextView);
@@ -1605,9 +1612,11 @@ function setActiveViewForContext(nextView){
   applyView(v);
 }
 function applyView(overrideView){
+  const key=getViewContextKey();
   const v=sanitizeView(overrideView||getActiveViewForContext());
   document.body.classList.remove('view-grid','view-list','view-compact','view-movie');
   document.body.classList.add('view-'+v);
+  document.body.setAttribute('data-view-ctx',key);
 }
 function applyModes(){
   document.getElementById('tvModeToggle')?.classList.toggle('on',tvMode);
