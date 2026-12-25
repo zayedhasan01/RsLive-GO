@@ -97,7 +97,21 @@ header{background:rgba(9,12,16,.96);padding:12px 12px 10px;border-bottom:1px sol
 
 /* REFERENCE SPORTS HUB STYLE: CIRCULAR SPORT AVATARS + PILL FILTER ROW */
 #subPageBar{display:none!important}
-body.tab-events #viewBtn{opacity:.55;cursor:default}
+body.tab-events #viewBtn{display:none!important;pointer-events:none!important}
+body.tab-home header, body.tab-category header{display:none!important}
+#ctxHeaderBar{display:none;align-items:center;gap:10px;padding:10px 12px;background:rgba(9,12,16,.97);border-bottom:1px solid #171D25;min-height:56px}
+body.tab-home #ctxHeaderBar, body.tab-category #ctxHeaderBar{display:flex}
+body.search-open #ctxHeaderBar{display:none!important}
+#ctxBackBtn{display:none;width:36px;height:36px;min-width:36px;border-radius:11px;border:1px solid var(--border-subtle);background:var(--bg-elev);color:#fff;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+#ctxBackBtn svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#ctxTitle{flex:1;min-width:0;font-size:18px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.2px}
+#ctxActions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+#ctxViewSwitch{display:flex;align-items:center;gap:3px;background:var(--bg-elev);border:1px solid var(--border-subtle);border-radius:11px;padding:3px}
+.ctx-vbtn{width:32px;height:32px;border-radius:8px;border:0;background:transparent;color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.ctx-vbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ctx-vbtn.active{background:var(--accent);color:#090C10}
+#ctxSearchBtn{width:36px;height:36px;min-width:36px;border-radius:11px;border:1px solid var(--border-subtle);background:var(--bg-elev);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+#ctxSearchBtn svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:1.95;stroke-linecap:round;stroke-linejoin:round}
 
 .events-hub-bar{
   background:var(--bg-main);
@@ -1138,6 +1152,19 @@ body.view-movie .card p{font-size:11px!important;line-height:1.3!important;-webk
 <div id="noticeBar"></div>
 <div class="sticky">
   <header><div class="header-top"><div class="logo" id="logoTap"><img id="headerLogoImg" src="" alt=""><div class="logo-text"><div class="name" id="siteTitleEl">RS <i>LIVE</i> GO</div><div class="tag" id="taglineEl">LIVE TV • BANGLADESH</div></div></div><div class="top-actions"><button class="icon-btn" id="searchBtn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button><button class="icon-btn" id="viewBtn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button><button class="icon-btn" id="headerBellBtn"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="notifBadge">0</span></button><button class="icon-btn" id="settingsBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l-.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33h0a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51h0a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v0a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button></div></div></header>
+  <div id="ctxHeaderBar">
+    <button id="ctxBackBtn" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+    <div id="ctxTitle">All Channels</div>
+    <div id="ctxActions">
+      <div id="ctxViewSwitch">
+        <button type="button" class="ctx-vbtn" data-view="grid" title="Grid View"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg></button>
+        <button type="button" class="ctx-vbtn" data-view="list" title="List View"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
+        <button type="button" class="ctx-vbtn" data-view="compact" title="Compact View"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="10" width="5" height="5" rx="1"/><rect x="9.5" y="10" width="5" height="5" rx="1"/><rect x="16" y="10" width="5" height="5" rx="1"/></svg></button>
+        <button type="button" class="ctx-vbtn" data-view="movie" title="Movie Poster View" style="display:none"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 18h8"/></svg></button>
+      </div>
+      <button id="ctxSearchBtn" type="button" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
+    </div>
+  </div>
   </div>
 </div>
 <div class="desktop-wrap"><div id="cats"></div><div id="mainCol"><div id="scrollArea"><div id="heroBanner"><b id="heroTitleEl"></b><span id="heroSubEl"></span></div><section id="matchesSection">
@@ -1712,17 +1739,49 @@ function pushBackState(t){
   });
 }
 
+function syncCtxHeaderBar(){
+  const bar=document.getElementById('ctxHeaderBar');
+  if(!bar) return;
+  const titleEl=document.getElementById('ctxTitle');
+  const backBtn=document.getElementById('ctxBackBtn');
+  const key=getViewContextKey();
+  const isFullMovieCtx=key.startsWith('grp:') && isMovieCategoryKey(key.slice(4));
+  let title='All Channels';
+  let showBack=false;
+  if(currentGroupFilter){
+    showBack=true;
+    if(currentGroupFilter==='__fav__') title='Favorites';
+    else if(currentGroupFilter==='__recent__') title='Recent';
+    else if(currentGroupFilter==='__playlist__') title=selectedPlaylistName||'My Playlist';
+    else title=currentGroupFilter;
+  }else if(currentTab==='category' && categoryHomeMode){
+    title='Categories';
+  }
+  if(titleEl) titleEl.textContent=title;
+  if(backBtn) backBtn.style.display=showBack?'flex':'none';
+  const allowed=(key==='cat_home')?['grid','list']:(isFullMovieCtx?VIEW_MODES:['grid','list','compact']);
+  const cur=getActiveViewForContext();
+  bar.querySelectorAll('.ctx-vbtn').forEach(btn=>{
+    const m=btn.getAttribute('data-view');
+    const ok=allowed.includes(m);
+    btn.style.display=ok?'flex':'none';
+    btn.classList.toggle('active', m===cur);
+  });
+}
 function syncSubPageBar(){
   const bar=document.getElementById('subPageBar');
   const isEv=(currentTab==='events')&&eventsMode&&(CFG.showLiveSec!==false)&&!isSearchOpen();
-  document.body.classList.toggle('tab-events', currentTab==='events' && eventsMode);
+  const isEvTab=(currentTab==='events' && eventsMode);
+  document.body.classList.toggle('tab-events', isEvTab);
+  document.body.classList.toggle('tab-home', currentTab==='home' || (!!currentGroupFilter && currentTab!=='events'));
+  document.body.classList.toggle('tab-category', currentTab==='category' && !currentGroupFilter);
   const vBtn=document.getElementById('viewBtn');
   if(vBtn){
-    const isEvTab=(currentTab==='events' && eventsMode);
-    vBtn.style.display='flex';
-    vBtn.disabled=false;
+    vBtn.style.display=isEvTab?'none':'flex';
+    vBtn.disabled=isEvTab;
     vBtn.setAttribute('aria-disabled', isEvTab?'true':'false');
   }
+  syncCtxHeaderBar();
   if(!bar)return;
   bar.classList.toggle('show',isEv);
   document.getElementById('subPageLive')?.classList.toggle('active',matchSubPage==='live');
@@ -2979,7 +3038,33 @@ function initApp(){
     };
     if(searchBack)searchBack.onclick=closeSearchOverlay;
     if(searchClear)searchClear.onclick=()=>{if(searchInput)searchInput.value='';renderGrid(true);renderMatches(true);};
-    const viewBtn=document.getElementById('viewBtn');if(viewBtn)viewBtn.onclick=()=>{
+    const ctxBackBtn=document.getElementById('ctxBackBtn');
+    if(ctxBackBtn) ctxBackBtn.onclick=()=>{
+      currentGroupFilter=null;
+      selectedPlaylistName='All';
+      categoryHomeMode=true;
+      currentTab='category';
+      document.querySelectorAll('.bnav').forEach(b=>b.classList.remove('active'));
+      document.getElementById('navCategory')?.classList.add('active');
+      syncSubPageBar();
+      renderGrid(true);
+    };
+    const ctxSearchBtn=document.getElementById('ctxSearchBtn');
+    if(ctxSearchBtn && searchBtn) ctxSearchBtn.onclick=()=>searchBtn.click();
+    document.querySelectorAll('.ctx-vbtn').forEach(btn=>{
+      btn.onclick=()=>{
+        const mode=btn.getAttribute('data-view');
+        if(!mode || tvMode) return;
+        const key=getViewContextKey();
+        const isFullMovieCtx=key.startsWith('grp:') && isMovieCategoryKey(key.slice(4));
+        if(mode==='movie' && !isFullMovieCtx) return;
+        if(key==='cat_home' && mode!=='grid' && mode!=='list') return;
+        setActiveViewForContext(mode);
+        syncCtxHeaderBar();
+        renderGrid(false);
+      };
+    });
+    const viewBtn=document.getElementById('viewBtn');if(viewBtn)viewBtn.onclick=()=> {
       if(tvMode || (currentTab==='events' && eventsMode)){return;}
       const key=getViewContextKey();
       const isFullMovieCtx=key.startsWith('grp:') && isMovieCategoryKey(key.slice(4));
