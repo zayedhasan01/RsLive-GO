@@ -132,6 +132,12 @@ html,body{background:#000}
 <body>
 <div class="sync" id="syncBar">☁️ Cloudflare Worker এ সিঙ্ক হচ্ছে...</div>
 <div class="overlay" id="overlay" onclick="toggleSidebar(false)"></div>
+<div id="login"><div class="box">
+<div class="logo">Rs <i>Live</i> Go Admin</div><div class="tag">PREMIUM ADMIN • V2.3 WORKER SYNC</div>
+<h2 style="font-size:19px">Welcome Back, Boss 👑</h2><p style="font-size:12px;color:var(--dim);margin:6px 0 18px">সবকিছু এখন সরাসরি মেইন সাইটের সাথে কানেক্টেড</p>
+<input id="passInput" type="password" placeholder="Admin Password" onkeydown="if(event.key==='Enter')doLogin()">
+<button class="btn" onclick="doLogin()">Login →</button>
+</div></div>
 <div class="admin">
 <aside class="sidebar" id="sidebar">
 <div class="logo">Rs <i>Live</i> Go Admin<small>PREMIUM ADMIN • V2.3 WORKER</small></div>
@@ -154,6 +160,7 @@ html,body{background:#000}
 <div class="foot">
 <div class="user-box"><div class="av">A</div><div><b>Admin</b><span>● Connected - Worker Live</span></div></div>
 <button class="nav-btn" onclick="window.open('https://rslivego.pages.dev/','_blank')"><span class="ico">🏠</span>View Website</button>
+<button class="nav-btn" style="color:#ff6b6b" onclick="logout()"><span class="ico">🚪</span>Logout</button>
 
 </div>
 </aside>
@@ -175,91 +182,6 @@ html,body{background:#000}
 <button class="btn btn-block btn2" style="margin-bottom:8px" onclick="showTab('noti',document.querySelector('[data-tab=noti]'))">🔔 Notification পাঠাও</button>
 <button class="btn btn-block btn2" onclick="showTab('notice',document.querySelector('[data-tab=notice]'))">📢 Notice / Popup ON করো</button>
 </div>
-<div class="card"><h2>📋 Recent Activity</h2><p class="desc" id="recentDesc">সব Match / Notification</p><div id="recentList"></div></div>
-</div>
-<div class="tab" id="tab-github">
-<div class="grid2">
-<div class="card"><h2>⚡ Cloudflare Worker Config <span class="tag">LIVE SYNC</span></h2><p class="desc">মেইন সাইট এবং অ্যাডমিন প্যানেল সরাসরি এই Cloudflare Worker (KV) থেকে কনফিগ পড়ে ও সেভ করে</p>
-<label>Worker Config URL</label><input id="workerUrl" value="https://rslive.bestiptv-pro.workers.dev/">
-<label>Worker Admin PIN (যদি Worker-এ সেট করা থাকে)</label><input id="workerPin" type="password" placeholder="Optional X-Admin-Pin">
-<div class="worker-pill" id="workerStatusPill">● https://rslive.bestiptv-pro.workers.dev/</div>
-<button class="btn btn-block" style="margin-top:12px" onclick="saveWorkerUrl()">💾 Save Worker Settings & Reload</button></div>
-</div></div>
-<div class="tab" id="tab-general">
-<div class="grid2">
-<div class="card"><h2>🌐 1. Site Identity</h2><p class="desc">নাম, ট্যাগলাইন, লিংক</p>
-<label>Site Name</label><input id="siteName">
-<label>Tagline</label><input id="tagline">
-<label>Telegram Link</label><input id="telegram">
-<label>WhatsApp Link</label><input id="whatsapp" placeholder="https://wa.me/...">
-<button class="btn btn-block" onclick="saveGeneral()">💾 Save Site Info ☁️</button></div>
-<div class="card"><h2>🔍 2. Search & Proxy</h2><p class="desc">সার্চ আর স্ট্রিম সেটিংস</p>
-<label>Search Placeholder</label><input id="searchPh">
-<label>Proxy URL</label><input id="proxyUrl" placeholder="খালি রাখলে Auto">
-<div class="toggle"><div><b>Search ON</b><small>ইউজার সার্চ করতে পারবে</small></div><button class="sw on" id="swSearch" onclick="toggleSw(this)"></button></div>
-<button class="btn btn-block" onclick="saveGeneral()">💾 Save Search ☁️</button></div>
-</div>
-<div class="card"><h2>⚙️ 3. Modes - মেইন সাইটে সরাসরি কাজ করবে</h2>
-<div class="grid2">
-<div><div class="toggle"><div><b>Events Mode</b><small>Live & Upcoming ট্যাব দেখাবে</small></div><button class="sw on" id="swEvents" onclick="toggleSw(this)"></button></div>
-<div class="toggle"><div><b>TV Mode</b><small>List View ডিফল্ট করবে</small></div><button class="sw" id="swTv" onclick="toggleSw(this)"></button></div></div>
-<div><div class="toggle"><div><b>Auto Quality</b><small>নেট স্লো হলে Low</small></div><button class="sw on" id="swAutoQ" onclick="toggleSw(this)"></button></div>
-<div class="toggle"><div><b>Telegram Popup</b><small>নতুন ইউজারকে দেখাবে</small></div><button class="sw on" id="swTelePop" onclick="toggleSw(this)"></button></div></div>
-</div>
-<button class="btn btn-block" style="margin-top:14px" onclick="saveModes()">💾 Save Modes ☁️</button></div>
-</div>
-<div class="tab" id="tab-appearance">
-<div class="grid2">
-<div class="card"><h2>🎨 1. Theme Color</h2><p class="desc">মেইন কালার বদলাও</p>
-<div class="color-row">
-<div class="color-opt sel" style="background:#FF7A00;color:#fff" onclick="pickColor(this,'#FF7A00')">Orange</div>
-<div class="color-opt" style="background:#FFC107" onclick="pickColor(this,'#FFC107')">Yellow</div>
-<div class="color-opt" style="background:#FF3B30;color:#fff" onclick="pickColor(this,'#FF3B30')">Red</div>
-<div class="color-opt" style="background:#00E676" onclick="pickColor(this,'#00E676')">Green</div>
-<div class="color-opt" style="background:#448AFF;color:#fff" onclick="pickColor(this,'#448AFF')">Blue</div>
-</div>
-<label>Custom Color</label><input id="customColor" placeholder="#FF7A00">
-<label>Background Color</label><input id="bgColor" placeholder="#090C10">
-<button class="btn btn-block" onclick="saveAppearance()">🎨 Save Theme ☁️</button></div>
-<div class="card"><h2>🖼️ 2. Logo & Footer</h2>
-<label>Logo URL</label><input id="logoUrl" placeholder="https://.../logo.png">
-<label>About Text</label><textarea id="aboutText"></textarea>
-<label>Footer Text</label><input id="footerText" placeholder="© 2026 RsLive Go">
-<button class="btn btn-block" onclick="saveAppearance()">💾 Save Logo & Footer ☁️</button></div>
-</div></div>
-<div class="tab" id="tab-home">
-<div class="card"><h2>🏠 Home Page - পার্ট বাই পার্ট</h2><p class="desc">কোন সেকশন দেখাবে, কোনটা লুকাবে</p>
-<div class="grid2">
-<div>
-<div class="section-title">Top Sections</div>
-<div class="toggle"><div><b>🔥 Hero Banner</b></div><button class="sw on" id="swHero" onclick="toggleSw(this)"></button></div>
-<div class="toggle"><div><b>⭐ Featured Live</b></div><button class="sw on" id="swFeatHome" onclick="toggleSw(this)"></button></div>
-<div class="toggle"><div><b>📢 Notice Bar</b></div><button class="sw" id="swNoticeHome" onclick="toggleSw(this)"></button></div>
-</div>
-<div>
-<div class="section-title">Content</div>
-<div class="toggle"><div><b>🏏 Live Matches</b></div><button class="sw on" id="swLiveSec" onclick="toggleSw(this)"></button></div>
-<div class="toggle"><div><b>📺 Channels</b></div><button class="sw on" id="swChanSec" onclick="toggleSw(this)"></button></div>
-<div class="toggle"><div><b>🔥 Trending</b></div><button class="sw on" id="swTrend" onclick="toggleSw(this)"></button></div>
-</div>
-</div>
-<label>Hero Title</label><input id="heroTitle" placeholder="আজকের সব লাইভ ম্যাচ এক জায়গায়">
-<label>Hero Subtitle</label><input id="heroSub" placeholder="ফ্রি • HD • No Buffering">
-<button class="btn btn-block" onclick="saveHome()">💾 Save Home Sections ☁️</button></div>
-</div>
-<div class="tab" id="tab-playlist">
-<div class="grid2">
-<div class="card"><h2>📺 Add / Edit Playlist</h2><p class="desc" id="plFormTitle">M3U লিংক দিলেই সবার ফোনে যাবে</p>
-<label>Playlist Name</label><input id="plName" placeholder="Ex: T Sports HD">
-<label>M3U URL</label><input id="plUrl" placeholder="https://.../playlist.m3u">
-<label>Category</label><select id="plCat"><option>Sports</option><option>News</option><option>Entertainment</option><option>Movies</option><option>Others</option></select>
-<label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="plProxy" style="width:auto"> Use Proxy</label>
-<button class="btn btn-block" id="addPlBtn" onclick="addPlaylist()">+ Add & Publish ☁️</button>
-<button class="btn btn-block btn2" id="cancelPlBtn" onclick="cancelEditPl()" style="display:none;margin-top:8px">✕ Cancel Edit</button></div>
-<div class="card"><h2>📋 একসাথে অনেক লিস্ট যোগ</h2><p class="desc">প্রতি লাইনে একটি: নাম | লিংক (শুধু লিংকও দেওয়া যাবে)</p>
-<textarea id="plBulk" rows="6" style="width:100%;padding:12px;border-radius:12px;border:1px solid #333;background:#000;color:#fff;margin-bottom:10px" placeholder="Sports | https://name.workers.dev/sports.m3u&#10;https://name.workers.dev/news.m3u"></textarea>
-<label>Category</label><select id="plBulkCat"><option>Sports</option><option>News</option><option>Entertainment</option><option>Movies</option><option>Others</option></select>
-<button class="btn btn-block" onclick="addBulkPlaylists()">+ সব যোগ ও Publish ☁️</button></div>
 <div class="card"><h2>📋 All Playlists <span class="tag" id="plCount">0</span></h2><div id="plList"></div></div>
 </div></div>
 <div class="tab" id="tab-match">
@@ -366,6 +288,9 @@ html,body{background:#000}
 
 <label style="margin-top:16px">Token Hide / Show</label>
 <button class="btn btn-block btn2" onclick="toggleTokenView()">👁️ Token দেখো / লুকাও</button>
+<label style="margin-top:16px">New Admin Password</label><input id="newPass" type="password" placeholder="Min 4 char">
+<button class="btn btn-block" onclick="changePass()">Change Password</button>
+<button class="btn btn-block btn-red" style="margin-top:8px" onclick="logout()">🚪 Logout</button>
 </div>
 <div class="card"><h2>💾 Backup & Reset</h2>
 <button class="btn btn-block btn2" onclick="exportData()">⬇ Export Backup (JSON)</button>
@@ -406,7 +331,19 @@ function showTab(id,btn){
   document.getElementById('topSub').textContent=titles[id]||'';
   toggleSidebar(false); window.scrollTo({top:0,behavior:'smooth'});
 }
-setTimeout(()=>loadConfigSmart(false),100);
+function doLogin(){
+  if(document.getElementById('passInput').value===(localStorage.getItem('rslive_admin_pass')||'rs1234')){
+    sessionStorage.setItem('rslive_admin','1');
+    document.getElementById('login').style.display='none';
+    loadConfigSmart(true);
+  }else toast('❌ Wrong Password');
+}
+if(sessionStorage.getItem('rslive_admin')==='1'){
+  document.getElementById('login').style.display='none';
+  setTimeout(()=>loadConfigSmart(false),100);
+}
+function logout(){sessionStorage.removeItem('rslive_admin');location.reload()}
+function changePass(){const p=document.getElementById('newPass').value.trim();if(p.length<4) return toast('Password কমপক্ষে ৪ অক্ষর');localStorage.setItem('rslive_admin_pass',p);toast('Password Changed ✅')}
 function syncWorkerLabel(){
   const wp=document.getElementById('workerStatusPill');
   if(wp) wp.textContent='● '+WORKER_URL;
@@ -668,23 +605,6 @@ async function addPlaylist(){
   CLOUD.playlists.push({name:n,url:u,cat:document.getElementById('plCat').value,useProxy:document.getElementById('plProxy').checked});
   document.getElementById('plName').value='';document.getElementById('plUrl').value='';
   await publishAll('Add playlist: '+n);fillUI();
-}
-async function addBulkPlaylists(){
-  const box=document.getElementById('plBulk'),cat=document.getElementById('plBulkCat').value;
-  CLOUD.playlists=CLOUD.playlists||[];
-  const bad=[];let added=0,dup=0;
-  box.value.split('\n').map(l=>l.trim()).filter(Boolean).forEach(line=>{
-    const m=line.match(/https?:\/\/\S+/i);
-    if(!m){bad.push(line);return;}
-    const url=m[0];
-    if(CLOUD.playlists.some(p=>p.url===url)){dup++;return;}
-    const name=line.slice(0,m.index).replace(/[|,\s-]+$/,'').trim()||('Playlist '+(CLOUD.playlists.length+1));
-    CLOUD.playlists.push({name,url,cat,useProxy:false});added++;
-  });
-  if(!added) return toast('নতুন কোনো লিংক নেই');
-  await publishAll('Add playlists');fillUI();
-  box.value=bad.join('\n');
-  toast(added+'টি যোগ হয়েছে'+(dup?', '+dup+'টি আগেই ছিল':'')+(bad.length?', '+bad.length+'টি লাইনে লিংক নেই':''));
 }
 function startEditPl(i){
   const p=CLOUD.playlists[i];if(!p) return;
