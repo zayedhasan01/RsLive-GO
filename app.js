@@ -2514,28 +2514,26 @@ function renderGrid(reset=true){
       return;
     }
     const normSearch = s => String(s || '').toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/g, ' ').trim();
+    const qNorm = normSearch(q);
     const qCompact = q.replace(/[^a-z0-9\u0980-\u09ff]/g, '');
-    const qTokens = normSearch(q).split(/\s+/).filter(Boolean);
     const matchesQuery = c => {
-      const rawName = String(c.name || '').toLowerCase().trim();
+      const rawName = String(c.name || '').toLowerCase().replace(/\s+/g, ' ').trim();
       if (!rawName) return false;
-      if (rawName.startsWith(q)) return true;
+      const normName = normSearch(rawName);
       const compactName = rawName.replace(/[^a-z0-9\u0980-\u09ff]/g, '');
+      if (q && rawName.startsWith(q)) return true;
+      if (qNorm && normName.startsWith(qNorm)) return true;
       if (qCompact && compactName.startsWith(qCompact)) return true;
-      const words = normSearch(rawName).split(/\s+/).filter(Boolean);
-      if (words.some(w => w.startsWith(q))) return true;
-      if (qTokens.length > 1 && qTokens.every(tok => words.some(w => w.startsWith(tok)) || rawName.includes(tok))) return true;
-      return rawName.includes(q);
+      return false;
     };
     const scoreMatch = c => {
-      const rawName = String(c.name || '').toLowerCase().trim();
+      const rawName = String(c.name || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      const normName = normSearch(rawName);
       const compactName = rawName.replace(/[^a-z0-9\u0980-\u09ff]/g, '');
-      const words = normSearch(rawName).split(/\s+/).filter(Boolean);
-      if (rawName === q || compactName === qCompact) return 0;
-      if (rawName.startsWith(q) || (qCompact && compactName.startsWith(qCompact))) return 1;
-      if (words.some(w => w.startsWith(q))) return 2;
-      if (qTokens.length > 1 && qTokens.every(tok => words.some(w => w.startsWith(tok)))) return 3;
-      return 4;
+      if (rawName === q || (qNorm && normName === qNorm) || (qCompact && compactName === qCompact)) return 0;
+      if (q && rawName.startsWith(q)) return 1;
+      if (qNorm && normName.startsWith(qNorm)) return 2;
+      return 3;
     };
     currentFiltered = all
       .filter(matchesQuery)
