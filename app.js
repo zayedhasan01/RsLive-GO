@@ -445,9 +445,9 @@ body.ev-alt .match-countdown *{margin:0!important;line-height:1!important}
 .team-logo-wrap{background:#FFFFFF!important;border:1px solid #DCE2EA!important}
 .team-logo-wrap img{background:#FFFFFF}
 .team-logo-wrap .team-fallback{color:#111827!important}
-.match-action.watch-live{background:linear-gradient(135deg,#C6283A,#8E1B2C)!important;color:#FFFFFF!important;border:1px solid rgba(255,255,255,.35)!important;box-shadow:none!important;font-size:12.5px!important;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.live-dot.wl-dot{display:inline-block;width:8px!important;height:8px!important;margin:0!important;flex-shrink:0;border-radius:50%;background:#FFFFFF!important;animation:wlPulse 1.3s ease-out infinite!important}
-@keyframes wlPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.75);opacity:1}70%{box-shadow:0 0 0 6px rgba(255,255,255,0);opacity:.75}100%{box-shadow:0 0 0 0 rgba(255,255,255,0);opacity:1}}
+.match-action.watch-live{background:linear-gradient(180deg,#2A303C 0%,#141821 100%)!important;color:#F8FAFC!important;border:1px solid rgba(226,190,120,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 10px rgba(0,0,0,.4)!important;font-size:12px!important;font-weight:700!important;letter-spacing:.8px;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.live-dot.wl-dot{display:inline-block;width:8px!important;height:8px!important;margin:0!important;flex-shrink:0;border-radius:50%;background:#FF4D5E!important;animation:wlPulse 1.3s ease-out infinite!important}
+@keyframes wlPulse{0%{box-shadow:0 0 0 0 rgba(255,77,94,.75);opacity:1}70%{box-shadow:0 0 0 6px rgba(255,77,94,0);opacity:.75}100%{box-shadow:0 0 0 0 rgba(255,77,94,0);opacity:1}}
 .set-head{display:flex;align-items:center;gap:12px;padding:14px;position:sticky;top:0;background:rgba(9,12,16,.96);border-bottom:1px solid #171D25;z-index:2}
 .set-back{width:38px;height:38px;min-width:38px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-elev);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .set-back svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
