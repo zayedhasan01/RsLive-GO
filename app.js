@@ -422,41 +422,36 @@ body.view-movie .card p{font-size:11px!important;line-height:1.3!important;-webk
 .match-card.is-live .match-badge.live{display:none}
 .match-action.watch-live{background:transparent!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:999px!important;color:#F87171!important;font-weight:800;box-shadow:none}
 .match-action.watch-live:active{transform:scale(.96)}
-/* EVENT CARDS: HEADER THEME */
-body .match-card,body .match-card.is-live{background:#10141C!important;border:1px solid #222C3A!important;border-radius:16px!important;padding:12px!important;position:relative;overflow:hidden}
-body .match-card.is-live{border-color:rgba(255,122,0,.55)!important}
-body .match-card.is-live::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#FF7A00}
-body .match-top{text-transform:uppercase;letter-spacing:1.2px;font-size:10px}
-body .match-badge{border-radius:8px!important;background:#171D27!important;border:1px solid rgba(255,122,0,.45)!important;color:#FF9A3D!important}
+/* EVENT CARDS: STADIUM */
+body .match-card,body .match-card.is-live{background:linear-gradient(180deg,#131925,#0B0E14)!important;border:1px solid #2B3341!important;border-radius:16px!important;padding:10px 12px!important;overflow:hidden}
+body .match-card.sp-football{background:radial-gradient(60% 45% at 78% 12%,rgba(190,215,255,.24),transparent 70%),linear-gradient(180deg,#111A2B 0%,#0B1018 50%,#10301C 74%,#0B0F14 100%)!important}
+body .match-card.sp-basketball{background:radial-gradient(circle at 72% 18%,rgba(190,92,30,.55) 0,rgba(120,55,20,.35) 22%,transparent 34%),linear-gradient(180deg,#131722,#0B0E14)!important}
+body .match-card.sp-cricket{background:radial-gradient(70% 55% at 80% 10%,rgba(255,170,70,.20),transparent 70%),linear-gradient(180deg,#141A26 0%,#0C1017 55%,#1C2A18 80%,#0B0F14 100%)!important}
+body .match-top{text-transform:uppercase;letter-spacing:.6px;font-size:11px}
+body .match-badge{border-radius:999px!important;background:#171D27!important;border:1px solid rgba(255,122,0,.45)!important;color:#FF9A3D!important}
 body .match-card.is-live .match-badge.live{display:none}
-body .match-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin:12px 0;padding:0;background:none;border:0}
-body .match-team{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-width:0}
-body .match-team b{font-size:13px;font-weight:800;white-space:normal;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-body .team-logo-wrap{width:60px!important;height:60px!important;min-width:60px!important;min-height:60px!important;border-radius:16px!important;background:#FFFFFF!important;border:1px solid #DCE2EA!important}
+body .match-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin:9px 0;padding:0;background:none;border:0}
+body .match-team{display:flex;flex-direction:row;align-items:center;gap:8px;text-align:left;min-width:0}
+body .match-team:last-child{flex-direction:row-reverse;text-align:right}
+body .match-team b{font-size:13px;font-weight:700;line-height:1.25;white-space:normal;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body .team-logo-wrap{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;border-radius:12px!important;background:#FFFFFF!important;border:1px solid #DCE2EA!important}
 body .team-logo-wrap img{background:#FFFFFF}
 body .team-logo-wrap .team-fallback{color:#111827!important}
-body .match-vs .vs-txt{font-size:11px;font-weight:800;color:#FF9A3D;background:#171D27;border:1px solid #2A3545;border-radius:10px;padding:6px 10px}
-body .match-card.is-live .vs-txt{font-size:0!important;display:inline-flex;align-items:center;gap:6px;width:auto!important;height:auto!important}
-body .match-card.is-live .vs-txt::before{content:"";width:7px;height:7px;border-radius:50%;background:#FF4D5E;animation:wlPulse 1.3s ease-out infinite}
-body .match-card.is-live .vs-txt::after{content:"LIVE";font-size:10.5px;letter-spacing:1.6px;color:#FFFFFF}
-body .match-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:10px 0 0;border-top:1px solid #222C3A}
-body .match-time{background:none!important;border:0!important;padding:0!important;color:#8E9AAF!important;font-size:10px!important;font-weight:700;letter-spacing:1px;text-transform:uppercase}
-body .match-countdown{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;min-height:32px!important;padding:0 10px!important;border-radius:10px!important;background:#171D27!important;border:1px solid #2A3545!important;color:#FF9A3D!important}
+body .match-vs .vs-txt{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:auto!important;height:auto!important;min-width:62px;padding:7px 12px!important;font-size:11px;font-weight:800;color:#FFFFFF;background:rgba(10,13,19,.8)!important;border:1px solid #2F3847!important;border-radius:11px}
+body .match-card.is-live .vs-txt{font-size:0!important}
+body .match-card.is-live .vs-txt::before{content:"";width:9px;height:9px;border-radius:50%;background:#FF2D3F;animation:wlPulse 1.3s ease-out infinite}
+body .match-card.is-live .vs-txt::after{content:"LIVE";font-size:12px;letter-spacing:.6px}
+body .match-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:7px 0 0;border-top:1px solid rgba(255,255,255,.1)}
+body .match-time{display:flex;align-items:center;gap:7px;background:none!important;border:0!important;padding:0!important;color:#C3CBD9!important;font-size:10.5px!important;font-weight:600;text-transform:uppercase}
+body .match-time::before{content:"";width:15px;height:15px;flex-shrink:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C3CBD9' stroke-width='2.2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center/contain no-repeat}
+body .match-countdown{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;height:32px;min-height:32px!important;padding:0 10px!important;border-radius:999px!important;background:rgba(10,13,19,.8)!important;border:1px solid #2F3847!important;color:#FF9A3D!important}
 body .match-countdown *{margin:0!important;line-height:1!important}
-body .match-action{min-height:32px;border-radius:10px!important}
-body .match-action.watch-live{background:#FF7A00!important;border:1px solid #FF7A00!important;color:#111318!important;font-weight:800!important;font-size:12px!important;padding:0 18px!important;box-shadow:none!important}
-body .match-venue-line{color:#8E9AAF;font-size:10px}
-@keyframes wlPulse{0%{box-shadow:0 0 0 0 rgba(255,77,94,.75)}70%{box-shadow:0 0 0 6px rgba(255,77,94,0)}100%{box-shadow:0 0 0 0 rgba(255,77,94,0)}}
-/* SLIM VIEW */
-body.ev-alt .match-card{padding:8px 10px!important}
-body.ev-alt .match-teams{margin:7px 0}
-body.ev-alt .match-team{flex-direction:row;text-align:left;gap:7px}
-body.ev-alt .match-team:last-child{flex-direction:row-reverse;text-align:right}
-body.ev-alt .team-logo-wrap{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;border-radius:12px!important}
-body.ev-alt .match-team b{font-size:12px}
-body.ev-alt .match-bottom{padding-top:6px}
-body.ev-alt .match-countdown,body.ev-alt .match-action{min-height:28px!important;height:28px}
-body.ev-alt .match-venue-line{display:none}
+body .match-action.watch-live{min-height:32px;height:32px;padding:0 16px!important;border-radius:999px!important;background:#FF8A14!important;border:0!important;color:#0D0F14!important;font-weight:800!important;font-size:12.5px!important;box-shadow:none!important}
+body .match-venue-line{display:none}
+@keyframes wlPulse{0%{box-shadow:0 0 0 0 rgba(255,45,63,.75)}70%{box-shadow:0 0 0 6px rgba(255,45,63,0)}100%{box-shadow:0 0 0 0 rgba(255,45,63,0)}}
+/* VIEW BUTTON: BIG LOGO */
+body.ev-alt .match-team,body.ev-alt .match-team:last-child{flex-direction:column;text-align:center}
+body.ev-alt .team-logo-wrap{width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;border-radius:16px!important}
 /* PREMIUM BOTTOM NAV */
 #bottomNav{background:linear-gradient(180deg,#121720,#0A0D12)!important;border-top:1px solid #222C3A!important;gap:8px}
 #bottomNav .bnav{border-radius:16px!important;border:1px solid transparent!important;background:transparent!important;color:#7F8A9E!important;box-shadow:none!important;position:relative}
@@ -1317,7 +1312,7 @@ body.ev-alt .match-venue-line{display:none}
 
 <div id="aboutOverlay"><div class="about-head"><button class="set-back" id="aboutBackBtn"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>About</h2></div><div class="about-body"><div class="about-logo"><img id="aboutLogoImg" src="https://i.postimg.cc/8zt8qftS/rslivego.png" alt="Rs Live Go Logo" onerror="this.onerror=null;this.src='https://i.postimg.cc/hvk9Sqqf/rsgo.png';"></div><h1 id="aboutSiteName">RS <i>LIVE</i> GO</h1><div class="ver">Version 1.1</div><div class="about-info"><b>Developed By : Rs Live Team</b><span id="aboutCustomText">App : Rs Live Go</span><span>Dhaka, Bangladesh</span></div><div class="about-thanks"><b>Thanks for using Rs Live Go.</b><p>Join Telegram for updates & support.</p></div><button class="about-btn" id="aboutTeleBtn">Join our Telegram</button><button class="about-btn" id="aboutShareBtn">Share this app</button><div class="about-copy" id="aboutCopyText">© 2026 Rs Live Go. All rights reserved.</div></div></div>
 <a class="tele" id="teleBtn" href="https://t.me/RsLiveGo" target="_blank" rel="noopener"></a>
-<nav id="bottomNav"><button class="bnav active" id="navEvents" onclick="switchTab('events')"><span class="b-ico"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0V4z"/><path d="M8 6H5a3 3 0 003 5M16 6h3a3 3 0 01-3 5"/><path d="M12 13v4M8 20h8M10 17h4"/></svg></span><span class="b-txt">Events</span></button><button class="bnav" id="navCategory" onclick="switchTab('category')"><span class="b-ico"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg></span><span class="b-txt">Live TV</span></button><button class="bnav" id="navMovies" onclick="openMovies()"><span class="b-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><span class="b-txt">Movies</span></button></nav>
+<nav id="bottomNav"><button class="bnav active" id="navEvents" onclick="switchTab('events')"><span class="b-ico"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0V4z"/><path d="M8 6H5a3 3 0 003 5M16 6h3a3 3 0 01-3 5"/><path d="M12 13v4M8 20h8M10 17h4"/></svg></span><span class="b-txt">Event</span></button><button class="bnav" id="navCategory" onclick="switchTab('category')"><span class="b-ico"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg></span><span class="b-txt">All TV</span></button><button class="bnav" id="navMovies" onclick="openMovies()"><span class="b-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><span class="b-txt">Movies</span></button></nav>
 `;
 const ABOUT_LOGO_URL='https://i.postimg.cc/8zt8qftS/rslivego.png';
 const APP_DOWNLOAD_URL='https://filetourl.org/f/evvoxkC6';
@@ -1798,7 +1793,7 @@ function syncCtxHeaderBar(){
     else if(currentGroupFilter==='__playlist__') title=selectedPlaylistName||'My Playlist';
     else title=currentGroupFilter;
   }else if(currentTab==='category' && categoryHomeMode){
-    title='Live TV';
+    title='All TV';
   }
   if(titleEl) titleEl.textContent=title;
   if(backBtn) backBtn.style.display=showBack?'flex':'none';
@@ -1820,7 +1815,7 @@ function syncSubPageBar(){
   document.body.classList.toggle('tab-category', currentTab==='category' && !currentGroupFilter);
   const vBtn=document.getElementById('viewBtn');
   if(vBtn){vBtn.style.display='flex';vBtn.disabled=false;vBtn.setAttribute('aria-disabled','false');}
-  document.body.classList.toggle('ev-alt', localStorage.getItem('rslive_event_view')==='rows');
+  document.body.classList.toggle('ev-alt', localStorage.getItem('rslive_event_view2')==='big');
   if(currentTab!=='events'){
     const isMovies=!!currentGroupFilter && /full\s*-?\s*movie/i.test(currentGroupFilter);
     document.getElementById('navMovies')?.classList.toggle('active',isMovies);
@@ -2314,7 +2309,7 @@ function renderSportFilterBar(sourceList){
     return btn;
   };
   bar.appendChild(makeCircleItem('all', '', 'All'));
-  sports.forEach(s => bar.appendChild(makeCircleItem(s.key, s.ico, s.label)));
+  sports.filter(s => !/movie/i.test(s.key)).forEach(s => bar.appendChild(makeCircleItem(s.key, s.ico, s.label)));
 }
 
 function renderTimeFilterBar(sportFilteredList){
@@ -2442,7 +2437,7 @@ function renderMatches(forceRebuild = false){
   vis.forEach((m,idx)=>{
     const state=getMatchState(m);
     const card=document.createElement('article');
-    card.className='match-card'+(state==='live'?' is-live':'');
+    card.className='match-card sp-'+getSportInfo(m).label.toLowerCase().replace(/[^a-z]/g,'')+(state==='live'?' is-live':'');
     card.tabIndex=0;
     card.addEventListener('click',()=>{if(state==='live'&&m.url)openMatch(m,idx)});
     const top=document.createElement('div');
@@ -2498,7 +2493,7 @@ function renderMatches(forceRebuild = false){
     if(state==='live'){
       const b=document.createElement('button');
       b.className='match-action watch-live';
-      b.innerHTML='Watch ›';
+      b.innerHTML='▶ Watch Live';
       b.disabled=!m.url;
       if(!b.disabled)b.addEventListener('click',e=>{e.stopPropagation();openMatch(m,idx)});
       bot.append(tm,b);
@@ -3139,7 +3134,7 @@ function initApp(){
     const viewBtn=document.getElementById('viewBtn');if(viewBtn)viewBtn.onclick=()=> {
       if(currentTab==='events' && eventsMode){
         const alt=document.body.classList.toggle('ev-alt');
-        localStorage.setItem('rslive_event_view',alt?'rows':'cards');
+        localStorage.setItem('rslive_event_view2',alt?'big':'rows');
         return;
       }
       if(tvMode){return;}
