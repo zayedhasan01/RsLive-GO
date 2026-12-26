@@ -2308,7 +2308,7 @@ function renderSportFilterBar(sourceList){
     const circle = document.createElement('span');
     circle.className = 'sport-circle';
     const glyph = document.createElement('span');
-    glyph.className = 'sport-circle-glyph' + (key === 'all' ? ' wall-text' : '');
+    glyph.className = 'sport-circle-glyph';
     if(key === 'all') glyph.textContent = '⚡';
     else glyph.textContent = getSportCircleGlyph(key, ico);
     circle.appendChild(glyph);
