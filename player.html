@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <title>Rs Live Go - Player</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Poppins:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -370,6 +371,13 @@ video::-webkit-media-controls{display:none!important}
 #suggestGrid.server-mode .srv-title{font-size:12.5px;font-weight:700}
 #suggestGrid.server-mode .srv-card.active .srv-title{color:#0B0F14!important}
 #suggestGrid.server-mode .srv-badge,#suggestGrid.server-mode .srv-sub,#suggestGrid.server-mode .srv-dot{display:none}
+</style>
+<style>
+@media(max-width:899px){
+#suggestGrid.movie-mode .sug-card{flex:0 0 108px;width:108px;height:auto}
+#suggestGrid.movie-mode .sug-logo-wrap{width:104px;height:150px;border-radius:12px;padding:0;border-width:2px;overflow:hidden}
+#suggestGrid.movie-mode .sug-logo-wrap img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+}
 </style>
 </head>
 <body>
@@ -1021,7 +1029,7 @@ function getCategory(name,group){var t=(String(name||'')+' '+String(group||'')).
 function shuffle(arr){for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=arr[i];arr[i]=arr[j];arr[j]=tmp;}return arr;}
 const CONFIG_URL=_E.cfg;
 const DEFAULT_LOGO=_E.logo;
-function parseM3U(text,srcUrl){var lines=text.split("\n");var out=[];var cur=null;for(var i=0;i<lines.length;i++){var line=lines[i].trim();if(line.indexOf("#EXTINF")===0){var nm=line.split(",").pop().trim();var lm=line.match(/tvg-logo="([^"]+)"/);var gm=line.match(/group-title="([^"]+)"/);cur={name:nm,logo:lm?lm[1]:"",group:gm?gm[1]:"General",src:srcUrl.includes('Tapmad')?'Tapmad':srcUrl.includes('Ayna')?'AynaOTT':srcUrl.includes('jago')?'JagoBD':'Bangladesh'};}else if(line.indexOf("http")===0&&cur){cur.url=line;if(cur.name&&cur.url)out.push(cur);cur=null;}if(out.length>400) break;}return out;}
+function parseM3U(text,srcUrl){var lines=text.split("\n");var out=[];var cur=null;for(var i=0;i<lines.length;i++){var line=lines[i].trim();if(line.indexOf("#EXTINF")===0){var q=line.lastIndexOf('"');var c0=line.indexOf(",",q+1);var nm=(c0>=0?line.slice(c0+1):line).trim();var lm=line.match(/tvg-logo="([^"]+)"/);var gm=line.match(/group-title="([^"]+)"/);cur={name:nm,logo:lm?lm[1]:"",group:gm?gm[1]:"General",src:srcUrl.includes('Tapmad')?'Tapmad':srcUrl.includes('Ayna')?'AynaOTT':srcUrl.includes('jago')?'JagoBD':'Bangladesh'};}else if(line.indexOf("http")===0&&cur){cur.url=line;if(cur.name&&cur.url)out.push(cur);cur=null;}if(out.length>5000) break;}return out;}
 
 /* ===== Smart Server 1, Server 2, Server 3 + Fast Failover + Manual Lock ===== */
 let matchServerList=[];
@@ -1053,7 +1061,11 @@ function clearAutoFailover(){
   countdownSec=0;
 }
 
+function isMovieItem(name,group,url){
+return /movie|cinema|film/i.test(String(group||'')) || /\.(mp4|mkv|webm|mov|m4v)(\?|$)/i.test(String(url||''));
+}
 function getSavedSportsMatch(){
+if(isMovieItem(currentName,currentGroup,streamSource)) return null;
   try{
     var raw=localStorage.getItem('rslive_sports_match');
     if(!raw) return null;
@@ -1233,12 +1245,21 @@ function letterLogo(name){
 }
 
 function renderSuggestList(list,myCat,grid){
+var movie=isMovieItem(currentName,currentGroup,streamSource);
+if(grid) grid.classList.toggle('movie-mode',movie);
   ensureSuggestVisible();
   if(!grid) return;
   grid.classList.remove('server-mode');
   var same=list.filter(function(c){return getCategory(c.name,c.group)===myCat && c.url!==streamSource;});
   var pool=same.length>=6 ? same : list.filter(function(c){return c.url!==streamSource;});
   var picks=shuffle(pool.slice()).slice(0,20);
+if(movie){
+var seen={};
+var movies=list.filter(function(c){if(c.url===streamSource||seen[c.url]||!isMovieItem(c.name,c.group,c.url))return false;seen[c.url]=1;return true;});
+var sameG=movies.filter(function(c){return c.group===currentGroup;});
+var other=movies.filter(function(c){return c.group!==currentGroup;});
+picks=shuffle(sameG).concat(shuffle(other)).slice(0,30);
+}
   grid.innerHTML='';
   picks.forEach(function(c,idx){
     var card=document.createElement('div');
@@ -1298,6 +1319,9 @@ async function loadSuggestions(){
     var label=myCat==='sports'?'Sports':myCat==='news'?'News':myCat==='movies'?'Movies':myCat==='kids'?'Kids':myCat==='music'?'Music':myCat==='bangla'?'Bangla':myCat==='entertainment'?'Entertainment':'Same Category';
     titleEl.textContent='More '+label;
   }
+var movie=isMovieItem(currentName,currentGroup,streamSource);
+if(movie && titleEl) titleEl.textContent='Suggested Movies';
+var cacheKey=movie?'rslive_movie_cache':'rslive_suggest_cache';
   try{
     let plUrls=[];
     try{
@@ -1311,20 +1335,20 @@ async function loadSuggestions(){
     }
     var plKey=plUrls.join('|');
     var cached=null;
-    try{cached=JSON.parse(localStorage.getItem('rslive_suggest_cache')||'null');}catch(e){}
+    try{cached=JSON.parse(localStorage.getItem(cacheKey)||'null');}catch(e){}
     // প্লেলিস্ট বদলালে পুরনো ক্যাশ বাতিল
     if(cached && cached.k===plKey && (Date.now()-cached.t)<3600000 && cached.list && cached.list.length){
       renderSuggestList(cached.list,myCat,grid);
       return;
     }
     var allCh=[];
-    var fetches=plUrls.slice(0,3).map(function(u){
+    var fetches=plUrls.slice(0,movie?10:3).map(function(u){
       return fetch(u).then(function(r){return r.ok?r.text():'';}).then(function(txt){return txt?parseM3U(txt,u):[];}).catch(function(){return [];});
     });
     var results=await Promise.all(fetches);
     results.forEach(function(arr){allCh=allCh.concat(arr);});
     if(allCh.length){
-      try{localStorage.setItem('rslive_suggest_cache',JSON.stringify({t:Date.now(),k:plKey,list:allCh.slice(0,300)}));}catch(e){}
+      try{localStorage.setItem(cacheKey,JSON.stringify({t:Date.now(),k:plKey,list:movie?allCh.filter(function(c){return isMovieItem(c.name,c.group,c.url);}).slice(0,500):allCh.slice(0,300)}));}catch(e){}
       renderSuggestList(allCh,myCat,grid);
     }
   }catch(e){}
@@ -1427,7 +1451,8 @@ function bindVideoEvents(v){
   });
   v.addEventListener('volumechange',function(){updateMuteUI(v);});
   v.addEventListener('error',function(){
-    if(matchServerList.length && currentServerIdx<matchServerList.length-1 && !manualServerLocked){
+    if(v.dataset.native) return;
+if(matchServerList.length && currentServerIdx<matchServerList.length-1 && !manualServerLocked){
       triggerNextServerAuto();
     }
   });
@@ -1572,7 +1597,7 @@ async function startPlayer(){
 
   var playUrl=isToffee ? makeProxyUrl(streamSource,0) : streamSource;
   var preferNativeHls=IS_IOS || (!window.Hls || !Hls.isSupported());
-  if(!preferNativeHls && !/\.mp4(\?|$)/i.test(streamSource)){
+  if(!preferNativeHls && !/\.(mp4|mkv|webm|mov|m4v)(\?|$)/i.test(streamSource)){
     var proxyIdx=isToffee?0:-1;
     var mediaRetry=0;
     var netRetry=0;
@@ -1580,6 +1605,8 @@ async function startPlayer(){
       enableWorker:true,
       lowLatencyMode:false,
       startFragPrefetch:true,
+capLevelToPlayerSize:true,
+maxBufferHole:0.5,
       testBandwidth:false,
       abrEwmaDefaultEstimate:2500000,
       maxBufferLength:30,
@@ -1627,7 +1654,8 @@ async function startPlayer(){
       }
     });
   }else{
-    video.src=playUrl;
+    video.dataset.native='1';
+video.src=playUrl;
     video.load();
     var nativeStarted=false;
     var onNativeReady=function(){
@@ -1708,8 +1736,8 @@ document.getElementById('seek').addEventListener('input',function(e){
   }
 });
 
-loadSuggestions();
 startPlayer();
+loadSuggestions();
 
 /* ===== Smart TV / Android TV Remote & D-Pad Navigation ===== */
 (function initSmartTVSupport(){
