@@ -1062,7 +1062,7 @@ function clearAutoFailover(){
 }
 
 function isMovieItem(name,group,url){
-return /movie|cinema|film/i.test(String(group||'')) || /\.(mp4|mkv|webm|mov|m4v)(\?|$)/i.test(String(url||''));
+return /full\s*-?\s*movie/i.test(String(group||'')) || /\.(mp4|mkv|webm|mov|m4v)(\?|$)/i.test(String(url||''));
 }
 function getSavedSportsMatch(){
 if(isMovieItem(currentName,currentGroup,streamSource)) return null;
@@ -1321,7 +1321,7 @@ async function loadSuggestions(){
   }
 var movie=isMovieItem(currentName,currentGroup,streamSource);
 if(movie && titleEl) titleEl.textContent='Suggested Movies';
-var cacheKey=movie?'rslive_movie_cache':'rslive_suggest_cache';
+var cacheKey=movie?'rslive_movie_cache_v2':'rslive_suggest_cache';
   try{
     let plUrls=[];
     try{
