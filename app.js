@@ -2192,7 +2192,7 @@ let currentTimeFilter = 'all';
 
 function getSportCircleGlyph(key, ico){
   const map = {
-    all: '⚡',
+    all: '𝝙𝗟𝗟',
     cricket: '🏏',
     football: '⚽',
     basketball: '🏀',
