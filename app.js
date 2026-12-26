@@ -452,14 +452,20 @@ body .match-venue-line{display:none}
 /* VIEW BUTTON: BIG LOGO */
 body.ev-alt .match-team,body.ev-alt .match-team:last-child{flex-direction:column;text-align:center}
 body.ev-alt .team-logo-wrap{width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;border-radius:16px!important}
-/* PREMIUM BOTTOM NAV */
-#bottomNav{background:linear-gradient(180deg,#121720,#0A0D12)!important;border-top:1px solid #222C3A!important;gap:8px}
-#bottomNav .bnav{border-radius:16px!important;border:1px solid transparent!important;background:transparent!important;color:#7F8A9E!important;box-shadow:none!important;position:relative}
-#bottomNav .bnav.active{background:linear-gradient(180deg,rgba(255,122,0,.18),rgba(255,122,0,.05))!important;border-color:rgba(255,122,0,.45)!important;color:#FFFFFF!important}
-#bottomNav .bnav.active::before{content:"";position:absolute;top:-1px;left:32%;right:32%;height:2px;border-radius:2px;background:#FF7A00}
-#bottomNav .bnav.active svg{stroke:#FF8A1F!important}
-#bottomNav .bnav .b-txt{font-weight:700;letter-spacing:.6px}
-#bottomNav .bnav:active{transform:scale(.96)}
+/* BOTTOM NAV: ZOOM */
+#bottomNav{background:#0A0D12!important;border-top:1px solid #1B222D!important}
+#bottomNav .bnav{border:0!important;background:transparent!important;box-shadow:none!important;color:#7F8A9E!important}
+#bottomNav .bnav .b-ico,#bottomNav .bnav .b-txt{transition:transform .18s ease,color .18s ease!important}
+#bottomNav .bnav.active{color:#FFFFFF!important}
+#bottomNav .bnav.active .b-ico{transform:scale(1.22) translateY(-2px)}
+#bottomNav .bnav.active .b-txt{transform:scale(1.1);font-weight:800}
+#bottomNav .bnav.active svg{stroke:#FF8A14!important}
+#bottomNav .bnav:active .b-ico{transform:scale(1.05)}
+#matchesSection{padding-top:0!important}
+#sportFilterBar{padding-top:6px!important;margin-top:0!important}
+body .match-teams{gap:6px}
+body .match-vs .vs-txt{min-width:0;padding:6px 8px!important;gap:5px}
+body .match-team b{font-size:12.5px}
 .set-head{display:flex;align-items:center;gap:12px;padding:14px;position:sticky;top:0;background:rgba(9,12,16,.96);border-bottom:1px solid #171D25;z-index:2}
 .set-back{width:38px;height:38px;min-width:38px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-elev);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .set-back svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -2296,7 +2302,8 @@ function renderSportFilterBar(sourceList){
     circle.className = 'sport-circle';
     const glyph = document.createElement('span');
     glyph.className = 'sport-circle-glyph' + (key === 'all' ? ' wall-text' : '');
-    glyph.textContent = getSportCircleGlyph(key, ico);
+    if(key === 'all') glyph.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M17 2l-5 5-5-5"/></svg>';
+    else glyph.textContent = getSportCircleGlyph(key, ico);
     circle.appendChild(glyph);
     const lbl = document.createElement('span');
     lbl.className = 'sport-label';
