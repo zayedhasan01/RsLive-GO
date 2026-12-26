@@ -448,6 +448,17 @@ body.ev-alt .match-countdown *{margin:0!important;line-height:1!important}
 .match-action.watch-live{background:linear-gradient(180deg,#2A303C 0%,#141821 100%)!important;color:#F8FAFC!important;border:1px solid rgba(226,190,120,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 10px rgba(0,0,0,.4)!important;font-size:12px!important;font-weight:700!important;letter-spacing:.8px;display:inline-flex;align-items:center;justify-content:center;gap:9px}
 .live-dot.wl-dot{display:inline-block;width:8px!important;height:8px!important;margin:0!important;flex-shrink:0;border-radius:50%;background:#FF4D5E!important;animation:wlPulse 1.3s ease-out infinite!important}
 @keyframes wlPulse{0%{box-shadow:0 0 0 0 rgba(255,77,94,.75);opacity:1}70%{box-shadow:0 0 0 6px rgba(255,77,94,0);opacity:.75}100%{box-shadow:0 0 0 0 rgba(255,77,94,0);opacity:1}}
+/* LIVE CARDS: slim + big */
+body .match-card.is-live{background:radial-gradient(120% 90% at 50% 0%,rgba(255,77,94,.20) 0%,rgba(255,77,94,0) 60%),linear-gradient(165deg,#161C27,#0F131A)!important;border:1px solid rgba(255,100,115,.38)!important;border-top:2px solid #FF4D5E!important;border-radius:18px!important}
+.match-card.is-live .vs-txt{font-size:0!important;display:inline-flex!important;align-items:center;gap:6px;width:auto!important;height:auto!important;padding:5px 11px!important;border-radius:999px;background:rgba(255,77,94,.14)!important;border:1px solid rgba(255,100,115,.45)!important}
+.match-card.is-live .vs-txt::before{content:"";width:7px;height:7px;border-radius:50%;background:#FF4D5E;animation:wlPulse 1.3s ease-out infinite}
+.match-card.is-live .vs-txt::after{content:"LIVE";font-size:10.5px;font-weight:800;letter-spacing:1.4px;color:#FFD5D9}
+body:not(.ev-alt) .match-card.is-live{padding:16px}
+body:not(.ev-alt) .match-card.is-live .match-teams{padding:14px 0;align-items:center}
+body:not(.ev-alt) .match-card.is-live .team-logo-wrap{width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important;box-shadow:0 0 0 4px rgba(255,77,94,.16)!important}
+body:not(.ev-alt) .match-card.is-live .match-action{width:100%;min-height:42px}
+body:not(.ev-alt) .match-card.is-live .match-bottom{flex-direction:column;align-items:stretch;gap:8px}
+body:not(.ev-alt) .match-card.is-live .match-time{flex:none;text-align:center;background:none;border:0}
 .set-head{display:flex;align-items:center;gap:12px;padding:14px;position:sticky;top:0;background:rgba(9,12,16,.96);border-bottom:1px solid #171D25;z-index:2}
 .set-back{width:38px;height:38px;min-width:38px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-elev);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .set-back svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -2461,7 +2472,7 @@ function renderMatches(forceRebuild = false){
     if(state==='live'){
       const b=document.createElement('button');
       b.className='match-action watch-live';
-      b.innerHTML='<i class="live-dot wl-dot"></i>Watch Live';
+      b.innerHTML='Watch ›';
       b.disabled=!m.url;
       if(!b.disabled)b.addEventListener('click',e=>{e.stopPropagation();openMatch(m,idx)});
       bot.append(tm,b);
