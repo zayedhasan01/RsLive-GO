@@ -445,8 +445,9 @@ body.ev-alt .match-countdown *{margin:0!important;line-height:1!important}
 .team-logo-wrap{background:#FFFFFF!important;border:1px solid #DCE2EA!important}
 .team-logo-wrap img{background:#FFFFFF}
 .team-logo-wrap .team-fallback{color:#111827!important}
-.match-action.watch-live{color:#FF5A5F!important;border:1.5px solid rgba(255,255,255,.6)!important;box-shadow:0 0 10px rgba(255,90,95,.45)!important;font-size:12.5px!important;display:inline-flex;align-items:center;justify-content:center;gap:7px}
-.wl-play{width:0;height:0;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent #FFFFFF}
+.match-action.watch-live{background:linear-gradient(135deg,#C6283A,#8E1B2C)!important;color:#FFFFFF!important;border:1px solid rgba(255,255,255,.35)!important;box-shadow:none!important;font-size:12.5px!important;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.live-dot.wl-dot{display:inline-block;width:8px!important;height:8px!important;margin:0!important;flex-shrink:0;border-radius:50%;background:#FFFFFF!important;animation:wlPulse 1.3s ease-out infinite!important}
+@keyframes wlPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.75);opacity:1}70%{box-shadow:0 0 0 6px rgba(255,255,255,0);opacity:.75}100%{box-shadow:0 0 0 0 rgba(255,255,255,0);opacity:1}}
 .set-head{display:flex;align-items:center;gap:12px;padding:14px;position:sticky;top:0;background:rgba(9,12,16,.96);border-bottom:1px solid #171D25;z-index:2}
 .set-back{width:38px;height:38px;min-width:38px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-elev);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .set-back svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -2460,7 +2461,7 @@ function renderMatches(forceRebuild = false){
     if(state==='live'){
       const b=document.createElement('button');
       b.className='match-action watch-live';
-      b.innerHTML='<i class="wl-play"></i>Watch Live';
+      b.innerHTML='<i class="live-dot wl-dot"></i>Watch Live';
       b.disabled=!m.url;
       if(!b.disabled)b.addEventListener('click',e=>{e.stopPropagation();openMatch(m,idx)});
       bot.append(tm,b);
