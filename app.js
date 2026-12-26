@@ -445,6 +445,8 @@ body.ev-alt .match-countdown *{margin:0!important;line-height:1!important}
 .team-logo-wrap{background:#FFFFFF!important;border:1px solid #DCE2EA!important}
 .team-logo-wrap img{background:#FFFFFF}
 .team-logo-wrap .team-fallback{color:#111827!important}
+.match-action.watch-live{color:#FF5A5F!important;border:1.5px solid rgba(255,255,255,.6)!important;box-shadow:0 0 10px rgba(255,90,95,.45)!important;font-size:12.5px!important;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.wl-play{width:0;height:0;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent #FFFFFF}
 .set-head{display:flex;align-items:center;gap:12px;padding:14px;position:sticky;top:0;background:rgba(9,12,16,.96);border-bottom:1px solid #171D25;z-index:2}
 .set-back{width:38px;height:38px;min-width:38px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-elev);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .set-back svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -1354,7 +1356,7 @@ const DEFAULT={
 };
 const DEFAULT_CAT_LOGO='https://i.postimg.cc/hvk9Sqqf/rsgo.png';
 const PROXY_BASE_FALLBACK='https://api.allorigins.win/raw?url=';
-const WORKER_BASE='https://matchs.binedonplay.workers.dev/';
+const WORKER_BASE='https://rslive.bestiptv-pro.workers.dev/';
 const CONFIG_URL=WORKER_BASE;
 const SPORTS_DATA_URL=WORKER_BASE+'sports';
 
@@ -2101,18 +2103,30 @@ function openCh(u,n,s,g,serial){
   location.href='player.html?'+params.toString();
 }
 let _autoMatchesCache=[];
+const EXTRA_WORKERS=[
+  'https://matchs.binedonplay.workers.dev/',
+  'https://fmatch.sportsplayapi.workers.dev/'
+];
+async function fetchMatchList(url){
+  const r=await fetchWithTimeout(url+'?t='+Date.now(),8000);
+  const d=await r.json();
+  const list=Array.isArray(d)?d:(d.matches||d.data||d.events||d.sports);
+  if(!Array.isArray(list)) throw new Error('No match list');
+  return list;
+}
+async function fetchExtraMatches(){
+  const results=await Promise.allSettled(EXTRA_WORKERS.map(base=>
+    fetchMatchList(base).catch(()=>fetchMatchList(base+'sports'))
+  ));
+  return results.flatMap(x=>x.status==='fulfilled'?x.value:[]);
+}
 async function fetchAutoMatches(){
-  try{
-    if(Array.isArray(window._workerAutoMatches) && window._workerAutoMatches.length){
-      _autoMatchesCache=window._workerAutoMatches.map(normalizeMatch).filter(Boolean);
-      return _autoMatchesCache;
-    }
-    const r=await fetchWithTimeout(SPORTS_DATA_URL+'?t='+Date.now(),8000);
-    const d=await r.json();
-    const rawList=Array.isArray(d)?d:(d.matches||d.data||[]);
-    _autoMatchesCache=rawList.map(normalizeMatch).filter(Boolean);
-    return _autoMatchesCache;
-  }catch(e){ return _autoMatchesCache; }
+  const cloud=window._workerAutoMatches;
+  const main=(Array.isArray(cloud)&&cloud.length)?Promise.resolve(cloud):fetchMatchList(SPORTS_DATA_URL);
+  const [first,extra]=await Promise.all([main.catch(()=>[]),fetchExtraMatches()]);
+  const list=[...first,...extra].map(normalizeMatch).filter(Boolean);
+  if(list.length) _autoMatchesCache=list;
+  return _autoMatchesCache;
 }
 let matchesLoading=false,matchesLoadingPromise=null;
 async function loadMatches(force=false){
@@ -2192,7 +2206,7 @@ let currentTimeFilter = 'all';
 
 function getSportCircleGlyph(key, ico){
   const map = {
-    all: '𝝙𝗟𝗟',
+    all: 'ALL',
     cricket: '🏏',
     football: '⚽',
     basketball: '🏀',
@@ -2446,7 +2460,7 @@ function renderMatches(forceRebuild = false){
     if(state==='live'){
       const b=document.createElement('button');
       b.className='match-action watch-live';
-      b.textContent='▶ Watch Live';
+      b.innerHTML='<i class="wl-play"></i>Watch Live';
       b.disabled=!m.url;
       if(!b.disabled)b.addEventListener('click',e=>{e.stopPropagation();openMatch(m,idx)});
       bot.append(tm,b);
