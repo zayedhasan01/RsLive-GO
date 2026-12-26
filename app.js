@@ -1309,7 +1309,7 @@ body.ev-alt .match-venue-line{display:none}
 
 <div id="aboutOverlay"><div class="about-head"><button class="set-back" id="aboutBackBtn"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>About</h2></div><div class="about-body"><div class="about-logo"><img id="aboutLogoImg" src="https://i.postimg.cc/8zt8qftS/rslivego.png" alt="Rs Live Go Logo" onerror="this.onerror=null;this.src='https://i.postimg.cc/hvk9Sqqf/rsgo.png';"></div><h1 id="aboutSiteName">RS <i>LIVE</i> GO</h1><div class="ver">Version 1.1</div><div class="about-info"><b>Developed By : Rs Live Team</b><span id="aboutCustomText">App : Rs Live Go</span><span>Dhaka, Bangladesh</span></div><div class="about-thanks"><b>Thanks for using Rs Live Go.</b><p>Join Telegram for updates & support.</p></div><button class="about-btn" id="aboutTeleBtn">Join our Telegram</button><button class="about-btn" id="aboutShareBtn">Share this app</button><div class="about-copy" id="aboutCopyText">© 2026 Rs Live Go. All rights reserved.</div></div></div>
 <a class="tele" id="teleBtn" href="https://t.me/RsLiveGo" target="_blank" rel="noopener"></a>
-<nav id="bottomNav"><button class="bnav active" id="navEvents" onclick="switchTab('events')"><span class="b-ico"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0V4z"/><path d="M8 6H5a3 3 0 003 5M16 6h3a3 3 0 01-3 5"/><path d="M12 13v4M8 20h8M10 17h4"/></svg></span><span class="b-txt">Events</span></button><button class="bnav" id="navHome" onclick="switchTab('home')"><span class="b-ico"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="b-txt">Home</span></button><button class="bnav" id="navCategory" onclick="switchTab('category')"><span class="b-ico"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg></span><span class="b-txt">Categories</span></button></nav>
+<nav id="bottomNav"><button class="bnav active" id="navEvents" onclick="switchTab('events')"><span class="b-ico"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0V4z"/><path d="M8 6H5a3 3 0 003 5M16 6h3a3 3 0 01-3 5"/><path d="M12 13v4M8 20h8M10 17h4"/></svg></span><span class="b-txt">Events</span></button><button class="bnav" id="navMovies" onclick="openMovies()"><span class="b-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><span class="b-txt">Movies</span></button><button class="bnav" id="navCategory" onclick="switchTab('category')"><span class="b-ico"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg></span><span class="b-txt">Live TV</span></button></nav>
 `;
 const ABOUT_LOGO_URL='https://i.postimg.cc/8zt8qftS/rslivego.png';
 const APP_DOWNLOAD_URL='https://filetourl.org/f/evvoxkC6';
@@ -1790,7 +1790,7 @@ function syncCtxHeaderBar(){
     else if(currentGroupFilter==='__playlist__') title=selectedPlaylistName||'My Playlist';
     else title=currentGroupFilter;
   }else if(currentTab==='category' && categoryHomeMode){
-    title='Categories';
+    title='Live TV';
   }
   if(titleEl) titleEl.textContent=title;
   if(backBtn) backBtn.style.display=showBack?'flex':'none';
@@ -1813,6 +1813,13 @@ function syncSubPageBar(){
   const vBtn=document.getElementById('viewBtn');
   if(vBtn){vBtn.style.display='flex';vBtn.disabled=false;vBtn.setAttribute('aria-disabled','false');}
   document.body.classList.toggle('ev-alt', localStorage.getItem('rslive_event_view')==='rows');
+  if(currentTab!=='events'){
+    const isMovies=!!currentGroupFilter && /full\s*-?\s*movie/i.test(currentGroupFilter);
+    document.getElementById('navMovies')?.classList.toggle('active',isMovies);
+    document.getElementById('navCategory')?.classList.toggle('active',!isMovies);
+    const back=document.getElementById('ctxBackBtn');
+    if(isMovies && back) back.style.display='none';
+  }
   syncCtxHeaderBar();
   if(!bar)return;
   bar.classList.toggle('show',isEv);
@@ -1828,6 +1835,18 @@ function switchMatchSubPage(page){
   window.scrollTo({top:0});
 }
 
+function movieGroupName(){
+  const g=getGroupCounts().find(x=>/full\s*-?\s*movie/i.test(x.name));
+  return g?g.name:'Full Movie';
+}
+function openMovies(){
+  switchTab('home');
+  currentGroupFilter=movieGroupName();
+  categoryHomeMode=false;
+  syncSubPageBar();
+  renderGrid(true);
+}
+window.openMovies=openMovies;
 function switchTab(tab,keepSearch=false){
   document.getElementById('settingsOverlay')?.classList.remove('open');
   document.getElementById('aboutOverlay')?.classList.remove('open');
@@ -1855,7 +1874,7 @@ function switchTab(tab,keepSearch=false){
     const cb2=document.getElementById('searchCountBar');if(cb2)cb2.style.display='none';
   }
   document.querySelectorAll('.bnav').forEach(b=>b.classList.remove('active'));
-  const btn=tab==='events'?document.getElementById('navEvents'):tab==='home'?document.getElementById('navHome'):document.getElementById('navCategory');
+  const btn=tab==='events'?document.getElementById('navEvents'):tab==='home'?document.getElementById('navCategory'):document.getElementById('navCategory');
   if(btn)btn.classList.add('active');
   if(tab==='home'){ cat='All'; }
   const gridEl=document.getElementById('grid');
@@ -2956,7 +2975,7 @@ function renderPlaylistsPopup(){
         if(si) si.value = '';
       }
       document.querySelectorAll('.bnav').forEach(b=>b.classList.remove('active'));
-      document.getElementById('navHome')?.classList.add('active');
+      document.getElementById('navCategory')?.classList.add('active');
       currentTab = 'home';
       categoryHomeMode = false;
       const gridEl = document.getElementById('grid');
@@ -3400,7 +3419,7 @@ try{
     window._selectedPlaylistKey=window._selectedPlaylistNameKey=saved.plKey;
     window._activePlaylistId=saved.plId;
     document.querySelectorAll('.bnav').forEach(b=>b.classList.remove('active'));
-    document.getElementById(currentTab==='events'?'navEvents':currentTab==='home'?'navHome':'navCategory')?.classList.add('active');
+    document.getElementById(currentTab==='events'?'navEvents':'navCategory')?.classList.add('active');
     const g=document.getElementById('grid'); if(g) g.style.display=currentTab==='events'?'none':'grid';
     syncSubPageBar(); showSaved(); renderMatches(true);
   }
