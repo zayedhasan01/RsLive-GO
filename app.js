@@ -1811,6 +1811,8 @@ function syncCtxHeaderBar(){
     else if(currentGroupFilter==='__recent__') title='Recent';
     else if(currentGroupFilter==='__playlist__') title=selectedPlaylistName||'My Playlist';
     else title=currentGroupFilter;
+  }else if(currentTab==='home' && window._allFromCat){
+    showBack=true;
   }else if(currentTab==='category' && categoryHomeMode){
     title='Live TV';
   }
@@ -1870,6 +1872,7 @@ function openMovies(){
 }
 window.openMovies=openMovies;
 function switchTab(tab,keepSearch=false){
+  window._allFromCat=false;
   document.getElementById('settingsOverlay')?.classList.remove('open');
   document.getElementById('aboutOverlay')?.classList.remove('open');
   if(isSearchOpen()){
@@ -2687,7 +2690,7 @@ function renderCategoryHome(q=''){
   const grid=document.getElementById('grid');grid.style.display='grid';grid.replaceChildren();
   const fav=getFav();
   const allCats=[];
-  allCats.push({name:'All channels',count:all.length,fn:()=>{currentGroupFilter=null;categoryHomeMode=false;cat='All';switchTab('home',true)}});
+  allCats.push({name:'All channels',count:all.length,fn:()=>{currentGroupFilter=null;categoryHomeMode=false;cat='All';switchTab('home',true);window._allFromCat=true;syncCtxHeaderBar()}});
   allCats.push({name:'Favorites',count:fav.length||'',fav:true,hide:fav.length===0,fn:()=>{currentGroupFilter='__fav__';categoryHomeMode=false;renderGrid(true)}});
   const order=['Bangla','English','Hindi','Islamic','Kids','Sports'];
   const groups=getGroupCounts();
@@ -3127,6 +3130,7 @@ function initApp(){
     if(searchClear)searchClear.onclick=()=>{if(searchInput)searchInput.value='';renderGrid(true);renderMatches(true);};
     const ctxBackBtn=document.getElementById('ctxBackBtn');
     if(ctxBackBtn) ctxBackBtn.onclick=()=>{
+      if(window._allFromCat && currentTab==='home' && !currentGroupFilter){ switchTab('category'); return; }
       currentGroupFilter=null;
       selectedPlaylistName='All';
       categoryHomeMode=true;
@@ -3508,6 +3512,10 @@ try{
         renderMatches(true);
         return;
       }
+      if(window._allFromCat && currentTab==='home' && !currentGroupFilter){
+        switchTab('category');
+        return;
+      }
       if(currentGroupFilter){
         currentGroupFilter=null;
         selectedPlaylistName='All';
@@ -3537,7 +3545,7 @@ try{
     }
   });
   const atRoot=()=>!document.querySelector('[id$="Overlay"].open, #telePopup.open, #plModalBackdrop.open')
-    && !currentGroupFilter && currentTab === (eventsMode ? 'events' : 'home');
+    && !currentGroupFilter && !(window._allFromCat && currentTab==='home') && currentTab === (eventsMode ? 'events' : 'home');
   function ensureBackGuard(){
     if(!atRoot() && !history.state?.rsliveBack){
       try{ history.pushState({ rsliveBack:'guard', ts:Date.now() }, '', '#v'); }catch(e){}
