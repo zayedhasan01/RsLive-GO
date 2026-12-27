@@ -1197,6 +1197,12 @@ body .match-countdown *{color:#67E8F9!important}
 }
 #toast.show{opacity:1}
 
+/* Movie cards: slim title bar */
+html body.view-movie #grid{align-items:start}
+html body.view-movie #grid .card{min-height:0!important;height:auto!important;background:#121722!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:12px!important}
+html body.view-movie #grid .card img{width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:2/3!important;object-fit:cover!important;border:0!important}
+html body.view-movie #grid .card .c-txt{flex:0 0 32px!important;height:32px!important;min-height:0!important;padding:0 7px!important;border-top:2px solid #FF8A14}
+html body.view-movie #grid .card p{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:11.5px!important;font-weight:600!important;line-height:30px!important;margin:0!important}
 </style>
 <div id="searchOverlay"><button id="searchBack"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><div id="searchPill"><input id="search" placeholder="Search Channel..." autocomplete="off"><button id="searchClear"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div></div>
 <div id="searchCountBar"><span id="searchCount"></span></div>
