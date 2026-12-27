@@ -1258,9 +1258,12 @@ var seen={};
 var movies=list.filter(function(c){if(c.url===streamSource||seen[c.url]||!isMovieItem(c.name,c.group,c.url))return false;seen[c.url]=1;return true;});
 var sameG=movies.filter(function(c){return c.group===currentGroup;});
 var other=movies.filter(function(c){return c.group!==currentGroup;});
-picks=shuffle(sameG).concat(shuffle(other)).slice(0,30);
+picks=sameG.concat(other).slice(0,30);
 }
-  grid.innerHTML='';
+  var sig=picks.map(function(c){return c.url;}).sort().join('|');
+if(movie && grid.dataset.sig===sig && grid.children.length) return;
+grid.dataset.sig=sig;
+grid.innerHTML='';
   picks.forEach(function(c,idx){
     var card=document.createElement('div');
     card.className='sug-card'+(c.url===streamSource?' active':'');
@@ -1384,7 +1387,7 @@ function markPlaybackActive(v){
   var grid=document.getElementById('suggestGrid');
   if(matchServerList && matchServerList.length > 0){
     renderMatchServersInSuggest(grid);
-  }else if(grid && grid.children.length<=5){
+  }else if(grid && !grid.children.length){
     loadSuggestions();
   }
   updatePlayUI(v);
@@ -1557,14 +1560,17 @@ async function startPlayer(){
         window._shaka=player;
         player.configure({
           streaming:{
-            bufferingGoal:20,
-            rebufferingGoal:1,
+            bufferingGoal:30,
+            bufferBehind:20,
+            rebufferingGoal:3,
             jumpLargeGaps:true,
             lowLatencyMode:false
           },
           abr:{
             enabled:selectedQuality===-1,
-            fastSwitching:true
+            fastSwitching:false,
+            restrictToElementSize:true,
+            defaultBandwidthEstimate:1500000
           }
         });
         var drmCfg=getDrmConfig();
