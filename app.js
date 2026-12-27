@@ -2155,6 +2155,7 @@ function openCh(u,n,s,g,serial){
   if(ch.key)params.set('key',ch.key);
   if(ch.token)params.set('token',ch.token);
   if(ch.headers)params.set('headers',ch.headers);
+  try{sessionStorage.setItem('rslive_return_view',JSON.stringify({all:!!window._allFromCat&&currentTab==='home',group:currentGroupFilter,tab:currentTab}));}catch(e){}
   location.href='player.html?'+params.toString();
 }
 let _autoMatchesCache=[];
@@ -3554,6 +3555,16 @@ try{
   document.addEventListener('click',()=>setTimeout(ensureBackGuard,0),true);
   new MutationObserver(ensureBackGuard).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
   ensureBackGuard();
+  function restoreReturnView(){
+    let v=null;
+    try{v=JSON.parse(sessionStorage.getItem('rslive_return_view'));sessionStorage.removeItem('rslive_return_view');}catch(e){}
+    if(!v) return;
+    if(v.all){switchTab('home',true);window._allFromCat=true;syncCtxHeaderBar();}
+    else if(v.group){currentTab=v.tab;currentGroupFilter=v.group;categoryHomeMode=false;syncSubPageBar();renderGrid(true);}
+    ensureBackGuard();
+  }
+  setTimeout(restoreReturnView,0);
+  window.addEventListener('pageshow',e=>{if(e.persisted)restoreReturnView();});
   window.handleAppBack=()=>{ if(atRoot()) return false; ensureBackGuard(); history.back(); return true; };
   setInterval(()=>loadMatches(true),60000);
   setInterval(()=>renderMatches(false),1000);
