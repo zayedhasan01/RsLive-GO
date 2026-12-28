@@ -2142,6 +2142,7 @@ function openMatch(m,idx){
   if(drmObj.key) p.set('key',drmObj.key);
   if(drmObj.token) p.set('token',drmObj.token);
   if(drmObj.headers) p.set('headers',drmObj.headers);
+  p.set('hb','1');
   location.href='player.html?'+p.toString();
 }
 function openCh(u,n,s,g,serial){
@@ -2156,6 +2157,7 @@ function openCh(u,n,s,g,serial){
   if(ch.token)params.set('token',ch.token);
   if(ch.headers)params.set('headers',ch.headers);
   try{sessionStorage.setItem('rslive_return_view',JSON.stringify({all:!!window._allFromCat&&currentTab==='home',group:currentGroupFilter,tab:currentTab}));}catch(e){}
+  params.set('hb','1');
   location.href='player.html?'+params.toString();
 }
 let _autoMatchesCache=[];
@@ -3462,7 +3464,7 @@ try{
   Promise.resolve(loadAll()).then(showSaved);
   renderNotis();
 
-  try{ history.replaceState({ rsliveBase: true }, ''); }catch(e){}
+  try{ if(!history.state?.rsliveBack) history.replaceState({ rsliveBase: true }, ''); }catch(e){}
   window.addEventListener('popstate',()=>{
     if(_handlingPopState) return;
     _handlingPopState = true;
