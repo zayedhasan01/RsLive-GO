@@ -2161,10 +2161,6 @@ function openCh(u,n,s,g,serial){
   location.href='player.html?'+params.toString();
 }
 let _autoMatchesCache=[];
-const EXTRA_WORKERS=[
-  'https://matchs.binedonplay.workers.dev/',
-  'https://fmatch.sportsplayapi.workers.dev/'
-];
 async function fetchMatchList(url){
   const r=await fetchWithTimeout(url+'?t='+Date.now(),8000);
   const d=await r.json();
@@ -2172,17 +2168,11 @@ async function fetchMatchList(url){
   if(!Array.isArray(list)) throw new Error('No match list');
   return list;
 }
-async function fetchExtraMatches(){
-  const results=await Promise.allSettled(EXTRA_WORKERS.map(base=>
-    fetchMatchList(base).catch(()=>fetchMatchList(base+'sports'))
-  ));
-  return results.flatMap(x=>x.status==='fulfilled'?x.value:[]);
-}
 async function fetchAutoMatches(){
   const cloud=window._workerAutoMatches;
   const main=(Array.isArray(cloud)&&cloud.length)?Promise.resolve(cloud):fetchMatchList(SPORTS_DATA_URL);
-  const [first,extra]=await Promise.all([main.catch(()=>[]),fetchExtraMatches()]);
-  const list=[...first,...extra].map(normalizeMatch).filter(Boolean);
+  const first=await main.catch(()=>[]);
+  const list=first.map(normalizeMatch).filter(Boolean);
   if(list.length) _autoMatchesCache=list;
   return _autoMatchesCache;
 }
