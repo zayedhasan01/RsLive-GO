@@ -1204,10 +1204,10 @@ html body.view-movie #grid .card img{width:100%!important;height:auto!important;
 html body.view-movie #grid .card .c-txt{flex:0 0 32px!important;height:32px!important;min-height:0!important;padding:0 7px!important;border-top:2px solid #FF8A14}
 html body.view-movie #grid .card p{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:11.5px!important;font-weight:600!important;line-height:30px!important;margin:0!important}
 /* Round logos with thin white ring */
-html body .team-logo-wrap{width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;border-radius:50%!important;background:#FFF!important;border:1px solid #FFF!important;overflow:hidden!important}
+html body .team-logo-wrap{width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;border-radius:50%!important;background:#FFF!important;border:0.5px solid rgba(255,255,255,.85)!important;overflow:hidden!important}
 html body.ev-alt .team-logo-wrap{width:72px!important;height:72px!important;min-width:72px!important;min-height:72px!important}
-html body .team-logo-wrap img{width:100%!important;height:100%!important;padding:7%!important;box-sizing:border-box!important;object-fit:contain!important;border:0!important;border-radius:50%!important}
-html body:not(.view-movie) #grid .card img{width:56px!important;height:56px!important;min-width:56px!important;border-radius:50%!important;background:#FFF!important;border:1px solid #FFF!important;padding:3px!important;box-sizing:border-box!important;object-fit:contain!important;overflow:hidden}
+html body .team-logo-wrap img{width:100%!important;height:100%!important;padding:0!important;box-sizing:border-box!important;object-fit:cover!important;border:0!important;border-radius:50%!important}
+html body:not(.view-movie) #grid .card img{width:56px!important;height:56px!important;min-width:56px!important;border-radius:50%!important;background:#FFF!important;border:0.5px solid rgba(255,255,255,.85)!important;padding:0!important;box-sizing:border-box!important;object-fit:cover!important;overflow:hidden}
 </style>
 <div id="searchOverlay"><button id="searchBack"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><div id="searchPill"><input id="search" placeholder="Search Channel..." autocomplete="off"><button id="searchClear"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div></div>
 <div id="searchCountBar"><span id="searchCount"></span></div>
