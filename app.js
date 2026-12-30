@@ -1213,6 +1213,14 @@ html body:not(.view-movie) #grid .card img{width:56px!important;height:56px!impo
 body.view-movie .sk{height:auto;aspect-ratio:2/3}
 @keyframes skm{from{background-position:100% 0}to{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
+/* Match cards: slim rows / big */
+html body:not(.ev-alt) .match-card{padding:7px 10px!important}
+html body:not(.ev-alt) .team-logo-wrap{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}
+@media(min-width:900px){
+html body.ev-alt #matchesGrid{grid-template-columns:repeat(2,1fr)!important;gap:16px!important}
+html body.ev-alt .match-card{padding:18px 20px!important}
+html body.ev-alt .team-logo-wrap{width:96px!important;height:96px!important;min-width:96px!important;min-height:96px!important}
+}
 </style>
 <div id="searchOverlay"><button id="searchBack"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><div id="searchPill"><input id="search" placeholder="Search Channel..." autocomplete="off"><button id="searchClear"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div></div>
 <div id="searchCountBar"><span id="searchCount"></span></div>
@@ -1846,7 +1854,7 @@ function syncSubPageBar(){
   document.body.classList.toggle('tab-category', currentTab==='category' && !currentGroupFilter);
   const vBtn=document.getElementById('viewBtn');
   if(vBtn){vBtn.style.display='flex';vBtn.disabled=false;vBtn.setAttribute('aria-disabled','false');}
-  document.body.classList.toggle('ev-alt', localStorage.getItem('rslive_event_view2')==='big');
+  document.body.classList.toggle('ev-alt', (localStorage.getItem('rslive_event_view2')||(window.matchMedia('(min-width:900px)').matches?'big':'rows'))==='big');
   if(currentTab!=='events'){
     const isMovies=!!currentGroupFilter && /full\s*-?\s*movie/i.test(currentGroupFilter);
     document.getElementById('navMovies')?.classList.toggle('active',isMovies);
