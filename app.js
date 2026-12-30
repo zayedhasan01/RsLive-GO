@@ -2745,10 +2745,17 @@ function renderGrid(reset=true){
     const isMovie=c=>/full\s*-?\s*movie/i.test(String(c.group||'')+' '+String(c.source||''));
     const pool=all.filter(c=>isMovie(c)===inMovies);
     if(!q){
-      currentFiltered=[];
+      const g=currentGroupFilter;
+      let base=pool;
+      if(g==='__fav__') base=getFav();
+      else if(g && g!=='__recent__' && g!=='__playlist__' && !inMovies) base=pool.filter(c=>normName(cleanGroupName(c.group))===normName(g));
+      else if(g==='__recent__') base=getRecent();
+      else if(g==='__playlist__') base=(window._customPlaylistChannels||{})[window._selectedPlaylistKey]||pool;
+      currentFiltered=base;
       grid.replaceChildren();
+      base.slice(0,visibleCount).forEach((c,i)=>grid.appendChild(makeChannelCard(c,i)));
       if(feat)feat.style.display='none';
-      wrap.style.display='none';
+      if(base.length>visibleCount){wrap.style.display='block';document.getElementById('loadMoreBtn').textContent='Load More ('+visibleCount+'/'+base.length+') ↓'}else wrap.style.display='none';
       updateSearchCount();
       return;
     }
