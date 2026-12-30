@@ -2741,13 +2741,14 @@ function renderGrid(reset=true){
   if(isSearchOpen()){
     grid.style.display='grid';if(reset)visibleCount=60;
     const ms=document.getElementById('matchesSection');if(ms)ms.style.display='none';const he=document.getElementById('homeEmpty');if(he)he.style.display='none';
+    const inMovies=!!currentGroupFilter && /full\s*-?\s*movie/i.test(currentGroupFilter);
+    const isMovie=c=>/full\s*-?\s*movie/i.test(String(c.group||'')+' '+String(c.source||''));
+    const pool=all.filter(c=>isMovie(c)===inMovies);
     if(!q){
-      currentFiltered=all;
-      const show=all.slice(0,visibleCount);
+      currentFiltered=[];
       grid.replaceChildren();
-      show.forEach((c,i)=>grid.appendChild(makeChannelCard(c,i)));
       if(feat)feat.style.display='none';
-      if(all.length>visibleCount){wrap.style.display='block';document.getElementById('loadMoreBtn').textContent='Load More ('+visibleCount+'/'+all.length+') ↓'}else wrap.style.display='none';
+      wrap.style.display='none';
       updateSearchCount();
       return;
     }
@@ -2773,7 +2774,7 @@ function renderGrid(reset=true){
       if (qNorm && normName.startsWith(qNorm)) return 2;
       return 3;
     };
-    currentFiltered = all
+    currentFiltered = pool
       .filter(matchesQuery)
       .sort((a, b) => {
         const sa = scoreMatch(a);
@@ -2784,7 +2785,7 @@ function renderGrid(reset=true){
     const show=currentFiltered.slice(0,visibleCount);
     grid.replaceChildren();
     if(!show.length){
-      grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:28px 12px;color:#9a9ab5">No channel found for "<b style=color:#fff>'+q+'</b>"</div>';
+      grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:28px 12px;color:#9a9ab5">'+(inMovies?'No movie':'No channel')+' found for "<b style=color:#fff>'+q+'</b>"</div>';
     }else show.forEach((c,i)=>grid.appendChild(makeChannelCard(c,i)));
     const btn=document.getElementById('loadMoreBtn');
     if(currentFiltered.length>visibleCount){wrap.style.display='block';btn.textContent='Load More ('+visibleCount+'/'+currentFiltered.length+') ↓'}else wrap.style.display='none';
