@@ -1208,11 +1208,6 @@ html body .team-logo-wrap{width:52px!important;height:52px!important;min-width:5
 html body.ev-alt .team-logo-wrap{width:72px!important;height:72px!important;min-width:72px!important;min-height:72px!important}
 html body .team-logo-wrap img{width:100%!important;height:100%!important;padding:0!important;box-sizing:border-box!important;object-fit:cover!important;border:0!important;border-radius:50%!important}
 html body:not(.view-movie) #grid .card img{width:56px!important;height:56px!important;min-width:56px!important;border-radius:50%!important;background:#FFF!important;border:0.5px solid rgba(255,255,255,.85)!important;padding:0!important;box-sizing:border-box!important;object-fit:cover!important;overflow:hidden}
-/* Loading skeleton */
-.sk{height:68px;border-radius:14px;background:linear-gradient(100deg,#141a24 30%,#222b3a 50%,#141a24 70%);background-size:300% 100%;animation:skm 1.2s linear infinite}
-body.view-movie .sk{height:auto;aspect-ratio:2/3}
-@keyframes skm{from{background-position:100% 0}to{background-position:0 0}}
-@media (prefers-reduced-motion:reduce){.sk{animation:none}}
 </style>
 <div id="searchOverlay"><button id="searchBack"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><div id="searchPill"><input id="search" placeholder="Search Channel..." autocomplete="off"><button id="searchClear"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div></div>
 <div id="searchCountBar"><span id="searchCount"></span></div>
@@ -2810,7 +2805,7 @@ function renderGrid(reset=true){
   if(CFG.showChanSec===false && currentTab==='home' && !currentGroupFilter){
     grid.style.display='none';grid.replaceChildren();if(wrap)wrap.style.display='none';return;
   }
-  if(isPlaylistLoading&&all.length===0&&currentGroupFilter!=='__fav__'){grid.style.display='grid';grid.innerHTML='<div class="sk"></div>'.repeat(10);if(wrap)wrap.style.display='none';return}
+  if(isPlaylistLoading&&all.length===0&&currentGroupFilter!=='__fav__'){grid.style.display='grid';grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px 10px;color:#9a9ab5;font-size:14px">Loading channels...<br><button onclick="location.reload()" style="margin-top:14px;padding:10px 24px;border-radius:99px;border:0;background:var(--accent);color:#000;font-weight:800">Retry ↻</button></div>';if(wrap)wrap.style.display='none';return}
   if(!isPlaylistLoading&&all.length===0&&currentTab==='home'&&currentGroupFilter!=='__fav__'){grid.style.display='grid';grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px 10px"><b style="font-size:15px">No channels loaded</b><br><button onclick="location.reload()" style="margin-top:12px;padding:10px 24px;border-radius:30px;border:0;background:#FFFFFF;color:#000;font-weight:800;font-size:14px">Retry ↻</button></div>';if(wrap)wrap.style.display='none';return}
   applyView();
   if(currentGroupFilter){
