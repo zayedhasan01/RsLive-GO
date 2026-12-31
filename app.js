@@ -3601,7 +3601,7 @@ try{
   st.textContent=`
 .match-team b{display:block!important;white-space:nowrap!important;overflow:hidden!important;-webkit-line-clamp:unset!important;min-width:0!important;max-width:100%!important;flex:0 1 auto!important}
 .match-team b>span{display:inline-block;white-space:nowrap}
-#matchesGrid .match-team b.run>span{animation:teamSwing 5s ease-in-out infinite alternate!important}
+.match-team b.run>span{animation:teamSwing 5s ease-in-out infinite alternate}
 @keyframes teamSwing{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--shift))}}`;
   document.head.appendChild(st);
 
