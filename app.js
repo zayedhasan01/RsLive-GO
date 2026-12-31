@@ -3559,3 +3559,31 @@ try{
   setInterval(()=>loadMatches(true),60000);
   setInterval(()=>renderMatches(false),1000);
 }catch(e){}
+
+/* ===== দলের নাম এক লাইনে; লম্বা হলে ডানে-বামে দোলে ===== */
+(function(){
+  const st=document.createElement('style');
+  st.textContent=`
+.match-team b{display:block!important;white-space:nowrap!important;overflow:hidden!important;-webkit-line-clamp:unset!important;min-width:0!important;max-width:100%!important;flex:0 1 auto!important}
+.match-team b>span{display:inline-block;white-space:nowrap}
+.match-team b.run>span{animation:teamSwing 5s ease-in-out infinite alternate}
+@keyframes teamSwing{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--shift))}}`;
+  document.head.appendChild(st);
+
+  const fit=new ResizeObserver(list=>list.forEach(({target:b})=>{
+    const extra=b.firstElementChild ? b.firstElementChild.offsetWidth-b.clientWidth : 0;
+    b.classList.toggle('run', b.clientWidth>0 && extra>1);
+    b.style.setProperty('--shift', -extra+'px');
+  }));
+  function wrap(){
+    document.querySelectorAll('.match-team b').forEach(b=>{
+      if(b.firstElementChild) return;
+      const s=document.createElement('span');
+      s.textContent=b.textContent;
+      b.replaceChildren(s);
+      fit.observe(b);
+    });
+  }
+  new MutationObserver(wrap).observe(document.body,{childList:true,subtree:true});
+  wrap();
+})();
