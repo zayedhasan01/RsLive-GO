@@ -2175,15 +2175,48 @@ async function fetchAutoMatches(){
   return _autoMatchesCache;
 }
 let matchesLoading=false,matchesLoadingPromise=null;
+// প্রতিটি উৎসের শেষ পাওয়া তালিকা ফোনে সেভ থাকে
+const MATCH_CACHE_KEY='rslive_matches_v1';
+let _matchSrc={};
+try{
+  const c=JSON.parse(localStorage.getItem(MATCH_CACHE_KEY)||'null');
+  if(c&&Date.now()-c.t<86400000&&c.src) _matchSrc=c.src;
+}catch(e){}
+function setMatchSource(key,list){
+  _matchSrc[key]=list;
+  try{localStorage.setItem(MATCH_CACHE_KEY,JSON.stringify({t:Date.now(),src:_matchSrc}))}catch(e){}
+  showMatchSources();
+}
+function showMatchSources(){
+  const manual=(_matchSrc.manual||[]).map(normalizeMatch).filter(Boolean);
+  const auto=['main',...EXTRA_WORKERS].flatMap(k=>_matchSrc[k]||[]).map(normalizeMatch).filter(Boolean);
+  const merged=mergeMatchLists(manual,auto);
+  if(merged.length){ allMatches=merged; renderMatches(false); }
+}
 async function loadMatches(force=false){
   if(matchesLoadingPromise&&!force)return matchesLoadingPromise;
   matchesLoadingPromise=(async()=>{
     try{
-      matchesLoading=true; renderMatches(false);
-      await loadCloudConfig(force); applyCloudUI();
-      let manual=[];
-      if(window._cloudMatches && window._cloudMatches.length){ manual=window._cloudMatches.map(normalizeMatch).filter(Boolean); }
-      const auto=await fetchAutoMatches();
+      matchesLoading=true;
+      showMatchSources();
+      renderMatches(false);
+      // বাড়তি Worker সেটিংসের জন্য অপেক্ষা না করে সাথে সাথে শুরু হয়
+      const extra=EXTRA_WORKERS.map(base=>
+        fetchMatchList(base).catch(()=>fetchMatchList(base+'sports'))
+          .then(list=>setMatchSource(base,list)).catch(()=>{}));
+      const main=loadCloudConfig(force).then(async ok=>{
+        applyCloudUI();
+        if(ok) setMatchSource('manual',window._cloudMatches||[]);
+        const cloud=window._workerAutoMatches;
+        setMatchSource('main',(Array.isArray(cloud)&&cloud.length)?cloud:await fetchMatchList(SPORTS_DATA_URL));
+      }).catch(()=>{});
+      await Promise.all([main,...extra]);
+    }catch(e){}
+    finally{ matchesLoading=false; renderMatches(false); matchesLoadingPromise=null; }
+  })();
+  return matchesLoadingPromise;
+}
+function mergeMatchLists(manual,auto){
       let merged=[];
       const isDuplicateMatch=(a,b)=>{
         if(!a||!b) return false;
@@ -2240,11 +2273,7 @@ async function loadMatches(force=false){
           }
         }
       });
-      if(merged.length || !allMatches.length) allMatches=merged;
-    }catch(e){}
-    finally{ matchesLoading=false; renderMatches(false); matchesLoadingPromise=null; }
-  })();
-  return matchesLoadingPromise;
+      return merged;
 }
 
 let currentSportFilter = 'all';
@@ -2607,9 +2636,9 @@ async function loadAll(){
     renderGrid(false);
     const safetyTimer=setTimeout(()=>{ if(isPlaylistLoading){ isPlaylistLoading=false; renderGrid(false); } }, 6500);
     try{
+      loadMatches().catch(()=>{});
       await loadCloudConfig();
       applyCloudUI();
-      loadMatches().catch(()=>{});
       const base=await getPlaylistsFromSW();
       const custom=getCustomPl();
       const customUrls = new Set(custom.map(x => normName(x.url)));
@@ -3572,7 +3601,7 @@ try{
   st.textContent=`
 .match-team b{display:block!important;white-space:nowrap!important;overflow:hidden!important;-webkit-line-clamp:unset!important;min-width:0!important;max-width:100%!important;flex:0 1 auto!important}
 .match-team b>span{display:inline-block;white-space:nowrap}
-.match-team b.run>span{animation:teamSwing 5s ease-in-out infinite alternate}
+#matchesGrid .match-team b.run>span{animation:teamSwing 5s ease-in-out infinite alternate!important}
 @keyframes teamSwing{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--shift))}}`;
   document.head.appendChild(st);
 
