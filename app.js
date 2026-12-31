@@ -2733,14 +2733,18 @@ function renderGrid(reset=true){
   const grid=document.getElementById('grid');const wrap=document.getElementById('loadMoreWrap');const feat=document.getElementById('featured');const q=getSearchQ();
   if(isSearchOpen()){
     grid.style.display='grid';if(reset)visibleCount=60;
+    // মুভি ট্যাবে শুধু মুভি; ইভেন্ট ও লাইভ টিভিতে শুধু চ্যানেল
+    const isFM=v=>/full\s*-?\s*movie/i.test(String(v||''));
+    const movieMode=currentTab!=='events'&&isFM(currentGroupFilter);
+    const pool=all.filter(c=>(isFM(c.group)||isFM(c.source))===movieMode);
     const ms=document.getElementById('matchesSection');if(ms)ms.style.display='none';const he=document.getElementById('homeEmpty');if(he)he.style.display='none';
     if(!q){
-      currentFiltered=all;
-      const show=all.slice(0,visibleCount);
+      currentFiltered=pool;
+      const show=pool.slice(0,visibleCount);
       grid.replaceChildren();
       show.forEach((c,i)=>grid.appendChild(makeChannelCard(c,i)));
       if(feat)feat.style.display='none';
-      if(all.length>visibleCount){wrap.style.display='block';document.getElementById('loadMoreBtn').textContent='Load More ('+visibleCount+'/'+all.length+') ↓'}else wrap.style.display='none';
+      if(pool.length>visibleCount){wrap.style.display='block';document.getElementById('loadMoreBtn').textContent='Load More ('+visibleCount+'/'+pool.length+') ↓'}else wrap.style.display='none';
       updateSearchCount();
       return;
     }
@@ -2755,6 +2759,8 @@ function renderGrid(reset=true){
       if (q && rawName.startsWith(q)) return true;
       if (qNorm && normName.startsWith(qNorm)) return true;
       if (qCompact && compactName.startsWith(qCompact)) return true;
+      // দুই বা বেশি অক্ষর হলে নামের যেকোনো শব্দের শুরুও মিলবে
+      if (qNorm.length > 1 && (' ' + normName).includes(' ' + qNorm)) return true;
       return false;
     };
     const scoreMatch = c => {
@@ -2766,7 +2772,7 @@ function renderGrid(reset=true){
       if (qNorm && normName.startsWith(qNorm)) return 2;
       return 3;
     };
-    currentFiltered = all
+    currentFiltered = pool
       .filter(matchesQuery)
       .sort((a, b) => {
         const sa = scoreMatch(a);
@@ -3586,4 +3592,14 @@ try{
   }
   new MutationObserver(wrap).observe(document.body,{childList:true,subtree:true});
   wrap();
+})();
+
+/* ===== সার্চে শুধু লিস্ট, আর টিম লোগোর সাদা বর্ডার একদম চিকন ===== */
+(function(){
+  const st=document.createElement('style');
+  st.textContent=`
+body.search-open #sportFilterBar,body.search-open #timeFilterBar{display:none!important}
+.match-card .team-logo-wrap{border:0!important;padding:0!important}
+.match-card .team-logo-wrap img{padding:1px!important}`;
+  document.head.appendChild(st);
 })();
