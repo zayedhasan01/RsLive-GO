@@ -2133,7 +2133,7 @@ function openMatch(m,idx){
   if(drmObj.key) p.set('key',drmObj.key);
   if(drmObj.token) p.set('token',drmObj.token);
   if(drmObj.headers) p.set('headers',drmObj.headers);
-  location.href='player.html?'+p.toString();
+  openPlayer('player.html?'+p.toString());
 }
 function openCh(u,n,s,g,serial){
   if(!u){showToast('Stream link not available');return;}
@@ -2146,7 +2146,7 @@ function openCh(u,n,s,g,serial){
   if(ch.key)params.set('key',ch.key);
   if(ch.token)params.set('token',ch.token);
   if(ch.headers)params.set('headers',ch.headers);
-  location.href='player.html?'+params.toString();
+  openPlayer('player.html?'+params.toString());
 }
 let _autoMatchesCache=[];
 const EXTRA_WORKERS=[
@@ -3213,7 +3213,7 @@ function initApp(){
     if(feat)feat.onclick=()=>{
       if(CFG.featUrl){
         if(typeof window.openFeaturedWithDRM==='function') window.openFeaturedWithDRM(CFG);
-        else location.href='player.html?url='+encodeURIComponent(CFG.featUrl)+'&name='+encodeURIComponent(CFG.featName||'Featured')+'&fs=1';
+        else openPlayer('player.html?url='+encodeURIComponent(CFG.featUrl)+'&name='+encodeURIComponent(CFG.featName||'Featured')+'&fs=1');
       }
     };
     const tpClose=document.getElementById('telePopupCloseX');if(tpClose)tpClose.onclick=()=>document.getElementById('telePopup').classList.remove('open');
@@ -3351,7 +3351,7 @@ function initApp(){
       if(key) p.set('key',key);
       if(Object.keys(headersObj).length) p.set('headers',JSON.stringify(headersObj));
       try{ sessionStorage.removeItem('rslive_autofullscreen'); }catch(e){}
-      location.href='player.html?'+p.toString();
+      openPlayer('player.html?'+p.toString());
     };
     const cancelPlBtn=document.getElementById('cancelPlBtn');if(cancelPlBtn)cancelPlBtn.onclick=()=>openPlaylistsPopup(false);
     const addPlBtn=document.getElementById('addPlBtn');if(addPlBtn)addPlBtn.onclick=()=>{const n=document.getElementById('newPlName').value.trim();const u=document.getElementById('newPlUrl').value.trim();if(!u)return showToast('Paste M3U URL');let cp=getCustomPl();cp.push({name:n||'My Playlist',url:u});saveCustomPl(cp);document.getElementById('newPlName').value='';document.getElementById('newPlUrl').value='';showToast('Playlist Added');renderMyPlList();window._rsliveLoadAllPromise=null;loadAll();};
@@ -3640,3 +3640,42 @@ window.addEventListener('pageshow',e=>{
   const i=document.getElementById('search');
   if(e.persisted&&i&&i.value){ i.value=''; i.dispatchEvent(new Event('input')); }
 });
+
+/* ===== প্লেয়ার একই পেজের ওপরে খোলে; ব্যাক করলে আগের পেজেই ফেরে ===== */
+function openPlayer(url){
+  document.getElementById('playerFrame')?.remove();
+  document.activeElement?.blur?.();
+  const f=document.createElement('iframe');
+  f.id='playerFrame';
+  f.allow='autoplay; fullscreen; encrypted-media; picture-in-picture; screen-wake-lock';
+  f.allowFullscreen=true;
+  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#090C10';
+  f.src=url+'&hb=1';
+  if(history.state?.rsliveBack!=='player') history.pushState({rsliveBack:'player'},'','#v');
+  document.body.appendChild(f);
+}
+(function(){
+  window.addEventListener('popstate',e=>{
+    const f=document.getElementById('playerFrame');
+    if(!f) return;
+    e.stopImmediatePropagation();
+    f.remove();
+    const i=document.getElementById('search');
+    if(i&&i.value){ i.value=''; i.dispatchEvent(new Event('input')); }
+  },true);
+  const appBack=window.handleAppBack;
+  window.handleAppBack=()=>{
+    if(document.getElementById('playerFrame')){ history.back(); return true; }
+    return appBack ? appBack() : false;
+  };
+})();
+
+/* ===== মুভি পোস্টারের নামের বক্স চিকন ===== */
+(function(){
+  const st=document.createElement('style');
+  st.textContent=`
+body.view-movie #grid .card{min-height:0!important;padding-bottom:0!important;gap:0!important}
+body.view-movie #grid .card .c-txt{flex:0 0 24px!important;height:24px!important;min-height:0!important;padding:0 4px!important;margin:0!important}
+body.view-movie #grid .card p{font-size:10.5px!important;line-height:24px!important;display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;width:100%!important;margin:0!important}`;
+  document.head.appendChild(st);
+})();
