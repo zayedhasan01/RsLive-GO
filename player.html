@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <title>Rs Live Go - Player</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js">
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Poppins:wght@300;400;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Poppins:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg-main:#090C10;
@@ -388,7 +388,6 @@ video::-webkit-media-controls{display:none!important}
   <div class="ad-box"><div id="adMount"></div></div>
 </div>
 <div class="ad-note">You are watching <b id="chName2">Rs Live Go</b> • Report issue on Telegram</div>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js"></script>
 <script>
 function _u(b){try{return decodeURIComponent(escape(atob(b)));}catch(e){try{return atob(b);}catch(x){return '';}}}
 const _E={
@@ -1605,9 +1604,7 @@ async function startPlayer(){
   var playUrl=isToffee ? makeProxyUrl(streamSource,0) : streamSource;
   var preferNativeHls=IS_IOS || (!window.Hls || !Hls.isSupported());
   if(!preferNativeHls && !/\.(mp4|mkv|webm|mov|m4v)(\?|$)/i.test(streamSource)){
-    // আগে সরাসরি লিংক, না চললে প্রক্সি
-    var proxyIdx=-1;
-    playUrl=streamSource;
+    var proxyIdx=isToffee?0:-1;
     var mediaRetry=0;
     var netRetry=0;
     var hls=new Hls({
@@ -1625,8 +1622,8 @@ maxBufferHole:0.5,
       liveMaxLatencyDurationCount:10,
       startLevel:(selectedQuality===-1 || selectedQuality<=360)?0:-1,
       backBufferLength:15,
-      manifestLoadingTimeOut:isToffee?5000:8000,
-      manifestLoadingMaxRetry:isToffee?0:1,
+      manifestLoadingTimeOut:8000,
+      manifestLoadingMaxRetry:1,
       fragLoadingTimeOut:9000
     });
     window._hls=hls;
@@ -1994,76 +1991,61 @@ loadSuggestions();
 })();
 </script>
 
-<style>
-.share-btns{display:flex;gap:8px;flex-shrink:0}
-.share-btns button{width:34px;height:34px;border-radius:50%;border:1px solid #2E3846;background:#1A212B;color:#F3F6FA;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.share-btns button:active,.share-btns button:focus-visible{background:#FF7A00;color:#090C10}
-.share-btns svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#shareSheet{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
-#shareSheet div{width:100%;max-width:420px;background:#141A22;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:grid;gap:8px}
-#shareSheet a,#shareSheet button{padding:13px;border-radius:12px;border:1px solid #2E3846;background:#1A212B;color:#F3F6FA;font:700 14px system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
-#shareToast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:10001;background:#FF7A00;color:#090C10;font-weight:800;font-size:12px;padding:9px 16px;border-radius:999px;white-space:nowrap}
-</style>
 <script>
-/* ===== লিংক কপি ও শেয়ার বাটন ===== */
+/* ===== ম্যাচ শুরু না হওয়া পর্যন্ত লোডিং + অটো রিট্রাই ===== */
 (function(){
-  // এখন যে সার্ভার চলছে, তার লিংক
-  function shareLink(){
-    var u=new URL(location.href);
-    var p=u.searchParams;
-    p.delete('hb');p.delete('from');
-    p.set('url',streamSource);
-    var drm={drm:DRM_TYPE,license:DRM_LICENSE,keyId:DRM_KEYID,key:DRM_KEY,token:DRM_TOKEN,headers:DRM_HEADERS_RAW};
-    Object.keys(drm).forEach(function(k){if(drm[k]) p.set(k,drm[k]); else p.delete(k);});
-    u.hash='';
-    return u.toString();
-  }
-  function toast(text){
-    var old=document.getElementById('shareToast');if(old)old.remove();
-    var t=document.createElement('div');t.id='shareToast';t.textContent=text;
-    document.body.appendChild(t);
-    setTimeout(function(){t.remove();},1800);
-  }
-  function oldCopy(text){
-    var a=document.createElement('textarea');a.value=text;a.style.position='fixed';a.style.opacity='0';
-    document.body.appendChild(a);a.select();
-    var ok=false;try{ok=document.execCommand('copy');}catch(e){}
-    a.remove();
-    toast(ok?'Link copied':'Copy failed');
-  }
-  function copy(){
-    var link=shareLink();
-    if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(link).then(function(){toast('Link copied');},function(){oldCopy(link);});
-    else oldCopy(link);
-  }
-  // ফোনের শেয়ার মেনু না থাকলে নিজস্ব তালিকা
-  function sheet(){
-    var link=shareLink(), title=currentName||'Rs Live Go';
-    var l=encodeURIComponent(link), t=encodeURIComponent(title);
-    var s=document.createElement('section');s.id='shareSheet';
-    s.innerHTML='<div><a target="_blank" rel="noopener" href="https://wa.me/?text='+t+'%0A'+l+'">WhatsApp</a>'+
-      '<a target="_blank" rel="noopener" href="https://t.me/share/url?url='+l+'&text='+t+'">Telegram</a>'+
-      '<a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u='+l+'">Facebook</a>'+
-      '<button type="button">Copy link</button></div>';
-    s.addEventListener('click',function(e){
-      if(e.target.tagName==='BUTTON') copy();
-      if(e.target===s || e.target.closest('a,button')) s.remove();
-    });
-    document.body.appendChild(s);
-  }
-  function share(){
-    if(!navigator.share) return sheet();
-    navigator.share({title:currentName||'Rs Live Go',url:shareLink()}).catch(function(e){if(e.name!=='AbortError') sheet();});
-  }
-  var box=document.createElement('div');box.className='share-btns';
-  [['Copy link','<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',copy],
-   ['Share','<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>',share]].forEach(function(b){
-    var el=document.createElement('button');el.type='button';el.title=b[0];el.setAttribute('aria-label',b[0]);el.tabIndex=0;
-    el.innerHTML='<svg viewBox="0 0 24 24">'+b[1]+'</svg>';
-    el.addEventListener('click',b[2]);
-    box.appendChild(el);
-  });
-  document.querySelector('.suggest-head').appendChild(box);
+  var retryTimer=null, lastTime=-1, frozen=0;
+  var autoOff=urlParams.get('autoplay')==='0';
+  var baseStart=startPlayer, baseError=showErrorState, baseHide=hideLoader;
+  function video(){return document.querySelector('#player video');}
+  function waitText(){if(statusEl && countdownSec<=0) statusEl.textContent='WAITING FOR LIVE';}
+
+  startPlayer=function(){
+    clearTimeout(retryTimer);retryTimer=null;
+    lastTime=-1;frozen=0;
+    return baseStart();
+  };
+  // ছবি চলার আগে লোডিং বন্ধ হবে না
+  hideLoader=function(){if(playbackStartedForCurrent || autoOff) baseHide();};
+  // এরর স্ক্রিনের বদলে কিছুক্ষণ পর আবার চেষ্টা
+  showErrorState=function(msg){
+    if(!streamSource) return baseError(msg);
+    clearAutoFailover();
+    if(retryTimer) return;
+    destroyExistingInstances();
+    showLoader();waitText();
+    retryTimer=setTimeout(function(){
+      retryTimer=null;
+      var n=matchServerList.length;
+      if(n>1 && !manualServerLocked){
+        var i=(currentServerIdx+1)%n;
+        applyServerItem(matchServerList[i],i,false);
+      }else{
+        playbackStartedForCurrent=false;
+        startPlayer();
+      }
+    },4000);
+  };
+  // চলার সময় ছবি আটকে গেলে নিজে থেকে ঠিক করা
+  setInterval(function(){
+    var v=video();
+    if(!v || retryTimer || document.hidden) return;
+    var moving=!v.paused && v.currentTime!==lastTime;
+    lastTime=v.currentTime;
+    if(moving){frozen=0;if(playbackStartedForCurrent) baseHide();return;}
+    if(v.paused){
+      // ইউজার পজ করেছে, অথবা ব্রাউজার অটোপ্লে আটকেছে
+      if(playbackStartedForCurrent){frozen=0;baseHide();}
+      else if(v.readyState>=3 && ++frozen>=5) baseHide();
+      return;
+    }
+    frozen++;
+    if(frozen>=2) showLoader();
+    if(frozen>=12 && playbackStartedForCurrent && !isMovieItem(currentName,currentGroup,streamSource)){
+      playbackStartedForCurrent=false;
+      startPlayer();
+    }
+  },1000);
 })();
 </script>
 </body>
