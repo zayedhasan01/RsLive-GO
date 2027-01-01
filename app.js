@@ -3675,7 +3675,7 @@ function openPlayer(url){
   const st=document.createElement('style');
   st.textContent=`
 body.view-movie #grid .card{min-height:0!important;padding-bottom:0!important;gap:0!important}
-body.view-movie #grid .card .c-txt{flex:0 0 24px!important;height:24px!important;min-height:0!important;padding:0 4px!important;margin:0!important}
+body.view-movie #grid .card .c-txt{flex:0 0 24px!important;height:26px!important;min-height:0!important;border-top:2px solid #FF7A00!important;padding:0 4px!important;margin:0!important}
 body.view-movie #grid .card p{font-size:10.5px!important;line-height:24px!important;display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;width:100%!important;margin:0!important}`;
   document.head.appendChild(st);
 })();
