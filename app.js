@@ -3654,7 +3654,6 @@ function openPlayer(url){
   f.allowFullscreen=true;
   f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:#090C10';
   f.src=url+'&hb=1';
-  showPlayerLoader(f);
   if(history.state?.rsliveBack!=='player') history.pushState({rsliveBack:'player'},'','#v');
   document.body.appendChild(f);
 }
@@ -3725,24 +3724,6 @@ function softRefresh(){
   Promise.allSettled([loadMatches(true),loadAll()]).then(()=>{_refreshing=false;});
 }
 
-/* ===== প্লেয়ার তৈরি হওয়া পর্যন্ত কালো স্ক্রিনের বদলে লোডিং ===== */
-function showPlayerLoader(frame){
-  document.getElementById('playerWait')?.remove();
-  // ক্লিক করার সাথে সাথে প্লেয়ারের কাঠামো দেখায়
-  const w=document.createElement('div');
-  w.id='playerWait';
-  w.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#090C10;pointer-events:none;font-family:system-ui,sans-serif;color:#fff';
-  w.innerHTML='<div style="display:flex;align-items:center;gap:12px;padding:14px 12px;border-bottom:1px solid #171D25"><b style="font-size:21px;white-space:nowrap">RS <span style="color:#FF7A00">LIVE</span> GO</b><span data-name style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span></div>'+
-    '<div style="margin:12px auto 0;width:calc(100% - 24px);max-width:900px;aspect-ratio:16/9;border-radius:15px;background:#000;border:1px solid #222A35;display:flex;align-items:center;justify-content:center"><svg width="54" height="54" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="#FF7A00" stroke-width="4" stroke-linecap="round" stroke-dasharray="80 126"><animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="0.7s" repeatCount="indefinite"/></circle></svg></div>';
-  w.querySelector('[data-name]').textContent=new URL(frame.src||frame.getAttribute('src'),location.href).searchParams.get('name')||'';
-  document.body.appendChild(w);
-  const started=Date.now();
-  const timer=setInterval(()=>{
-    let ready=false;
-    try{ ready=!!frame.contentDocument?.getElementById('controls'); }catch(e){}
-    if(ready||!frame.isConnected||Date.now()-started>8000){ clearInterval(timer); w.remove(); }
-  },80);
-}
 // প্লেয়ারের ফাইল আগে থেকেই নামিয়ে রাখা
 setTimeout(()=>{
   ['player.html','https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js'].forEach(href=>{
