@@ -1991,5 +1991,36 @@ loadSuggestions();
 })();
 </script>
 
-</body>
-</html>
+<style>
+.share-btns{display:flex;gap:8px;flex-shrink:0}
+.share-btns button{width:34px;height:34px;border-radius:50%;border:1px solid #2E3846;background:#1A212B;color:#F3F6FA;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.share-btns button:active,.share-btns button:focus-visible{background:#FF7A00;color:#090C10}
+.share-btns svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#shareSheet{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+#shareSheet div{width:100%;max-width:420px;background:#141A22;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:grid;gap:8px}
+#shareSheet a,#shareSheet button{padding:13px;border-radius:12px;border:1px solid #2E3846;background:#1A212B;color:#F3F6FA;font:700 14px system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+#shareToast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:10001;background:#FF7A00;color:#090C10;font-weight:800;font-size:12px;padding:9px 16px;border-radius:999px;white-space:nowrap}
+</style>
+<script>
+/* ===== লিংক কপি ও শেয়ার বাটন ===== */
+(function(){
+  // এখন যে সার্ভার চলছে, তার লিংক
+  function shareLink(){
+    var u=new URL(location.href);
+    var p=u.searchParams;
+    p.delete('hb');p.delete('from');
+    p.set('url',streamSource);
+    var drm={drm:DRM_TYPE,license:DRM_LICENSE,keyId:DRM_KEYID,key:DRM_KEY,token:DRM_TOKEN,headers:DRM_HEADERS_RAW};
+    Object.keys(drm).forEach(function(k){if(drm[k]) p.set(k,drm[k]); else p.delete(k);});
+    u.hash='';
+    return u.toString();
+  }
+  function toast(text){
+    var old=document.getElementById('shareToast');if(old)old.remove();
+    var t=document.createElement('div');t.id='shareToast';t.textContent=text;
+    document.body.appendChild(t);
+    setTimeout(function(){t.remove();},1800);
+  }
+  function oldCopy(text){
+    var a=document.createElement('textarea');a.value=text;a.style.position='fixed';a.style.opacity='0';
+    document.body.a
