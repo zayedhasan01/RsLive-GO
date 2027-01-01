@@ -3746,3 +3746,23 @@ setTimeout(()=>{
     const l=document.createElement('link');l.rel='prefetch';l.href=href;document.head.appendChild(l);
   });
 },3000);
+
+/* ===== হেডারের নামে চাপ দিলে সাইটটি নতুন করে খুলবে ===== */
+(function(){
+  const HOME='https://rslivego.pages.dev/';
+  function bind(){
+    const logo=document.getElementById('logoTap');
+    if(!logo) return false;
+    logo.onclick=async()=>{
+      // সাইটে পৌঁছানো না গেলে এরর পেজে না গিয়ে শুধু ডেটা নতুন করে লোড হবে
+      try{
+        const r=await fetch(HOME,{cache:'reload'});
+        if(!r.ok) throw 0;
+        window.location.replace(HOME);
+      }catch(e){ softRefresh(); }
+    };
+    return true;
+  }
+  let tries=0;
+  const t=setInterval(()=>{ if(bind()||++tries>50) clearInterval(t); },200);
+})();
