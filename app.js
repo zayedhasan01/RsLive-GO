@@ -3660,18 +3660,7 @@ function openPlayer(url){
   f.allowFullscreen=true;
   f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#090C10';
   f.src=url+'&hb=1';
-  // অ্যাড্রেস বারে ভিডিওর আসল লিংক থাকবে, যাতে কপি করে শেয়ার করা যায়
-  const link=url.replace('player.html?','player?');
-  if(history.state?.rsliveBack!=='player') history.pushState({rsliveBack:'player'},'',link);
-  else history.replaceState({rsliveBack:'player'},'',link);
-  // প্লেয়ারের ভেতরে চ্যানেল বদলালে লিংকও বদলাবে
-  f.addEventListener('load',()=>{
-    try{
-      const l=f.contentWindow.location;
-      if(f.isConnected && history.state?.rsliveBack==='player' && /player/.test(l.pathname))
-        history.replaceState({rsliveBack:'player'},'',l.pathname+l.search.replace('&hb=1',''));
-    }catch(e){}
-  });
+  if(history.state?.rsliveBack!=='player') history.pushState({rsliveBack:'player'},'','#v');
   document.body.appendChild(f);
 }
 (function(){
