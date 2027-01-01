@@ -2631,6 +2631,8 @@ function parse(t){
 async function loadAll(){
   if(window._rsliveLoadAllPromise) return window._rsliveLoadAllPromise;
   window._rsliveLoadAllPromise=(async()=>{
+    restoreChannelCache();
+    let anyEmpty=false;
     const hadCachedChannels = all.length > 0;
     if(!hadCachedChannels) isPlaylistLoading = true;
     renderGrid(false);
@@ -2650,7 +2652,12 @@ async function loadAll(){
       let remaining = CFG.playlists.length;
       const doneOne = () => {
         remaining--;
-        if(remaining <= 0){ clearTimeout(safetyTimer); isPlaylistLoading=false; }
+        if(remaining <= 0){
+          clearTimeout(safetyTimer); isPlaylistLoading=false;
+          // সব প্লেলিস্ট ঠিকমতো এলে পুরোনো বাদ দিয়ে নতুন তালিকা সেভ
+          if(!anyEmpty) all=all.filter(c=>!c._cached);
+          saveChannelCache();
+        }
         _catCache=null;
         renderGrid(false);
         renderMatches(false);
@@ -2691,10 +2698,12 @@ async function loadAll(){
           for(const ch of scoped){
             const ex=all.find(y=>y.url===ch.url);
             if(!ex) all.push(ch);
+            else if(ex._cached){ delete ex._cached; Object.assign(ex,ch); }
             else{ if(isGenericGroup(ex.group)&&!isGenericGroup(ch.group)) ex.group=ch.group; if(!ex.logo&&ch.logo) ex.logo=ch.logo; }
           }
+          if(!scoped.length) anyEmpty=true;
           doneOne();
-        }).catch(()=>{ doneOne(); });
+        }).catch(()=>{ anyEmpty=true; doneOne(); });
       });
     }catch(e){ clearTimeout(safetyTimer); isPlaylistLoading=false; renderGrid(false); }
     finally{ window._rsliveLoadAllPromise = null; }
@@ -3677,5 +3686,34 @@ function openPlayer(url){
 body.view-movie #grid .card{min-height:0!important;padding-bottom:0!important;gap:0!important}
 body.view-movie #grid .card .c-txt{flex:0 0 24px!important;height:26px!important;min-height:0!important;border-top:2px solid #FF7A00!important;padding:0 4px!important;margin:0!important}
 body.view-movie #grid .card p{font-size:10.5px!important;line-height:24px!important;display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;width:100%!important;margin:0!important}`;
+  document.head.appendChild(st);
+})();
+
+/* ===== চ্যানেল ও মুভি তালিকা সেভ থাকে, তাই পরের বার সাথে সাথে দেখায় ===== */
+function restoreChannelCache(){
+  if(all.length) return;
+  try{
+    const list=JSON.parse(localStorage.getItem('rslive_channels_v1')||'[]');
+    all=list.map(c=>({...c,_cached:true}));
+    if(all.length) _catCache=null;
+  }catch(e){}
+}
+function saveChannelCache(){
+  const isFM=c=>/full\s*-?\s*movie/i.test(c.group+' '+c.source);
+  const own=all.filter(c=>!c._plId);
+  const movies=own.filter(isFM).slice(0,1500);
+  const tv=own.filter(c=>!isFM(c));
+  // ফোনে জায়গা কম হলে ধাপে ধাপে ছোট তালিকা সেভ হবে
+  for(const n of [3000,800,0]){
+    try{ localStorage.setItem('rslive_channels_v1',JSON.stringify(movies.concat(tv.slice(0,n)))); return; }catch(e){}
+  }
+}
+
+/* ===== সব মুভি পোস্টার সমান মাপে কার্ড ভরে থাকবে ===== */
+(function(){
+  const st=document.createElement('style');
+  st.textContent=`
+body.view-movie #grid .card .logo-wrap{width:100%!important;height:auto!important;padding:0!important;aspect-ratio:2/3!important}
+body.view-movie #grid .card img{width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:2/3!important;object-fit:cover!important;padding:0!important;border-radius:0!important}`;
   document.head.appendChild(st);
 })();
