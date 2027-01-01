@@ -3210,8 +3210,14 @@ function initApp(){
     };
     const settingsBtn=document.getElementById('settingsBtn');if(settingsBtn)settingsBtn.onclick=()=>openSettings();
     const settingsBack=document.getElementById('settingsBackBtn');if(settingsBack)settingsBack.onclick=()=>closeSettings();
-    const logoTap=document.getElementById('logoTap');if(logoTap)logoTap.onclick=()=>softRefresh();
-
+    const logoTap=document.getElementById('logoTap');if(logoTap)logoTap.onclick=()=>{
+  try{
+    const baseUrl=window.location.origin+window.location.pathname;
+    window.location.replace(baseUrl+'?fresh='+Date.now());
+  }catch(e){
+    window.location.replace(SITE_URL+'/?fresh='+Date.now());
+  }
+};
     const feat=document.getElementById('featured');
     if(feat)feat.onclick=()=>{
       if(CFG.featUrl){
@@ -3654,8 +3660,18 @@ function openPlayer(url){
   f.allowFullscreen=true;
   f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#090C10';
   f.src=url+'&hb=1';
-  showPlayerLoader(f);
-  if(history.state?.rsliveBack!=='player') history.pushState({rsliveBack:'player'},'','#v');
+  // অ্যাড্রেস বারে ভিডিওর আসল লিংক থাকবে, যাতে কপি করে শেয়ার করা যায়
+  const link=url.replace('player.html?','player?');
+  if(history.state?.rsliveBack!=='player') history.pushState({rsliveBack:'player'},'',link);
+  else history.replaceState({rsliveBack:'player'},'',link);
+  // প্লেয়ারের ভেতরে চ্যানেল বদলালে লিংকও বদলাবে
+  f.addEventListener('load',()=>{
+    try{
+      const l=f.contentWindow.location;
+      if(f.isConnected && history.state?.rsliveBack==='player' && /player/.test(l.pathname))
+        history.replaceState({rsliveBack:'player'},'',l.pathname+l.search.replace('&hb=1',''));
+    }catch(e){}
+  });
   document.body.appendChild(f);
 }
 (function(){
@@ -3711,58 +3727,4 @@ function saveChannelCache(){
 body.view-movie #grid .card .logo-wrap{width:100%!important;height:auto!important;padding:0!important;aspect-ratio:2/3!important}
 body.view-movie #grid .card img{width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:2/3!important;object-fit:cover!important;padding:0!important;border-radius:0!important}`;
   document.head.appendChild(st);
-})();
-
-/* ===== হেডারে চাপ দিলে পেজ রিলোড ছাড়াই নতুন করে লোড ===== */
-let _refreshing=false;
-function softRefresh(){
-  document.getElementById('searchBack')?.onclick?.();
-  switchTab('events');
-  document.getElementById('scrollArea')?.scrollTo(0,0);
-  window.scrollTo(0,0);
-  if(_refreshing) return;
-  _refreshing=true;
-  Promise.allSettled([loadMatches(true),loadAll()]).then(()=>{_refreshing=false;});
-}
-
-/* ===== প্লেয়ার তৈরি হওয়া পর্যন্ত কালো স্ক্রিনের বদলে লোডিং ===== */
-function showPlayerLoader(frame){
-  document.getElementById('playerWait')?.remove();
-  const w=document.createElement('div');
-  w.id='playerWait';
-  w.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#090C10;display:flex;align-items:center;justify-content:center;pointer-events:none';
-  w.innerHTML='<svg width="54" height="54" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="#FF7A00" stroke-width="4" stroke-linecap="round" stroke-dasharray="80 126"><animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="0.7s" repeatCount="indefinite"/></circle></svg>';
-  setTimeout(()=>document.body.appendChild(w),0);
-  const started=Date.now();
-  const timer=setInterval(()=>{
-    let ready=false;
-    try{ ready=!!frame.contentDocument?.getElementById('controls'); }catch(e){}
-    if(ready||!frame.isConnected||Date.now()-started>8000){ clearInterval(timer); w.remove(); }
-  },80);
-}
-// প্লেয়ারের ফাইল আগে থেকেই নামিয়ে রাখা
-setTimeout(()=>{
-  ['player.html','https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js'].forEach(href=>{
-    const l=document.createElement('link');l.rel='prefetch';l.href=href;document.head.appendChild(l);
-  });
-},3000);
-
-/* ===== হেডারের নামে চাপ দিলে সাইটটি নতুন করে খুলবে ===== */
-(function(){
-  const HOME='https://rslivego.pages.dev/';
-  function bind(){
-    const logo=document.getElementById('logoTap');
-    if(!logo) return false;
-    logo.onclick=async()=>{
-      // সাইটে পৌঁছানো না গেলে এরর পেজে না গিয়ে শুধু ডেটা নতুন করে লোড হবে
-      try{
-        const r=await fetch(HOME,{cache:'reload'});
-        if(!r.ok) throw 0;
-        window.location.replace(HOME);
-      }catch(e){ softRefresh(); }
-    };
-    return true;
-  }
-  let tries=0;
-  const t=setInterval(()=>{ if(bind()||++tries>50) clearInterval(t); },200);
 })();
