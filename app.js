@@ -1197,6 +1197,17 @@ body .match-countdown *{color:#67E8F9!important}
 }
 #toast.show{opacity:1}
 
+/* Movie cards: slim title bar */
+html body.view-movie #grid{align-items:start}
+html body.view-movie #grid .card{min-height:0!important;height:auto!important;background:#121722!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:12px!important}
+html body.view-movie #grid .card img{width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:2/3!important;object-fit:cover!important;border:0!important}
+html body.view-movie #grid .card .c-txt{flex:0 0 32px!important;height:32px!important;min-height:0!important;padding:0 7px!important;border-top:2px solid #FF8A14}
+html body.view-movie #grid .card p{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:11.5px!important;font-weight:600!important;line-height:30px!important;margin:0!important}
+/* Round logos with thin white ring */
+html body .team-logo-wrap{width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;border-radius:50%!important;background:#FFF!important;border:0.5px solid rgba(255,255,255,.85)!important;overflow:hidden!important}
+html body.ev-alt .team-logo-wrap{width:72px!important;height:72px!important;min-width:72px!important;min-height:72px!important}
+html body .team-logo-wrap img{width:100%!important;height:100%!important;padding:0!important;box-sizing:border-box!important;object-fit:cover!important;border:0!important;border-radius:50%!important}
+html body:not(.view-movie) #grid .card img{width:56px!important;height:56px!important;min-width:56px!important;border-radius:50%!important;background:#FFF!important;border:0.5px solid rgba(255,255,255,.85)!important;padding:0!important;box-sizing:border-box!important;object-fit:cover!important;overflow:hidden}
 </style>
 <div id="searchOverlay"><button id="searchBack"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><div id="searchPill"><input id="search" placeholder="Search Channel..." autocomplete="off"><button id="searchClear"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div></div>
 <div id="searchCountBar"><span id="searchCount"></span></div>
@@ -1805,6 +1816,8 @@ function syncCtxHeaderBar(){
     else if(currentGroupFilter==='__recent__') title='Recent';
     else if(currentGroupFilter==='__playlist__') title=selectedPlaylistName||'My Playlist';
     else title=currentGroupFilter;
+  }else if(currentTab==='home' && window._allFromCat){
+    showBack=true;
   }else if(currentTab==='category' && categoryHomeMode){
     title='Live TV';
   }
@@ -1864,6 +1877,7 @@ function openMovies(){
 }
 window.openMovies=openMovies;
 function switchTab(tab,keepSearch=false){
+  window._allFromCat=false;
   document.getElementById('settingsOverlay')?.classList.remove('open');
   document.getElementById('aboutOverlay')?.classList.remove('open');
   if(isSearchOpen()){
@@ -2133,7 +2147,8 @@ function openMatch(m,idx){
   if(drmObj.key) p.set('key',drmObj.key);
   if(drmObj.token) p.set('token',drmObj.token);
   if(drmObj.headers) p.set('headers',drmObj.headers);
-  openPlayer('player.html?'+p.toString());
+  p.set('hb','1');
+  location.href='player.html?'+p.toString();
 }
 function openCh(u,n,s,g,serial){
   if(!u){showToast('Stream link not available');return;}
@@ -2146,13 +2161,11 @@ function openCh(u,n,s,g,serial){
   if(ch.key)params.set('key',ch.key);
   if(ch.token)params.set('token',ch.token);
   if(ch.headers)params.set('headers',ch.headers);
-  openPlayer('player.html?'+params.toString());
+  try{sessionStorage.setItem('rslive_return_view',JSON.stringify({all:!!window._allFromCat&&currentTab==='home',group:currentGroupFilter,tab:currentTab}));}catch(e){}
+  params.set('hb','1');
+  location.href='player.html?'+params.toString();
 }
 let _autoMatchesCache=[];
-const EXTRA_WORKERS=[
-  'https://matchs.binedonplay.workers.dev/',
-  'https://fmatch.sportsplayapi.workers.dev/'
-];
 async function fetchMatchList(url){
   const r=await fetchWithTimeout(url+'?t='+Date.now(),8000);
   const d=await r.json();
@@ -2160,63 +2173,24 @@ async function fetchMatchList(url){
   if(!Array.isArray(list)) throw new Error('No match list');
   return list;
 }
-async function fetchExtraMatches(){
-  const results=await Promise.allSettled(EXTRA_WORKERS.map(base=>
-    fetchMatchList(base).catch(()=>fetchMatchList(base+'sports'))
-  ));
-  return results.flatMap(x=>x.status==='fulfilled'?x.value:[]);
-}
 async function fetchAutoMatches(){
   const cloud=window._workerAutoMatches;
   const main=(Array.isArray(cloud)&&cloud.length)?Promise.resolve(cloud):fetchMatchList(SPORTS_DATA_URL);
-  const [first,extra]=await Promise.all([main.catch(()=>[]),fetchExtraMatches()]);
-  const list=[...first,...extra].map(normalizeMatch).filter(Boolean);
+  const first=await main.catch(()=>[]);
+  const list=first.map(normalizeMatch).filter(Boolean);
   if(list.length) _autoMatchesCache=list;
   return _autoMatchesCache;
 }
 let matchesLoading=false,matchesLoadingPromise=null;
-// প্রতিটি উৎসের শেষ পাওয়া তালিকা ফোনে সেভ থাকে
-const MATCH_CACHE_KEY='rslive_matches_v1';
-let _matchSrc={};
-try{
-  const c=JSON.parse(localStorage.getItem(MATCH_CACHE_KEY)||'null');
-  if(c&&Date.now()-c.t<86400000&&c.src) _matchSrc=c.src;
-}catch(e){}
-function setMatchSource(key,list){
-  _matchSrc[key]=list;
-  try{localStorage.setItem(MATCH_CACHE_KEY,JSON.stringify({t:Date.now(),src:_matchSrc}))}catch(e){}
-  showMatchSources();
-}
-function showMatchSources(){
-  const manual=(_matchSrc.manual||[]).map(normalizeMatch).filter(Boolean);
-  const auto=['main',...EXTRA_WORKERS].flatMap(k=>_matchSrc[k]||[]).map(normalizeMatch).filter(Boolean);
-  const merged=mergeMatchLists(manual,auto);
-  if(merged.length){ allMatches=merged; renderMatches(false); }
-}
 async function loadMatches(force=false){
   if(matchesLoadingPromise&&!force)return matchesLoadingPromise;
   matchesLoadingPromise=(async()=>{
     try{
-      matchesLoading=true;
-      showMatchSources();
-      renderMatches(false);
-      // বাড়তি Worker সেটিংসের জন্য অপেক্ষা না করে সাথে সাথে শুরু হয়
-      const extra=EXTRA_WORKERS.map(base=>
-        fetchMatchList(base).catch(()=>fetchMatchList(base+'sports'))
-          .then(list=>setMatchSource(base,list)).catch(()=>{}));
-      const main=loadCloudConfig(force).then(async ok=>{
-        applyCloudUI();
-        if(ok) setMatchSource('manual',window._cloudMatches||[]);
-        const cloud=window._workerAutoMatches;
-        setMatchSource('main',(Array.isArray(cloud)&&cloud.length)?cloud:await fetchMatchList(SPORTS_DATA_URL));
-      }).catch(()=>{});
-      await Promise.all([main,...extra]);
-    }catch(e){}
-    finally{ matchesLoading=false; renderMatches(false); matchesLoadingPromise=null; }
-  })();
-  return matchesLoadingPromise;
-}
-function mergeMatchLists(manual,auto){
+      matchesLoading=true; renderMatches(false);
+      await loadCloudConfig(force); applyCloudUI();
+      let manual=[];
+      if(window._cloudMatches && window._cloudMatches.length){ manual=window._cloudMatches.map(normalizeMatch).filter(Boolean); }
+      const auto=await fetchAutoMatches();
       let merged=[];
       const isDuplicateMatch=(a,b)=>{
         if(!a||!b) return false;
@@ -2273,7 +2247,11 @@ function mergeMatchLists(manual,auto){
           }
         }
       });
-      return merged;
+      if(merged.length || !allMatches.length) allMatches=merged;
+    }catch(e){}
+    finally{ matchesLoading=false; renderMatches(false); matchesLoadingPromise=null; }
+  })();
+  return matchesLoadingPromise;
 }
 
 let currentSportFilter = 'all';
@@ -2631,16 +2609,14 @@ function parse(t){
 async function loadAll(){
   if(window._rsliveLoadAllPromise) return window._rsliveLoadAllPromise;
   window._rsliveLoadAllPromise=(async()=>{
-    restoreChannelCache();
-    let anyEmpty=false;
     const hadCachedChannels = all.length > 0;
     if(!hadCachedChannels) isPlaylistLoading = true;
     renderGrid(false);
     const safetyTimer=setTimeout(()=>{ if(isPlaylistLoading){ isPlaylistLoading=false; renderGrid(false); } }, 6500);
     try{
-      loadMatches().catch(()=>{});
       await loadCloudConfig();
       applyCloudUI();
+      loadMatches().catch(()=>{});
       const base=await getPlaylistsFromSW();
       const custom=getCustomPl();
       const customUrls = new Set(custom.map(x => normName(x.url)));
@@ -2652,12 +2628,7 @@ async function loadAll(){
       let remaining = CFG.playlists.length;
       const doneOne = () => {
         remaining--;
-        if(remaining <= 0){
-          clearTimeout(safetyTimer); isPlaylistLoading=false;
-          // সব প্লেলিস্ট ঠিকমতো এলে পুরোনো বাদ দিয়ে নতুন তালিকা সেভ
-          if(!anyEmpty) all=all.filter(c=>!c._cached);
-          saveChannelCache();
-        }
+        if(remaining <= 0){ clearTimeout(safetyTimer); isPlaylistLoading=false; }
         _catCache=null;
         renderGrid(false);
         renderMatches(false);
@@ -2698,12 +2669,10 @@ async function loadAll(){
           for(const ch of scoped){
             const ex=all.find(y=>y.url===ch.url);
             if(!ex) all.push(ch);
-            else if(ex._cached){ delete ex._cached; Object.assign(ex,ch); }
             else{ if(isGenericGroup(ex.group)&&!isGenericGroup(ch.group)) ex.group=ch.group; if(!ex.logo&&ch.logo) ex.logo=ch.logo; }
           }
-          if(!scoped.length) anyEmpty=true;
           doneOne();
-        }).catch(()=>{ anyEmpty=true; doneOne(); });
+        }).catch(()=>{ doneOne(); });
       });
     }catch(e){ clearTimeout(safetyTimer); isPlaylistLoading=false; renderGrid(false); }
     finally{ window._rsliveLoadAllPromise = null; }
@@ -2719,7 +2688,7 @@ function renderCategoryHome(q=''){
   const grid=document.getElementById('grid');grid.style.display='grid';grid.replaceChildren();
   const fav=getFav();
   const allCats=[];
-  allCats.push({name:'All channels',count:all.length,fn:()=>{currentGroupFilter=null;categoryHomeMode=false;cat='All';switchTab('home',true)}});
+  allCats.push({name:'All channels',count:all.length,fn:()=>{currentGroupFilter=null;categoryHomeMode=false;cat='All';switchTab('home',true);window._allFromCat=true;syncCtxHeaderBar()}});
   allCats.push({name:'Favorites',count:fav.length||'',fav:true,hide:fav.length===0,fn:()=>{currentGroupFilter='__fav__';categoryHomeMode=false;renderGrid(true)}});
   const order=['Bangla','English','Hindi','Islamic','Kids','Sports'];
   const groups=getGroupCounts();
@@ -2771,20 +2740,22 @@ function renderGrid(reset=true){
   const grid=document.getElementById('grid');const wrap=document.getElementById('loadMoreWrap');const feat=document.getElementById('featured');const q=getSearchQ();
   if(isSearchOpen()){
     grid.style.display='grid';if(reset)visibleCount=60;
-    // মুভি ট্যাবে শুধু মুভি; ইভেন্ট ও লাইভ টিভিতে শুধু চ্যানেল
-    const isFM=v=>/full\s*-?\s*movie/i.test(String(v||''));
-    const movieMode=currentTab!=='events'&&isFM(currentGroupFilter);
-    // মুভি সার্চেও মুভি ট্যাবের মতো পোস্টার কার্ড
-    if(movieMode){document.body.classList.remove('view-grid','view-list','view-compact');document.body.classList.add('view-movie');}
-    const pool=all.filter(c=>(isFM(c.group)||isFM(c.source))===movieMode);
     const ms=document.getElementById('matchesSection');if(ms)ms.style.display='none';const he=document.getElementById('homeEmpty');if(he)he.style.display='none';
+    const inMovies=!!currentGroupFilter && /full\s*-?\s*movie/i.test(currentGroupFilter);
+    const isMovie=c=>/full\s*-?\s*movie/i.test(String(c.group||'')+' '+String(c.source||''));
+    const pool=all.filter(c=>isMovie(c)===inMovies);
     if(!q){
-      currentFiltered=pool;
-      const show=pool.slice(0,visibleCount);
+      const g=currentGroupFilter;
+      let base=pool;
+      if(g==='__fav__') base=getFav();
+      else if(g && g!=='__recent__' && g!=='__playlist__' && !inMovies) base=pool.filter(c=>normName(cleanGroupName(c.group))===normName(g));
+      else if(g==='__recent__') base=getRecent();
+      else if(g==='__playlist__') base=(window._customPlaylistChannels||{})[window._selectedPlaylistKey]||pool;
+      currentFiltered=base;
       grid.replaceChildren();
-      show.forEach((c,i)=>grid.appendChild(makeChannelCard(c,i)));
+      base.slice(0,visibleCount).forEach((c,i)=>grid.appendChild(makeChannelCard(c,i)));
       if(feat)feat.style.display='none';
-      if(pool.length>visibleCount){wrap.style.display='block';document.getElementById('loadMoreBtn').textContent='Load More ('+visibleCount+'/'+pool.length+') ↓'}else wrap.style.display='none';
+      if(base.length>visibleCount){wrap.style.display='block';document.getElementById('loadMoreBtn').textContent='Load More ('+visibleCount+'/'+base.length+') ↓'}else wrap.style.display='none';
       updateSearchCount();
       return;
     }
@@ -2799,8 +2770,6 @@ function renderGrid(reset=true){
       if (q && rawName.startsWith(q)) return true;
       if (qNorm && normName.startsWith(qNorm)) return true;
       if (qCompact && compactName.startsWith(qCompact)) return true;
-      // দুই বা বেশি অক্ষর হলে নামের যেকোনো শব্দের শুরুও মিলবে
-      if (qNorm.length > 1 && (' ' + normName).includes(' ' + qNorm)) return true;
       return false;
     };
     const scoreMatch = c => {
@@ -2823,7 +2792,7 @@ function renderGrid(reset=true){
     const show=currentFiltered.slice(0,visibleCount);
     grid.replaceChildren();
     if(!show.length){
-      grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:28px 12px;color:#9a9ab5">No channel found for "<b style=color:#fff>'+q+'</b>"</div>';
+      grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:28px 12px;color:#9a9ab5">'+(inMovies?'No movie':'No channel')+' found for "<b style=color:#fff>'+q+'</b>"</div>';
     }else show.forEach((c,i)=>grid.appendChild(makeChannelCard(c,i)));
     const btn=document.getElementById('loadMoreBtn');
     if(currentFiltered.length>visibleCount){wrap.style.display='block';btn.textContent='Load More ('+visibleCount+'/'+currentFiltered.length+') ↓'}else wrap.style.display='none';
@@ -3167,6 +3136,7 @@ function initApp(){
     if(searchClear)searchClear.onclick=()=>{if(searchInput)searchInput.value='';renderGrid(true);renderMatches(true);};
     const ctxBackBtn=document.getElementById('ctxBackBtn');
     if(ctxBackBtn) ctxBackBtn.onclick=()=>{
+      if(window._allFromCat && currentTab==='home' && !currentGroupFilter){ switchTab('category'); return; }
       currentGroupFilter=null;
       selectedPlaylistName='All';
       categoryHomeMode=true;
@@ -3222,7 +3192,7 @@ function initApp(){
     if(feat)feat.onclick=()=>{
       if(CFG.featUrl){
         if(typeof window.openFeaturedWithDRM==='function') window.openFeaturedWithDRM(CFG);
-        else openPlayer('player.html?url='+encodeURIComponent(CFG.featUrl)+'&name='+encodeURIComponent(CFG.featName||'Featured')+'&fs=1');
+        else location.href='player.html?url='+encodeURIComponent(CFG.featUrl)+'&name='+encodeURIComponent(CFG.featName||'Featured')+'&fs=1';
       }
     };
     const tpClose=document.getElementById('telePopupCloseX');if(tpClose)tpClose.onclick=()=>document.getElementById('telePopup').classList.remove('open');
@@ -3360,7 +3330,7 @@ function initApp(){
       if(key) p.set('key',key);
       if(Object.keys(headersObj).length) p.set('headers',JSON.stringify(headersObj));
       try{ sessionStorage.removeItem('rslive_autofullscreen'); }catch(e){}
-      openPlayer('player.html?'+p.toString());
+      location.href='player.html?'+p.toString();
     };
     const cancelPlBtn=document.getElementById('cancelPlBtn');if(cancelPlBtn)cancelPlBtn.onclick=()=>openPlaylistsPopup(false);
     const addPlBtn=document.getElementById('addPlBtn');if(addPlBtn)addPlBtn.onclick=()=>{const n=document.getElementById('newPlName').value.trim();const u=document.getElementById('newPlUrl').value.trim();if(!u)return showToast('Paste M3U URL');let cp=getCustomPl();cp.push({name:n||'My Playlist',url:u});saveCustomPl(cp);document.getElementById('newPlName').value='';document.getElementById('newPlUrl').value='';showToast('Playlist Added');renderMyPlList();window._rsliveLoadAllPromise=null;loadAll();};
@@ -3450,7 +3420,6 @@ try{
         });
       }
       sessionStorage.setItem('rslive_view_state',JSON.stringify({
-        searchQ:isSearchOpen()?document.getElementById('search').value:null,
         currentTab,categoryHomeMode,currentGroupFilter,cat,visibleCount,selectedPlaylistName,categoryViews,
         allMatches,matchSubPage,currentSportFilter,currentTimeFilter,
         all:slimAll,customCache,
@@ -3498,25 +3467,11 @@ try{
   Promise.resolve(loadAll()).then(showSaved);
   renderNotis();
 
-  try{ history.replaceState({ rsliveBase: true }, ''); }catch(e){}
-
-  // প্লেয়ার থেকে ব্যাক করলে সার্চ আগের অবস্থায় ফিরবে
-  if(typeof saved?.searchQ==='string'){
-    document.getElementById('searchBtn')?.onclick?.();
-    document.getElementById('search').value='';
-    renderGrid(true);
-    renderMatches(false);
-    showSaved();
-  }
+  try{ if(!history.state?.rsliveBack) history.replaceState({ rsliveBase: true }, ''); }catch(e){}
   window.addEventListener('popstate',()=>{
     if(_handlingPopState) return;
     _handlingPopState = true;
     try{
-      // সার্চ খোলা থাকলে ব্যাক শুধু সার্চ বন্ধ করবে
-      if(isSearchOpen()){
-        document.getElementById('searchBack')?.onclick?.();
-        return;
-      }
       if(document.getElementById('playlistsOverlay')?.classList.contains('open')){
         if(document.getElementById('plModalBackdrop')?.classList.contains('open')){ closePlaylistModal(); return; }
         document.getElementById('playlistsOverlay').classList.remove('open');
@@ -3563,6 +3518,10 @@ try{
         renderMatches(true);
         return;
       }
+      if(window._allFromCat && currentTab==='home' && !currentGroupFilter){
+        switchTab('category');
+        return;
+      }
       if(currentGroupFilter){
         currentGroupFilter=null;
         selectedPlaylistName='All';
@@ -3592,7 +3551,7 @@ try{
     }
   });
   const atRoot=()=>!document.querySelector('[id$="Overlay"].open, #telePopup.open, #plModalBackdrop.open')
-    && !currentGroupFilter && currentTab === (eventsMode ? 'events' : 'home');
+    && !currentGroupFilter && !(window._allFromCat && currentTab==='home') && currentTab === (eventsMode ? 'events' : 'home');
   function ensureBackGuard(){
     if(!atRoot() && !history.state?.rsliveBack){
       try{ history.pushState({ rsliveBack:'guard', ts:Date.now() }, '', '#v'); }catch(e){}
@@ -3601,130 +3560,17 @@ try{
   document.addEventListener('click',()=>setTimeout(ensureBackGuard,0),true);
   new MutationObserver(ensureBackGuard).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
   ensureBackGuard();
+  function restoreReturnView(){
+    let v=null;
+    try{v=JSON.parse(sessionStorage.getItem('rslive_return_view'));sessionStorage.removeItem('rslive_return_view');}catch(e){}
+    if(!v) return;
+    if(v.all){switchTab('home',true);window._allFromCat=true;syncCtxHeaderBar();}
+    else if(v.group){currentTab=v.tab;currentGroupFilter=v.group;categoryHomeMode=false;syncSubPageBar();renderGrid(true);}
+    ensureBackGuard();
+  }
+  setTimeout(restoreReturnView,0);
+  window.addEventListener('pageshow',e=>{if(e.persisted)restoreReturnView();});
   window.handleAppBack=()=>{ if(atRoot()) return false; ensureBackGuard(); history.back(); return true; };
   setInterval(()=>loadMatches(true),60000);
   setInterval(()=>renderMatches(false),1000);
 }catch(e){}
-
-/* ===== দলের নাম এক লাইনে; লম্বা হলে ডানে-বামে দোলে ===== */
-(function(){
-  const st=document.createElement('style');
-  st.textContent=`
-.match-team b{display:block!important;white-space:nowrap!important;overflow:hidden!important;-webkit-line-clamp:unset!important;min-width:0!important;max-width:100%!important;flex:0 1 auto!important}
-.match-team b>span{display:inline-block;white-space:nowrap}
-#matchesGrid .match-team b.run>span{animation:teamSwing 5s ease-in-out infinite alternate!important}
-@keyframes teamSwing{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--shift))}}`;
-  document.head.appendChild(st);
-
-  const fit=new ResizeObserver(list=>list.forEach(({target:b})=>{
-    const extra=b.firstElementChild ? b.firstElementChild.offsetWidth-b.clientWidth : 0;
-    b.classList.toggle('run', b.clientWidth>0 && extra>1);
-    b.style.setProperty('--shift', -extra+'px');
-  }));
-  function wrap(){
-    document.querySelectorAll('.match-team b').forEach(b=>{
-      if(b.firstElementChild) return;
-      const s=document.createElement('span');
-      s.textContent=b.textContent;
-      b.replaceChildren(s);
-      fit.observe(b);
-    });
-  }
-  new MutationObserver(wrap).observe(document.body,{childList:true,subtree:true});
-  wrap();
-})();
-
-/* ===== সার্চে শুধু লিস্ট, আর টিম লোগোর সাদা বর্ডার একদম চিকন ===== */
-(function(){
-  const st=document.createElement('style');
-  st.textContent=`
-body.search-open #sportFilterBar,body.search-open #timeFilterBar{display:none!important}
-.match-card .team-logo-wrap{border:0!important;padding:0!important}
-.match-card .team-logo-wrap img{padding:1px!important}`;
-  document.head.appendChild(st);
-})();
-
-/* ===== প্লেয়ার থেকে ফিরলে সার্চ বক্স খালি থাকবে ===== */
-window.addEventListener('pageshow',e=>{
-  const i=document.getElementById('search');
-  if(e.persisted&&i&&i.value){ i.value=''; i.dispatchEvent(new Event('input')); }
-});
-
-/* ===== প্লেয়ার একই পেজের ওপরে খোলে; ব্যাক করলে আগের পেজেই ফেরে ===== */
-function openPlayer(url){
-  document.getElementById('playerFrame')?.remove();
-  document.activeElement?.blur?.();
-  const f=document.createElement('iframe');
-  f.id='playerFrame';
-  f.allow='autoplay; fullscreen; encrypted-media; picture-in-picture; screen-wake-lock';
-  f.allowFullscreen=true;
-  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#090C10';
-  f.src=url+'&hb=1';
-  // অ্যাড্রেস বারে ভিডিওর আসল লিংক থাকবে, যাতে কপি করে শেয়ার করা যায়
-  const link=url.replace('player.html?','player?');
-  if(history.state?.rsliveBack!=='player') history.pushState({rsliveBack:'player'},'',link);
-  else history.replaceState({rsliveBack:'player'},'',link);
-  // প্লেয়ারের ভেতরে চ্যানেল বদলালে লিংকও বদলাবে
-  f.addEventListener('load',()=>{
-    try{
-      const l=f.contentWindow.location;
-      if(f.isConnected && history.state?.rsliveBack==='player' && /player/.test(l.pathname))
-        history.replaceState({rsliveBack:'player'},'',l.pathname+l.search.replace('&hb=1',''));
-    }catch(e){}
-  });
-  document.body.appendChild(f);
-}
-(function(){
-  window.addEventListener('popstate',e=>{
-    const f=document.getElementById('playerFrame');
-    if(!f) return;
-    e.stopImmediatePropagation();
-    f.remove();
-    const i=document.getElementById('search');
-    if(i&&i.value){ i.value=''; i.dispatchEvent(new Event('input')); }
-  },true);
-  const appBack=window.handleAppBack;
-  window.handleAppBack=()=>{
-    if(document.getElementById('playerFrame')){ history.back(); return true; }
-    return appBack ? appBack() : false;
-  };
-})();
-
-/* ===== মুভি পোস্টারের নামের বক্স চিকন ===== */
-(function(){
-  const st=document.createElement('style');
-  st.textContent=`
-body.view-movie #grid .card{min-height:0!important;padding-bottom:0!important;gap:0!important}
-body.view-movie #grid .card .c-txt{flex:0 0 24px!important;height:26px!important;min-height:0!important;border-top:2px solid #FF7A00!important;padding:0 4px!important;margin:0!important}
-body.view-movie #grid .card p{font-size:10.5px!important;line-height:24px!important;display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;width:100%!important;margin:0!important}`;
-  document.head.appendChild(st);
-})();
-
-/* ===== চ্যানেল ও মুভি তালিকা সেভ থাকে, তাই পরের বার সাথে সাথে দেখায় ===== */
-function restoreChannelCache(){
-  if(all.length) return;
-  try{
-    const list=JSON.parse(localStorage.getItem('rslive_channels_v1')||'[]');
-    all=list.map(c=>({...c,_cached:true}));
-    if(all.length) _catCache=null;
-  }catch(e){}
-}
-function saveChannelCache(){
-  const isFM=c=>/full\s*-?\s*movie/i.test(c.group+' '+c.source);
-  const own=all.filter(c=>!c._plId);
-  const movies=own.filter(isFM).slice(0,1500);
-  const tv=own.filter(c=>!isFM(c));
-  // ফোনে জায়গা কম হলে ধাপে ধাপে ছোট তালিকা সেভ হবে
-  for(const n of [3000,800,0]){
-    try{ localStorage.setItem('rslive_channels_v1',JSON.stringify(movies.concat(tv.slice(0,n)))); return; }catch(e){}
-  }
-}
-
-/* ===== সব মুভি পোস্টার সমান মাপে কার্ড ভরে থাকবে ===== */
-(function(){
-  const st=document.createElement('style');
-  st.textContent=`
-body.view-movie #grid .card .logo-wrap{width:100%!important;height:auto!important;padding:0!important;aspect-ratio:2/3!important}
-body.view-movie #grid .card img{width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:2/3!important;object-fit:cover!important;padding:0!important;border-radius:0!important}`;
-  document.head.appendChild(st);
-})();
