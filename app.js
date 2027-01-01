@@ -27,7 +27,7 @@ document.getElementById('app').innerHTML=`
   --accent-soft:rgba(255,122,0,.14);
   --live:#EF4444;
 }
-*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none}
 *:not(.live-dot):not(.head-live-dot):not(.live-badge-dot):not(.notif-bell-highlight):not(.notif-pulse-ring){animation:none!important;transition:none!important}
 @keyframes liveDotPulse{
   0%{transform:scale(.9);box-shadow:0 0 0 0 rgba(248,113,113,.75)}
@@ -42,7 +42,7 @@ document.getElementById('app').innerHTML=`
   60%{transform:rotate(-4deg) scale(1.01)}
   75%{transform:rotate(2deg) scale(1)}
 }
-.card,.match-card,.cat-box{touch-action:manipulation;box-shadow:none!important}
+.card,.match-card,.cat-box{box-shadow:none!important}
 #grid img{content-visibility:auto}
 #grid{content-visibility:auto;contain-intrinsic-size:1000px}
 html,body{height:100%;width:100%;background:var(--bg-main);color:var(--text-primary);font-family:Poppins,system-ui,-apple-system,sans-serif;overflow-x:hidden}
@@ -292,7 +292,7 @@ body.search-open #searchCountBar{padding:4px 12px 2px!important;margin:0!importa
 /* EVENTS MATCH CARDS - ENHANCED DARK MODE + LIVE BADGE & PULSING DOT */
 #matchesSection{display:none;padding:10px 10px 6px}
 #matchesGrid{display:grid;grid-template-columns:1fr;gap:10px}
-.match-card{touch-action:manipulation;
+.match-card{
   background:linear-gradient(165deg,#141A23 0%,#0F131A 100%);
   border:1px solid #222B38;
   border-radius:14px;
@@ -306,7 +306,7 @@ body.search-open #searchCountBar{padding:4px 12px 2px!important;margin:0!importa
   border-color:#222B38;
   background:linear-gradient(165deg,#141A23 0%,#0F131A 100%);
 }
-.match-card:active{}
+.match-card:active{transform:scale(.99)}
 .match-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;min-width:0}
 .match-top-left{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow:hidden}
 .sport-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;color:#A6B4C8}
@@ -377,8 +377,8 @@ body.search-open #searchCountBar{padding:4px 12px 2px!important;margin:0!importa
 
 /* CHANNEL & CATEGORY GRID */
 #grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:9px 12px}
-.card{touch-action:manipulation;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;min-height:66px;height:66px;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:10px 12px;position:relative}
-.card:active{}
+.card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;min-height:66px;height:66px;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:10px 12px;position:relative}
+.card:active{transform:scale(.98);background:var(--bg-card-2)}
 .card img{width:46px;height:46px;min-width:46px;object-fit:contain;background:#FFFFFF!important;border:1px solid #DCE2EA!important;border-radius:11px;padding:3px;pointer-events:none;flex-shrink:0}
 .card .c-txt{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none}
 .card p{font-size:13.5px;line-height:1.25;text-align:center;width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;font-weight:700;color:var(--text-primary);pointer-events:none}
@@ -400,7 +400,7 @@ body.view-movie .card p{font-size:11px!important;line-height:1.3!important;-webk
 .fav-pop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;pointer-events:none;z-index:5;background:rgba(0,0,0,.5);border-radius:14px}
 
 .cat-box{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;min-height:66px;height:66px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;cursor:pointer}
-.cat-box:active{}
+.cat-box:active{transform:scale(.98);background:var(--bg-card-2)}
 .cat-box .cat-name{font-size:14px;line-height:1.25;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-primary);pointer-events:none}
 .cat-box .cat-name.fav{color:#FACC15;font-weight:800}
 .cat-box .cat-count{font-size:11.5px;font-weight:700;color:var(--text-secondary);background:var(--bg-pill);border:1px solid var(--border-subtle);padding:3px 9px;border-radius:999px;flex-shrink:0;pointer-events:none}
@@ -2150,8 +2150,8 @@ function openCh(u,n,s,g,serial){
 }
 let _autoMatchesCache=[];
 const EXTRA_WORKERS=[
-  '',
-  ''
+  'https://matchs.binedonplay.workers.dev/',
+  'https://fmatch.sportsplayapi.workers.dev/'
 ];
 async function fetchMatchList(url){
   const r=await fetchWithTimeout(url+'?t='+Date.now(),8000);
@@ -3647,14 +3647,16 @@ window.addEventListener('pageshow',e=>{
 /* ===== প্লেয়ার একই পেজের ওপরে খোলে; ব্যাক করলে আগের পেজেই ফেরে ===== */
 function openPlayer(url){
   document.getElementById('playerFrame')?.remove();
+  document.activeElement?.blur?.();
   const f=document.createElement('iframe');
   f.id='playerFrame';
   f.allow='autoplay; fullscreen; encrypted-media; picture-in-picture; screen-wake-lock';
   f.allowFullscreen=true;
-  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:#090C10;opacity:1';
+  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#090C10';
   f.src=url+'&hb=1';
-  document.body.appendChild(f);
+  showPlayerLoader(f);
   if(history.state?.rsliveBack!=='player') history.pushState({rsliveBack:'player'},'','#v');
+  document.body.appendChild(f);
 }
 (function(){
   window.addEventListener('popstate',e=>{
@@ -3723,6 +3725,21 @@ function softRefresh(){
   Promise.allSettled([loadMatches(true),loadAll()]).then(()=>{_refreshing=false;});
 }
 
+/* ===== প্লেয়ার তৈরি হওয়া পর্যন্ত কালো স্ক্রিনের বদলে লোডিং ===== */
+function showPlayerLoader(frame){
+  document.getElementById('playerWait')?.remove();
+  const w=document.createElement('div');
+  w.id='playerWait';
+  w.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#090C10;display:flex;align-items:center;justify-content:center;pointer-events:none';
+  w.innerHTML='<svg width="54" height="54" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="#FF7A00" stroke-width="4" stroke-linecap="round" stroke-dasharray="80 126"><animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="0.7s" repeatCount="indefinite"/></circle></svg>';
+  setTimeout(()=>document.body.appendChild(w),0);
+  const started=Date.now();
+  const timer=setInterval(()=>{
+    let ready=false;
+    try{ ready=!!frame.contentDocument?.getElementById('controls'); }catch(e){}
+    if(ready||!frame.isConnected||Date.now()-started>8000){ clearInterval(timer); w.remove(); }
+  },80);
+}
 // প্লেয়ারের ফাইল আগে থেকেই নামিয়ে রাখা
 setTimeout(()=>{
   ['player.html','https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js'].forEach(href=>{
