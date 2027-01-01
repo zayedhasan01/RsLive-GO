@@ -2133,7 +2133,7 @@ function openMatch(m,idx){
   if(drmObj.key) p.set('key',drmObj.key);
   if(drmObj.token) p.set('token',drmObj.token);
   if(drmObj.headers) p.set('headers',drmObj.headers);
-  location.href='player.html?'+p.toString();
+  openPlayer('player.html?'+p.toString());
 }
 function openCh(u,n,s,g,serial){
   if(!u){showToast('Stream link not available');return;}
@@ -2146,7 +2146,7 @@ function openCh(u,n,s,g,serial){
   if(ch.key)params.set('key',ch.key);
   if(ch.token)params.set('token',ch.token);
   if(ch.headers)params.set('headers',ch.headers);
-  location.href='player.html?'+params.toString();
+  openPlayer('player.html?'+params.toString());
 }
 let _autoMatchesCache=[];
 const EXTRA_WORKERS=[
@@ -2175,15 +2175,48 @@ async function fetchAutoMatches(){
   return _autoMatchesCache;
 }
 let matchesLoading=false,matchesLoadingPromise=null;
+// প্রতিটি উৎসের শেষ পাওয়া তালিকা ফোনে সেভ থাকে
+const MATCH_CACHE_KEY='rslive_matches_v1';
+let _matchSrc={};
+try{
+  const c=JSON.parse(localStorage.getItem(MATCH_CACHE_KEY)||'null');
+  if(c&&Date.now()-c.t<86400000&&c.src) _matchSrc=c.src;
+}catch(e){}
+function setMatchSource(key,list){
+  _matchSrc[key]=list;
+  try{localStorage.setItem(MATCH_CACHE_KEY,JSON.stringify({t:Date.now(),src:_matchSrc}))}catch(e){}
+  showMatchSources();
+}
+function showMatchSources(){
+  const manual=(_matchSrc.manual||[]).map(normalizeMatch).filter(Boolean);
+  const auto=['main',...EXTRA_WORKERS].flatMap(k=>_matchSrc[k]||[]).map(normalizeMatch).filter(Boolean);
+  const merged=mergeMatchLists(manual,auto);
+  if(merged.length){ allMatches=merged; renderMatches(false); }
+}
 async function loadMatches(force=false){
   if(matchesLoadingPromise&&!force)return matchesLoadingPromise;
   matchesLoadingPromise=(async()=>{
     try{
-      matchesLoading=true; renderMatches(false);
-      await loadCloudConfig(force); applyCloudUI();
-      let manual=[];
-      if(window._cloudMatches && window._cloudMatches.length){ manual=window._cloudMatches.map(normalizeMatch).filter(Boolean); }
-      const auto=await fetchAutoMatches();
+      matchesLoading=true;
+      showMatchSources();
+      renderMatches(false);
+      // বাড়তি Worker সেটিংসের জন্য অপেক্ষা না করে সাথে সাথে শুরু হয়
+      const extra=EXTRA_WORKERS.map(base=>
+        fetchMatchList(base).catch(()=>fetchMatchList(base+'sports'))
+          .then(list=>setMatchSource(base,list)).catch(()=>{}));
+      const main=loadCloudConfig(force).then(async ok=>{
+        applyCloudUI();
+        if(ok) setMatchSource('manual',window._cloudMatches||[]);
+        const cloud=window._workerAutoMatches;
+        setMatchSource('main',(Array.isArray(cloud)&&cloud.length)?cloud:await fetchMatchList(SPORTS_DATA_URL));
+      }).catch(()=>{});
+      await Promise.all([main,...extra]);
+    }catch(e){}
+    finally{ matchesLoading=false; renderMatches(false); matchesLoadingPromise=null; }
+  })();
+  return matchesLoadingPromise;
+}
+function mergeMatchLists(manual,auto){
       let merged=[];
       const isDuplicateMatch=(a,b)=>{
         if(!a||!b) return false;
@@ -2240,11 +2273,7 @@ async function loadMatches(force=false){
           }
         }
       });
-      if(merged.length || !allMatches.length) allMatches=merged;
-    }catch(e){}
-    finally{ matchesLoading=false; renderMatches(false); matchesLoadingPromise=null; }
-  })();
-  return matchesLoadingPromise;
+      return merged;
 }
 
 let currentSportFilter = 'all';
@@ -2602,14 +2631,16 @@ function parse(t){
 async function loadAll(){
   if(window._rsliveLoadAllPromise) return window._rsliveLoadAllPromise;
   window._rsliveLoadAllPromise=(async()=>{
+    restoreChannelCache();
+    let anyEmpty=false;
     const hadCachedChannels = all.length > 0;
     if(!hadCachedChannels) isPlaylistLoading = true;
     renderGrid(false);
     const safetyTimer=setTimeout(()=>{ if(isPlaylistLoading){ isPlaylistLoading=false; renderGrid(false); } }, 6500);
     try{
+      loadMatches().catch(()=>{});
       await loadCloudConfig();
       applyCloudUI();
-      loadMatches().catch(()=>{});
       const base=await getPlaylistsFromSW();
       const custom=getCustomPl();
       const customUrls = new Set(custom.map(x => normName(x.url)));
@@ -2621,7 +2652,12 @@ async function loadAll(){
       let remaining = CFG.playlists.length;
       const doneOne = () => {
         remaining--;
-        if(remaining <= 0){ clearTimeout(safetyTimer); isPlaylistLoading=false; }
+        if(remaining <= 0){
+          clearTimeout(safetyTimer); isPlaylistLoading=false;
+          // সব প্লেলিস্ট ঠিকমতো এলে পুরোনো বাদ দিয়ে নতুন তালিকা সেভ
+          if(!anyEmpty) all=all.filter(c=>!c._cached);
+          saveChannelCache();
+        }
         _catCache=null;
         renderGrid(false);
         renderMatches(false);
@@ -2662,10 +2698,12 @@ async function loadAll(){
           for(const ch of scoped){
             const ex=all.find(y=>y.url===ch.url);
             if(!ex) all.push(ch);
+            else if(ex._cached){ delete ex._cached; Object.assign(ex,ch); }
             else{ if(isGenericGroup(ex.group)&&!isGenericGroup(ch.group)) ex.group=ch.group; if(!ex.logo&&ch.logo) ex.logo=ch.logo; }
           }
+          if(!scoped.length) anyEmpty=true;
           doneOne();
-        }).catch(()=>{ doneOne(); });
+        }).catch(()=>{ anyEmpty=true; doneOne(); });
       });
     }catch(e){ clearTimeout(safetyTimer); isPlaylistLoading=false; renderGrid(false); }
     finally{ window._rsliveLoadAllPromise = null; }
@@ -2736,6 +2774,8 @@ function renderGrid(reset=true){
     // মুভি ট্যাবে শুধু মুভি; ইভেন্ট ও লাইভ টিভিতে শুধু চ্যানেল
     const isFM=v=>/full\s*-?\s*movie/i.test(String(v||''));
     const movieMode=currentTab!=='events'&&isFM(currentGroupFilter);
+    // মুভি সার্চেও মুভি ট্যাবের মতো পোস্টার কার্ড
+    if(movieMode){document.body.classList.remove('view-grid','view-list','view-compact');document.body.classList.add('view-movie');}
     const pool=all.filter(c=>(isFM(c.group)||isFM(c.source))===movieMode);
     const ms=document.getElementById('matchesSection');if(ms)ms.style.display='none';const he=document.getElementById('homeEmpty');if(he)he.style.display='none';
     if(!q){
@@ -3170,19 +3210,13 @@ function initApp(){
     };
     const settingsBtn=document.getElementById('settingsBtn');if(settingsBtn)settingsBtn.onclick=()=>openSettings();
     const settingsBack=document.getElementById('settingsBackBtn');if(settingsBack)settingsBack.onclick=()=>closeSettings();
-    const logoTap=document.getElementById('logoTap');if(logoTap)logoTap.onclick=()=>{
-  try{
-    const baseUrl=window.location.origin+window.location.pathname;
-    window.location.replace(baseUrl+'?fresh='+Date.now());
-  }catch(e){
-    window.location.replace(SITE_URL+'/?fresh='+Date.now());
-  }
-};
+    const logoTap=document.getElementById('logoTap');if(logoTap)logoTap.onclick=()=>softRefresh();
+
     const feat=document.getElementById('featured');
     if(feat)feat.onclick=()=>{
       if(CFG.featUrl){
         if(typeof window.openFeaturedWithDRM==='function') window.openFeaturedWithDRM(CFG);
-        else location.href='player.html?url='+encodeURIComponent(CFG.featUrl)+'&name='+encodeURIComponent(CFG.featName||'Featured')+'&fs=1';
+        else openPlayer('player.html?url='+encodeURIComponent(CFG.featUrl)+'&name='+encodeURIComponent(CFG.featName||'Featured')+'&fs=1');
       }
     };
     const tpClose=document.getElementById('telePopupCloseX');if(tpClose)tpClose.onclick=()=>document.getElementById('telePopup').classList.remove('open');
@@ -3320,7 +3354,7 @@ function initApp(){
       if(key) p.set('key',key);
       if(Object.keys(headersObj).length) p.set('headers',JSON.stringify(headersObj));
       try{ sessionStorage.removeItem('rslive_autofullscreen'); }catch(e){}
-      location.href='player.html?'+p.toString();
+      openPlayer('player.html?'+p.toString());
     };
     const cancelPlBtn=document.getElementById('cancelPlBtn');if(cancelPlBtn)cancelPlBtn.onclick=()=>openPlaylistsPopup(false);
     const addPlBtn=document.getElementById('addPlBtn');if(addPlBtn)addPlBtn.onclick=()=>{const n=document.getElementById('newPlName').value.trim();const u=document.getElementById('newPlUrl').value.trim();if(!u)return showToast('Paste M3U URL');let cp=getCustomPl();cp.push({name:n||'My Playlist',url:u});saveCustomPl(cp);document.getElementById('newPlName').value='';document.getElementById('newPlUrl').value='';showToast('Playlist Added');renderMyPlList();window._rsliveLoadAllPromise=null;loadAll();};
@@ -3463,7 +3497,7 @@ try{
   // প্লেয়ার থেকে ব্যাক করলে সার্চ আগের অবস্থায় ফিরবে
   if(typeof saved?.searchQ==='string'){
     document.getElementById('searchBtn')?.onclick?.();
-    document.getElementById('search').value=saved.searchQ;
+    document.getElementById('search').value='';
     renderGrid(true);
     renderMatches(false);
     showSaved();
@@ -3572,7 +3606,7 @@ try{
   st.textContent=`
 .match-team b{display:block!important;white-space:nowrap!important;overflow:hidden!important;-webkit-line-clamp:unset!important;min-width:0!important;max-width:100%!important;flex:0 1 auto!important}
 .match-team b>span{display:inline-block;white-space:nowrap}
-.match-team b.run>span{animation:teamSwing 5s ease-in-out infinite alternate}
+#matchesGrid .match-team b.run>span{animation:teamSwing 5s ease-in-out infinite alternate!important}
 @keyframes teamSwing{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--shift))}}`;
   document.head.appendChild(st);
 
@@ -3602,4 +3636,136 @@ body.search-open #sportFilterBar,body.search-open #timeFilterBar{display:none!im
 .match-card .team-logo-wrap{border:0!important;padding:0!important}
 .match-card .team-logo-wrap img{padding:1px!important}`;
   document.head.appendChild(st);
+})();
+
+/* ===== প্লেয়ার থেকে ফিরলে সার্চ বক্স খালি থাকবে ===== */
+window.addEventListener('pageshow',e=>{
+  const i=document.getElementById('search');
+  if(e.persisted&&i&&i.value){ i.value=''; i.dispatchEvent(new Event('input')); }
+});
+
+/* ===== প্লেয়ার একই পেজের ওপরে খোলে; ব্যাক করলে আগের পেজেই ফেরে ===== */
+function openPlayer(url){
+  document.getElementById('playerFrame')?.remove();
+  document.activeElement?.blur?.();
+  const f=document.createElement('iframe');
+  f.id='playerFrame';
+  f.allow='autoplay; fullscreen; encrypted-media; picture-in-picture; screen-wake-lock';
+  f.allowFullscreen=true;
+  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:#090C10';
+  f.src=url+'&hb=1';
+  showPlayerLoader(f);
+  if(history.state?.rsliveBack!=='player') history.pushState({rsliveBack:'player'},'','#v');
+  document.body.appendChild(f);
+}
+(function(){
+  window.addEventListener('popstate',e=>{
+    const f=document.getElementById('playerFrame');
+    if(!f) return;
+    e.stopImmediatePropagation();
+    f.remove();
+    const i=document.getElementById('search');
+    if(i&&i.value){ i.value=''; i.dispatchEvent(new Event('input')); }
+  },true);
+  const appBack=window.handleAppBack;
+  window.handleAppBack=()=>{
+    if(document.getElementById('playerFrame')){ history.back(); return true; }
+    return appBack ? appBack() : false;
+  };
+})();
+
+/* ===== মুভি পোস্টারের নামের বক্স চিকন ===== */
+(function(){
+  const st=document.createElement('style');
+  st.textContent=`
+body.view-movie #grid .card{min-height:0!important;padding-bottom:0!important;gap:0!important}
+body.view-movie #grid .card .c-txt{flex:0 0 24px!important;height:26px!important;min-height:0!important;border-top:2px solid #FF7A00!important;padding:0 4px!important;margin:0!important}
+body.view-movie #grid .card p{font-size:10.5px!important;line-height:24px!important;display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;width:100%!important;margin:0!important}`;
+  document.head.appendChild(st);
+})();
+
+/* ===== চ্যানেল ও মুভি তালিকা সেভ থাকে, তাই পরের বার সাথে সাথে দেখায় ===== */
+function restoreChannelCache(){
+  if(all.length) return;
+  try{
+    const list=JSON.parse(localStorage.getItem('rslive_channels_v1')||'[]');
+    all=list.map(c=>({...c,_cached:true}));
+    if(all.length) _catCache=null;
+  }catch(e){}
+}
+function saveChannelCache(){
+  const isFM=c=>/full\s*-?\s*movie/i.test(c.group+' '+c.source);
+  const own=all.filter(c=>!c._plId);
+  const movies=own.filter(isFM).slice(0,1500);
+  const tv=own.filter(c=>!isFM(c));
+  // ফোনে জায়গা কম হলে ধাপে ধাপে ছোট তালিকা সেভ হবে
+  for(const n of [3000,800,0]){
+    try{ localStorage.setItem('rslive_channels_v1',JSON.stringify(movies.concat(tv.slice(0,n)))); return; }catch(e){}
+  }
+}
+
+/* ===== সব মুভি পোস্টার সমান মাপে কার্ড ভরে থাকবে ===== */
+(function(){
+  const st=document.createElement('style');
+  st.textContent=`
+body.view-movie #grid .card .logo-wrap{width:100%!important;height:auto!important;padding:0!important;aspect-ratio:2/3!important}
+body.view-movie #grid .card img{width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:2/3!important;object-fit:cover!important;padding:0!important;border-radius:0!important}`;
+  document.head.appendChild(st);
+})();
+
+/* ===== হেডারে চাপ দিলে পেজ রিলোড ছাড়াই নতুন করে লোড ===== */
+let _refreshing=false;
+function softRefresh(){
+  document.getElementById('searchBack')?.onclick?.();
+  switchTab('events');
+  document.getElementById('scrollArea')?.scrollTo(0,0);
+  window.scrollTo(0,0);
+  if(_refreshing) return;
+  _refreshing=true;
+  Promise.allSettled([loadMatches(true),loadAll()]).then(()=>{_refreshing=false;});
+}
+
+/* ===== প্লেয়ার তৈরি হওয়া পর্যন্ত কালো স্ক্রিনের বদলে লোডিং ===== */
+function showPlayerLoader(frame){
+  document.getElementById('playerWait')?.remove();
+  // ক্লিক করার সাথে সাথে প্লেয়ারের কাঠামো দেখায়
+  const w=document.createElement('div');
+  w.id='playerWait';
+  w.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#090C10;pointer-events:none;font-family:system-ui,sans-serif;color:#fff';
+  w.innerHTML='<div style="display:flex;align-items:center;gap:12px;padding:14px 12px;border-bottom:1px solid #171D25"><b style="font-size:21px;white-space:nowrap">RS <span style="color:#FF7A00">LIVE</span> GO</b><span data-name style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span></div>'+
+    '<div style="margin:12px auto 0;width:calc(100% - 24px);max-width:900px;aspect-ratio:16/9;border-radius:15px;background:#000;border:1px solid #222A35;display:flex;align-items:center;justify-content:center"><svg width="54" height="54" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="#FF7A00" stroke-width="4" stroke-linecap="round" stroke-dasharray="80 126"><animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="0.7s" repeatCount="indefinite"/></circle></svg></div>';
+  w.querySelector('[data-name]').textContent=new URL(frame.src||frame.getAttribute('src'),location.href).searchParams.get('name')||'';
+  document.body.appendChild(w);
+  const started=Date.now();
+  const timer=setInterval(()=>{
+    let ready=false;
+    try{ ready=!!frame.contentDocument?.getElementById('controls'); }catch(e){}
+    if(ready||!frame.isConnected||Date.now()-started>8000){ clearInterval(timer); w.remove(); }
+  },80);
+}
+// প্লেয়ারের ফাইল আগে থেকেই নামিয়ে রাখা
+setTimeout(()=>{
+  ['player.html','https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js'].forEach(href=>{
+    const l=document.createElement('link');l.rel='prefetch';l.href=href;document.head.appendChild(l);
+  });
+},3000);
+
+/* ===== হেডারের নামে চাপ দিলে সাইটটি নতুন করে খুলবে ===== */
+(function(){
+  const HOME='https://rslivego.pages.dev/';
+  function bind(){
+    const logo=document.getElementById('logoTap');
+    if(!logo) return false;
+    logo.onclick=async()=>{
+      // সাইটে পৌঁছানো না গেলে এরর পেজে না গিয়ে শুধু ডেটা নতুন করে লোড হবে
+      try{
+        const r=await fetch(HOME,{cache:'reload'});
+        if(!r.ok) throw 0;
+        window.location.replace(HOME);
+      }catch(e){ softRefresh(); }
+    };
+    return true;
+  }
+  let tries=0;
+  const t=setInterval(()=>{ if(bind()||++tries>50) clearInterval(t); },200);
 })();
