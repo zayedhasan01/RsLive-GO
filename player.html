@@ -2023,4 +2023,45 @@ loadSuggestions();
   }
   function oldCopy(text){
     var a=document.createElement('textarea');a.value=text;a.style.position='fixed';a.style.opacity='0';
-    document.body.a
+    document.body.appendChild(a);a.select();
+    var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+    a.remove();
+    toast(ok?'Link copied':'Copy failed');
+  }
+  function copy(){
+    var link=shareLink();
+    if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(link).then(function(){toast('Link copied');},function(){oldCopy(link);});
+    else oldCopy(link);
+  }
+  // ফোনের শেয়ার মেনু না থাকলে নিজস্ব তালিকা
+  function sheet(){
+    var link=shareLink(), title=currentName||'Rs Live Go';
+    var l=encodeURIComponent(link), t=encodeURIComponent(title);
+    var s=document.createElement('section');s.id='shareSheet';
+    s.innerHTML='<div><a target="_blank" rel="noopener" href="https://wa.me/?text='+t+'%0A'+l+'">WhatsApp</a>'+
+      '<a target="_blank" rel="noopener" href="https://t.me/share/url?url='+l+'&text='+t+'">Telegram</a>'+
+      '<a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u='+l+'">Facebook</a>'+
+      '<button type="button">Copy link</button></div>';
+    s.addEventListener('click',function(e){
+      if(e.target.tagName==='BUTTON') copy();
+      if(e.target===s || e.target.closest('a,button')) s.remove();
+    });
+    document.body.appendChild(s);
+  }
+  function share(){
+    if(!navigator.share) return sheet();
+    navigator.share({title:currentName||'Rs Live Go',url:shareLink()}).catch(function(e){if(e.name!=='AbortError') sheet();});
+  }
+  var box=document.createElement('div');box.className='share-btns';
+  [['Copy link','<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',copy],
+   ['Share','<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>',share]].forEach(function(b){
+    var el=document.createElement('button');el.type='button';el.title=b[0];el.setAttribute('aria-label',b[0]);el.tabIndex=0;
+    el.innerHTML='<svg viewBox="0 0 24 24">'+b[1]+'</svg>';
+    el.addEventListener('click',b[2]);
+    box.appendChild(el);
+  });
+  document.querySelector('.suggest-head').appendChild(box);
+})();
+</script>
+</body>
+</html>
