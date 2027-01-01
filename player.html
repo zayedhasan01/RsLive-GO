@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <title>Rs Live Go - Player</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Poppins:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Poppins:wght@300;400;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
   --bg-main:#090C10;
@@ -388,6 +388,7 @@ video::-webkit-media-controls{display:none!important}
   <div class="ad-box"><div id="adMount"></div></div>
 </div>
 <div class="ad-note">You are watching <b id="chName2">Rs Live Go</b> • Report issue on Telegram</div>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js"></script>
 <script>
 function _u(b){try{return decodeURIComponent(escape(atob(b)));}catch(e){try{return atob(b);}catch(x){return '';}}}
 const _E={
@@ -1604,7 +1605,9 @@ async function startPlayer(){
   var playUrl=isToffee ? makeProxyUrl(streamSource,0) : streamSource;
   var preferNativeHls=IS_IOS || (!window.Hls || !Hls.isSupported());
   if(!preferNativeHls && !/\.(mp4|mkv|webm|mov|m4v)(\?|$)/i.test(streamSource)){
-    var proxyIdx=isToffee?0:-1;
+    // আগে সরাসরি লিংক, না চললে প্রক্সি
+    var proxyIdx=-1;
+    playUrl=streamSource;
     var mediaRetry=0;
     var netRetry=0;
     var hls=new Hls({
@@ -1622,8 +1625,8 @@ maxBufferHole:0.5,
       liveMaxLatencyDurationCount:10,
       startLevel:(selectedQuality===-1 || selectedQuality<=360)?0:-1,
       backBufferLength:15,
-      manifestLoadingTimeOut:8000,
-      manifestLoadingMaxRetry:1,
+      manifestLoadingTimeOut:isToffee?5000:8000,
+      manifestLoadingMaxRetry:isToffee?0:1,
       fragLoadingTimeOut:9000
     });
     window._hls=hls;
