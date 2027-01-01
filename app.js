@@ -2765,6 +2765,8 @@ function renderGrid(reset=true){
     // মুভি ট্যাবে শুধু মুভি; ইভেন্ট ও লাইভ টিভিতে শুধু চ্যানেল
     const isFM=v=>/full\s*-?\s*movie/i.test(String(v||''));
     const movieMode=currentTab!=='events'&&isFM(currentGroupFilter);
+    // মুভি সার্চেও মুভি ট্যাবের মতো পোস্টার কার্ড
+    if(movieMode){document.body.classList.remove('view-grid','view-list','view-compact');document.body.classList.add('view-movie');}
     const pool=all.filter(c=>(isFM(c.group)||isFM(c.source))===movieMode);
     const ms=document.getElementById('matchesSection');if(ms)ms.style.display='none';const he=document.getElementById('homeEmpty');if(he)he.style.display='none';
     if(!q){
@@ -3492,7 +3494,7 @@ try{
   // প্লেয়ার থেকে ব্যাক করলে সার্চ আগের অবস্থায় ফিরবে
   if(typeof saved?.searchQ==='string'){
     document.getElementById('searchBtn')?.onclick?.();
-    document.getElementById('search').value=saved.searchQ;
+    document.getElementById('search').value='';
     renderGrid(true);
     renderMatches(false);
     showSaved();
@@ -3632,3 +3634,9 @@ body.search-open #sportFilterBar,body.search-open #timeFilterBar{display:none!im
 .match-card .team-logo-wrap img{padding:1px!important}`;
   document.head.appendChild(st);
 })();
+
+/* ===== প্লেয়ার থেকে ফিরলে সার্চ বক্স খালি থাকবে ===== */
+window.addEventListener('pageshow',e=>{
+  const i=document.getElementById('search');
+  if(e.persisted&&i&&i.value){ i.value=''; i.dispatchEvent(new Event('input')); }
+});
