@@ -27,7 +27,7 @@ document.getElementById('app').innerHTML=`
   --accent-soft:rgba(255,122,0,.14);
   --live:#EF4444;
 }
-*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none}
 *:not(.live-dot):not(.head-live-dot):not(.live-badge-dot):not(.notif-bell-highlight):not(.notif-pulse-ring){animation:none!important;transition:none!important}
 @keyframes liveDotPulse{
   0%{transform:scale(.9);box-shadow:0 0 0 0 rgba(248,113,113,.75)}
@@ -42,7 +42,7 @@ document.getElementById('app').innerHTML=`
   60%{transform:rotate(-4deg) scale(1.01)}
   75%{transform:rotate(2deg) scale(1)}
 }
-.card,.match-card,.cat-box{touch-action:manipulation;box-shadow:none!important}
+.card,.match-card,.cat-box{box-shadow:none!important}
 #grid img{content-visibility:auto}
 #grid{content-visibility:auto;contain-intrinsic-size:1000px}
 html,body{height:100%;width:100%;background:var(--bg-main);color:var(--text-primary);font-family:Poppins,system-ui,-apple-system,sans-serif;overflow-x:hidden}
@@ -292,7 +292,7 @@ body.search-open #searchCountBar{padding:4px 12px 2px!important;margin:0!importa
 /* EVENTS MATCH CARDS - ENHANCED DARK MODE + LIVE BADGE & PULSING DOT */
 #matchesSection{display:none;padding:10px 10px 6px}
 #matchesGrid{display:grid;grid-template-columns:1fr;gap:10px}
-.match-card{touch-action:manipulation;
+.match-card{
   background:linear-gradient(165deg,#141A23 0%,#0F131A 100%);
   border:1px solid #222B38;
   border-radius:14px;
@@ -306,7 +306,7 @@ body.search-open #searchCountBar{padding:4px 12px 2px!important;margin:0!importa
   border-color:#222B38;
   background:linear-gradient(165deg,#141A23 0%,#0F131A 100%);
 }
-.match-card:active{}
+.match-card:active{transform:scale(.99)}
 .match-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;min-width:0}
 .match-top-left{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow:hidden}
 .sport-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;color:#A6B4C8}
@@ -377,8 +377,8 @@ body.search-open #searchCountBar{padding:4px 12px 2px!important;margin:0!importa
 
 /* CHANNEL & CATEGORY GRID */
 #grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:9px 12px}
-.card{touch-action:manipulation;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;min-height:66px;height:66px;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:10px 12px;position:relative}
-.card:active{}
+.card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;min-height:66px;height:66px;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:10px 12px;position:relative}
+.card:active{transform:scale(.98);background:var(--bg-card-2)}
 .card img{width:46px;height:46px;min-width:46px;object-fit:contain;background:#FFFFFF!important;border:1px solid #DCE2EA!important;border-radius:11px;padding:3px;pointer-events:none;flex-shrink:0}
 .card .c-txt{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none}
 .card p{font-size:13.5px;line-height:1.25;text-align:center;width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;font-weight:700;color:var(--text-primary);pointer-events:none}
@@ -400,7 +400,7 @@ body.view-movie .card p{font-size:11px!important;line-height:1.3!important;-webk
 .fav-pop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;pointer-events:none;z-index:5;background:rgba(0,0,0,.5);border-radius:14px}
 
 .cat-box{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;min-height:66px;height:66px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;cursor:pointer}
-.cat-box:active{}
+.cat-box:active{transform:scale(.98);background:var(--bg-card-2)}
 .cat-box .cat-name{font-size:14px;line-height:1.25;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-primary);pointer-events:none}
 .cat-box .cat-name.fav{color:#FACC15;font-weight:800}
 .cat-box .cat-count{font-size:11.5px;font-weight:700;color:var(--text-secondary);background:var(--bg-pill);border:1px solid var(--border-subtle);padding:3px 9px;border-radius:999px;flex-shrink:0;pointer-events:none}
@@ -2150,8 +2150,8 @@ function openCh(u,n,s,g,serial){
 }
 let _autoMatchesCache=[];
 const EXTRA_WORKERS=[
-  'https://fmatch.sportsplayapi.workers.dev/',
-  'https://matchs.binedonplay.workers.dev/'
+  'https://matchs.binedonplay.workers.dev/',
+  'https://fmatch.sportsplayapi.workers.dev/'
 ];
 async function fetchMatchList(url){
   const r=await fetchWithTimeout(url+'?t='+Date.now(),8000);
@@ -2631,8 +2631,6 @@ function parse(t){
 async function loadAll(){
   if(window._rsliveLoadAllPromise) return window._rsliveLoadAllPromise;
   window._rsliveLoadAllPromise=(async()=>{
-    restoreChannelCache();
-    let anyEmpty=false;
     const hadCachedChannels = all.length > 0;
     if(!hadCachedChannels) isPlaylistLoading = true;
     renderGrid(false);
@@ -2652,12 +2650,7 @@ async function loadAll(){
       let remaining = CFG.playlists.length;
       const doneOne = () => {
         remaining--;
-        if(remaining <= 0){
-          clearTimeout(safetyTimer); isPlaylistLoading=false;
-          // সব প্লেলিস্ট ঠিকমতো এলে পুরোনো বাদ দিয়ে নতুন তালিকা সেভ
-          if(!anyEmpty) all=all.filter(c=>!c._cached);
-          saveChannelCache();
-        }
+        if(remaining <= 0){ clearTimeout(safetyTimer); isPlaylistLoading=false; }
         _catCache=null;
         renderGrid(false);
         renderMatches(false);
@@ -2698,12 +2691,10 @@ async function loadAll(){
           for(const ch of scoped){
             const ex=all.find(y=>y.url===ch.url);
             if(!ex) all.push(ch);
-            else if(ex._cached){ delete ex._cached; Object.assign(ex,ch); }
             else{ if(isGenericGroup(ex.group)&&!isGenericGroup(ch.group)) ex.group=ch.group; if(!ex.logo&&ch.logo) ex.logo=ch.logo; }
           }
-          if(!scoped.length) anyEmpty=true;
           doneOne();
-        }).catch(()=>{ anyEmpty=true; doneOne(); });
+        }).catch(()=>{ doneOne(); });
       });
     }catch(e){ clearTimeout(safetyTimer); isPlaylistLoading=false; renderGrid(false); }
     finally{ window._rsliveLoadAllPromise = null; }
@@ -3210,8 +3201,14 @@ function initApp(){
     };
     const settingsBtn=document.getElementById('settingsBtn');if(settingsBtn)settingsBtn.onclick=()=>openSettings();
     const settingsBack=document.getElementById('settingsBackBtn');if(settingsBack)settingsBack.onclick=()=>closeSettings();
-    const logoTap=document.getElementById('logoTap');if(logoTap)logoTap.onclick=()=>softRefresh();
-
+    const logoTap=document.getElementById('logoTap');if(logoTap)logoTap.onclick=()=>{
+  try{
+    const baseUrl=window.location.origin+window.location.pathname;
+    window.location.replace(baseUrl+'?fresh='+Date.now());
+  }catch(e){
+    window.location.replace(SITE_URL+'/?fresh='+Date.now());
+  }
+};
     const feat=document.getElementById('featured');
     if(feat)feat.onclick=()=>{
       if(CFG.featUrl){
@@ -3647,15 +3644,15 @@ window.addEventListener('pageshow',e=>{
 /* ===== প্লেয়ার একই পেজের ওপরে খোলে; ব্যাক করলে আগের পেজেই ফেরে ===== */
 function openPlayer(url){
   document.getElementById('playerFrame')?.remove();
+  document.activeElement?.blur?.();
   const f=document.createElement('iframe');
   f.id='playerFrame';
   f.allow='autoplay; fullscreen; encrypted-media; picture-in-picture; screen-wake-lock';
   f.allowFullscreen=true;
-  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:#090C10;opacity:1';
+  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#090C10';
   f.src=url+'&hb=1';
-  showPlayerLoader(f);
-  document.body.appendChild(f);
   if(history.state?.rsliveBack!=='player') history.pushState({rsliveBack:'player'},'','#v');
+  document.body.appendChild(f);
 }
 (function(){
   window.addEventListener('popstate',e=>{
@@ -3682,93 +3679,3 @@ body.view-movie #grid .card .c-txt{flex:0 0 24px!important;height:26px!important
 body.view-movie #grid .card p{font-size:10.5px!important;line-height:24px!important;display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;width:100%!important;margin:0!important}`;
   document.head.appendChild(st);
 })();
-
-/* ===== চ্যানেল ও মুভি তালিকা সেভ থাকে, তাই পরের বার সাথে সাথে দেখায় ===== */
-function restoreChannelCache(){
-  if(all.length) return;
-  try{
-    const list=JSON.parse(localStorage.getItem('rslive_channels_v1')||'[]');
-    all=list.map(c=>({...c,_cached:true}));
-    if(all.length) _catCache=null;
-  }catch(e){}
-}
-function saveChannelCache(){
-  const isFM=c=>/full\s*-?\s*movie/i.test(c.group+' '+c.source);
-  const own=all.filter(c=>!c._plId);
-  const movies=own.filter(isFM).slice(0,1500);
-  const tv=own.filter(c=>!isFM(c));
-  // ফোনে জায়গা কম হলে ধাপে ধাপে ছোট তালিকা সেভ হবে
-  for(const n of [3000,800,0]){
-    try{ localStorage.setItem('rslive_channels_v1',JSON.stringify(movies.concat(tv.slice(0,n)))); return; }catch(e){}
-  }
-}
-
-/* ===== সব মুভি পোস্টার সমান মাপে কার্ড ভরে থাকবে ===== */
-(function(){
-  const st=document.createElement('style');
-  st.textContent=`
-body.view-movie #grid .card .logo-wrap{width:100%!important;height:auto!important;padding:0!important;aspect-ratio:2/3!important}
-body.view-movie #grid .card img{width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:2/3!important;object-fit:cover!important;padding:0!important;border-radius:0!important}`;
-  document.head.appendChild(st);
-})();
-
-/* ===== হেডারে চাপ দিলে পেজ রিলোড ছাড়াই নতুন করে লোড ===== */
-let _refreshing=false;
-function softRefresh(){
-  document.getElementById('searchBack')?.onclick?.();
-  switchTab('events');
-  document.getElementById('scrollArea')?.scrollTo(0,0);
-  window.scrollTo(0,0);
-  if(_refreshing) return;
-  _refreshing=true;
-  Promise.allSettled([loadMatches(true),loadAll()]).then(()=>{_refreshing=false;});
-}
-
-// অ্যাপ খোলার সাথে সাথেই প্লেয়ারের ফাইল নামিয়ে রাখা, যাতে প্রথমবারও দেরি না হয়
-(function(){
-  const add=(rel,href,as)=>{const l=document.createElement('link');l.rel=rel;l.href=href;if(as)l.as=as;document.head.appendChild(l);};
-  add('preconnect','https://cdn.jsdelivr.net');
-  add('preload','https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js','script');
-  fetch('player.html').then(r=>r.text()).catch(()=>{});
-})();
-
-/* ===== হেডারের নামে চাপ দিলে সাইটটি নতুন করে খুলবে ===== */
-(function(){
-  const HOME='https://rslivego.pages.dev/';
-  function bind(){
-    const logo=document.getElementById('logoTap');
-    if(!logo) return false;
-    logo.onclick=async()=>{
-      // সাইটে পৌঁছানো না গেলে এরর পেজে না গিয়ে শুধু ডেটা নতুন করে লোড হবে
-      try{
-        const r=await fetch(HOME,{cache:'reload'});
-        if(!r.ok) throw 0;
-        window.location.replace(HOME);
-      }catch(e){ softRefresh(); }
-    };
-    return true;
-  }
-  let tries=0;
-  const t=setInterval(()=>{ if(bind()||++tries>50) clearInterval(t); },200);
-})();
-
-/* ===== মাঝখানে আলাদা লোডিং স্ক্রিন নয়; প্লেয়ার তৈরি হলে সরাসরি দেখায় ===== */
-function showPlayerLoader(frame){
-  document.getElementById('playerWait')?.remove();
-  frame.style.opacity='0';
-  // চাপ লেগেছে বোঝাতে ওপরে চিকন কমলা দাগ
-  const bar=document.createElement('div');
-  bar.id='playerWait';
-  bar.style.cssText='position:fixed;left:0;top:0;height:3px;width:0;z-index:2147483647;background:#FF7A00;transition:width 4s cubic-bezier(.1,.7,.3,1);pointer-events:none';
-  document.body.appendChild(bar);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.width='90%';}));
-  const started=Date.now();
-  const timer=setInterval(()=>{
-    let ready=false;
-    try{ ready=!!frame.contentDocument?.getElementById('controls'); }catch(e){}
-    const closed=!frame.isConnected && Date.now()-started>100;
-    if(ready||closed||Date.now()-started>8000){
-      clearInterval(timer); bar.remove(); frame.style.opacity='1';
-    }
-  },50);
-}
