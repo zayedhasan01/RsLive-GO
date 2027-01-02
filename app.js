@@ -3752,20 +3752,23 @@ function softRefresh(){
   const t=setInterval(()=>{ if(bind()||++tries>50) clearInterval(t); },200);
 })();
 
-/* ===== ক্লিক করার সাথে সাথে প্লেয়ারের কাঠামো ও লোডিং দেখায় ===== */
+/* ===== মাঝখানে আলাদা লোডিং স্ক্রিন নয়; প্লেয়ার তৈরি হলে সরাসরি দেখায় ===== */
 function showPlayerLoader(frame){
   document.getElementById('playerWait')?.remove();
-  const w=document.createElement('div');
-  w.id='playerWait';
-  w.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#090C10;pointer-events:none;font-family:system-ui,sans-serif;color:#fff';
-  w.innerHTML='<div style="display:flex;align-items:center;gap:12px;padding:14px 12px;border-bottom:1px solid #171D25"><b style="font-size:21px;white-space:nowrap">RS <span style="color:#FF7A00">LIVE</span> GO</b><span data-name style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span></div>'+
-    '<div style="margin:12px auto 0;width:calc(100% - 24px);max-width:900px;aspect-ratio:16/9;border-radius:15px;background:#000;border:1px solid #222A35;display:flex;align-items:center;justify-content:center"><svg width="54" height="54" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="#FF7A00" stroke-width="4" stroke-linecap="round" stroke-dasharray="80 126"><animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="0.7s" repeatCount="indefinite"/></circle></svg></div>';
-  w.querySelector('[data-name]').textContent=new URL(frame.getAttribute('src'),location.href).searchParams.get('name')||'';
-  document.body.appendChild(w);
+  frame.style.opacity='0';
+  // চাপ লেগেছে বোঝাতে ওপরে চিকন কমলা দাগ
+  const bar=document.createElement('div');
+  bar.id='playerWait';
+  bar.style.cssText='position:fixed;left:0;top:0;height:3px;width:0;z-index:2147483647;background:#FF7A00;transition:width 4s cubic-bezier(.1,.7,.3,1);pointer-events:none';
+  document.body.appendChild(bar);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.width='90%';}));
   const started=Date.now();
   const timer=setInterval(()=>{
     let ready=false;
     try{ ready=!!frame.contentDocument?.getElementById('controls'); }catch(e){}
-    if(ready||(frame.isConnected===false&&Date.now()-started>100)||Date.now()-started>10000){ clearInterval(timer); w.remove(); }
-  },80);
+    const closed=!frame.isConnected && Date.now()-started>100;
+    if(ready||closed||Date.now()-started>8000){
+      clearInterval(timer); bar.remove(); frame.style.opacity='1';
+    }
+  },50);
 }
