@@ -2150,8 +2150,8 @@ function openCh(u,n,s,g,serial){
 }
 let _autoMatchesCache=[];
 const EXTRA_WORKERS=[
-  '',
-  ''
+  'https://fmatch.sportsplayapi.workers.dev/',
+  'https://matchs.binedonplay.workers.dev/'
 ];
 async function fetchMatchList(url){
   const r=await fetchWithTimeout(url+'?t='+Date.now(),8000);
