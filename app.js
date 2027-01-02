@@ -1328,7 +1328,7 @@ body .match-countdown *{color:#67E8F9!important}
 <nav id="bottomNav"><button class="bnav active" id="navEvents" onclick="switchTab('events')"><span class="b-ico"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0V4z"/><path d="M8 6H5a3 3 0 003 5M16 6h3a3 3 0 01-3 5"/><path d="M12 13v4M8 20h8M10 17h4"/></svg></span><span class="b-txt">Event</span></button><button class="bnav" id="navCategory" onclick="switchTab('category')"><span class="b-ico"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/><path d="M10 11v6l5-3z" fill="#FFFFFF" stroke="none"/></svg></span><span class="b-txt">Live TV</span></button><button class="bnav" id="navMovies" onclick="openMovies()"><span class="b-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><span class="b-txt">Movies</span></button></nav>
 `;
 const ABOUT_LOGO_URL='https://i.postimg.cc/8zt8qftS/rslivego.png';
-const APP_DOWNLOAD_URL='';
+const APP_DOWNLOAD_URL='https://filetourl.org/f/evvoxkC6';
 const SITE_URL='https://rslivego.pages.dev';
 const DEFAULT={
   /* Orange accent enforced */
@@ -2150,8 +2150,8 @@ function openCh(u,n,s,g,serial){
 }
 let _autoMatchesCache=[];
 const EXTRA_WORKERS=[
-  '',
-  ''
+  'https://matchs.binedonplay.workers.dev/',
+  'https://fmatch.sportsplayapi.workers.dev/'
 ];
 async function fetchMatchList(url){
   const r=await fetchWithTimeout(url+'?t='+Date.now(),8000);
@@ -2308,7 +2308,7 @@ function renderSportFilterBar(sourceList){
     const circle = document.createElement('span');
     circle.className = 'sport-circle';
     const glyph = document.createElement('span');
-    glyph.className = 'sport-circle-glyph' + (key === 'all' ? ' wall-text' : '');
+    glyph.className = 'sport-circle-glyph';
     if(key === 'all') glyph.textContent = '⚡';
     else glyph.textContent = getSportCircleGlyph(key, ico);
     circle.appendChild(glyph);
